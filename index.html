@@ -152,7 +152,7 @@
               PKS
             </div>
             <span id="hero-tagline" class="inline-block px-3.5 py-1.5 rounded-full bg-black/20 border border-white/15 text-[10px] sm:text-xs font-extrabold tracking-widest uppercase text-pks-gold">
-              PKS MENDENGAR, BERGERAK, BERDAMPAK
+              RAKERWIL PKS JATENG 2026 - PKS MENDENGAR, BERGERAK, BERDAMPAK
             </span>
           </div>
 
@@ -289,7 +289,7 @@
               <h3 class="text-lg sm:text-xl font-extrabold text-pks-maroon mt-0.5">Rundown Rakerwil PKS Jateng 2026</h3>
             </div>
             <div class="flex items-center gap-3">
-              <span class="text-xs font-bold text-pks-muted"></span>
+              <span class="text-xs font-bold text-pks-muted">WIB</span>
               <button type="button" onclick="toggleHomePanel('agenda')" class="text-xs font-bold text-pks-muted hover:text-pks-maroon">Tutup ✕</button>
             </div>
           </div>
@@ -1511,15 +1511,22 @@
         if (!json || !json.success) return;
 
         if (json.event) {
-          siteSettings = { ...siteSettings, ...json.event };
+          const { gasWebAppUrl: _ignoredUrl, requiredFieldsJson, ...remoteEvent } = json.event;
+          siteSettings = { ...siteSettings, ...remoteEvent };
+          if (requiredFieldsJson) {
+            try {
+              const parsedReq = JSON.parse(requiredFieldsJson);
+              requiredFieldsConfig = { ...requiredFieldsConfig, ...parsedReq };
+            } catch (e) {}
+          }
         }
         if (Array.isArray(json.commissions) && json.commissions.length) {
           commissions = json.commissions;
         }
-        if (Array.isArray(json.announcements) && json.announcements.length) {
+        if (Array.isArray(json.announcements)) {
           announcements = json.announcements;
         }
-        if (Array.isArray(json.rundown) && json.rundown.length) {
+        if (Array.isArray(json.rundown)) {
           rundown = json.rundown;
         }
         if (Array.isArray(json.participants)) {
@@ -3345,14 +3352,20 @@
       saveState();
       e.target.reset();
       renderAdminCollectors();
-      showToast('Akun pendaftar kolektif baru berhasil ditambahkan.');
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'update_collectors', collectors });
+      }
+      showToast('Akun pendaftar kolektif baru berhasil ditambahkan & disinkronkan.');
     }
 
-    function deleteCollectorAccount(email) {
+    async function deleteCollectorAccount(email) {
       collectors = collectors.filter(c => c.email !== email);
       saveState();
       renderAdminCollectors();
-      showToast('Akun koordinator dihapus.');
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'update_collectors', collectors });
+      }
+      showToast('Akun koordinator dihapus & disinkronkan.');
     }
 
     function openRegionCommissionQuotaEditor(email) {
@@ -3380,7 +3393,7 @@
       document.getElementById('admin-region-commission-quota-editor').classList.add('hidden');
     }
 
-    function saveRegionCommissionQuotaEditor() {
+    async function saveRegionCommissionQuotaEditor() {
       if (!currentQuotaEditorEmail) return;
       const col = collectors.find(c => c.email === currentQuotaEditorEmail);
       if (!col) return;
@@ -3389,9 +3402,12 @@
         col.commissionQuotas[inp.getAttribute('data-quota-kom')] = Math.max(0, Number(inp.value || 0));
       });
       saveState();
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'update_collectors', collectors });
+      }
       renderAdminCollectors();
       if (loggedCollector && loggedCollector.email === col.email) renderCollectorWorkspace();
-      showToast(`Kuota per komisi untuk ${col.unit} berhasil disimpan.`);
+      showToast(`Kuota per komisi untuk ${col.unit} berhasil disimpan & disinkronkan.`);
     }
 
     // Admin Tab 3: Logo, Beranda & Lokasi
@@ -3455,7 +3471,7 @@
       }
     }
 
-    function saveAdminBerandaSettings(e) {
+    async function saveAdminBerandaSettings(e) {
       e.preventDefault();
       siteSettings.tagline = document.getElementById('adm-set-tagline').value.trim();
       siteSettings.title = document.getElementById('adm-set-title').value.trim();
@@ -3467,8 +3483,11 @@
       siteSettings.lat = document.getElementById('adm-set-lat').value.trim();
       siteSettings.lng = document.getElementById('adm-set-lng').value.trim();
       saveState();
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+      }
       renderBeranda();
-      showToast('Pengaturan Beranda & Lokasi berhasil disimpan.');
+      showToast('Pengaturan Beranda & Lokasi berhasil disimpan & disinkronkan.');
     }
 
     // Admin Tab 4: Pengumuman & Rundown
@@ -3528,7 +3547,7 @@
       renderAdminInfoEditors();
     }
 
-    function saveAdminAnnouncements() {
+    async function saveAdminAnnouncements() {
       announcements = announcements.map((a, idx) => ({
         ...a,
         title: document.querySelector(`[data-ann-title="${idx}"]`).value.trim(),
@@ -3536,8 +3555,11 @@
         body: document.querySelector(`[data-ann-body="${idx}"]`).value.trim()
       }));
       saveState();
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'update_announcements', announcements });
+      }
       renderBeranda();
-      showToast('Pengumuman Panitia berhasil diperbarui.');
+      showToast('Pengumuman Panitia berhasil disimpan & disinkronkan.');
     }
 
     function addAdminRundownItem() {
@@ -3550,15 +3572,18 @@
       renderAdminInfoEditors();
     }
 
-    function saveAdminRundown() {
+    async function saveAdminRundown() {
       rundown = rundown.map((_, idx) => ({
         time: document.querySelector(`[data-run-time="${idx}"]`).value.trim(),
         title: document.querySelector(`[data-run-title="${idx}"]`).value.trim(),
         pic: document.querySelector(`[data-run-pic="${idx}"]`).value.trim()
       }));
       saveState();
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'update_rundown', rundown });
+      }
       renderBeranda();
-      showToast('Rundown acara berhasil diperbarui.');
+      showToast('Rundown acara berhasil disimpan & disinkronkan.');
     }
 
     // Admin Tab 5: Komisi, Ruangan & Form Wajib
@@ -3611,14 +3636,17 @@
       showToast('Daftar komisi & ruangan sidang berhasil disimpan.');
     }
 
-    function saveFormRequirementsConfig() {
+    async function saveFormRequirementsConfig() {
       document.querySelectorAll('[data-req-cfg]').forEach(chk => {
         requiredFieldsConfig[chk.getAttribute('data-req-cfg')] = chk.checked;
       });
       saveState();
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+      }
       if (loggedCollector) renderCollectorWorkspace();
       applyPanitiaRequiredStars();
-      showToast('Pengaturan kelengkapan isian wajib formulir disimpan.');
+      showToast('Pengaturan kelengkapan isian wajib formulir disimpan & disinkronkan.');
     }
 
     function resetAllPortalData() {
