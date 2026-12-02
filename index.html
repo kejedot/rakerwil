@@ -152,7 +152,7 @@
               PKS
             </div>
             <span id="hero-tagline" class="inline-block px-3.5 py-1.5 rounded-full bg-black/20 border border-white/15 text-[10px] sm:text-xs font-extrabold tracking-widest uppercase text-pks-gold">
-              RAKERWIL PKS JATENG 2026 - PKS MENDENGAR, BERGERAK, BERDAMPAK
+              PKS MENDENGAR, BERGERAK, BERDAMPAK
             </span>
           </div>
 
@@ -172,7 +172,7 @@
               Delegasi DPD, DPW, dan Pejabat Publik didaftarkan secara kolektif per komisi oleh koordinator terdaftar.
             </p>
             <p class="font-extrabold text-pks-gold leading-relaxed">
-              Tanggal: <span id="hero-date-text">20 Desember 2026</span> • Lokasi: <span id="hero-venue-text">Hotel HORISON ULTIMA Sentraland Simpang Lima Semarang</span>
+              • Tanggal: <span id="hero-date-text">20 Desember 2026</span><br>• Lokasi: <span id="hero-venue-text">Hotel HORISON ULTIMA Sentraland Simpang Lima Semarang</span>
             </p>
           </div>
 
@@ -894,6 +894,9 @@
                 <button id="adm-det-btn-delete" onclick="deleteParticipantFromDetail()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">
                   Pindahkan ke Peserta Dihapus
                 </button>
+                <button id="adm-det-btn-perm-delete" onclick="permanentlyDeleteFromDetail()" class="hidden px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold">
+                  Hapus Permanen dari Arsip
+                </button>
               </div>
             </div>
           </div>
@@ -1367,6 +1370,7 @@
     let currentAdminDetailRegId = null;
     let currentQuotaEditorEmail = null;
     let currentDeleteRequestRegId = null;
+    let pendingPermanentDeleteTarget = null;
     let html5QrScannerInstance = null;
     let activeHomePanel = null;
 
@@ -3016,8 +3020,11 @@
                   Hapus
                 </button>
               ` : `
-                <button onclick="openAdminParticipantDetail('${p.regId}')" class="px-4 py-2 rounded-xl bg-white hover:bg-pks-cream border border-pks-warmBorder text-pks-maroon text-xs font-bold transition">
+                <button onclick="openAdminParticipantDetail('${p.regId}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-pks-cream border border-pks-warmBorder text-pks-maroon text-xs font-bold transition">
                   Detail Arsip
+                </button>
+                <button onclick="promptPermanentDeleteArchive('${p.regId}')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-xs transition">
+                  Hapus Permanen
                 </button>
               `}
             </div>
@@ -3025,21 +3032,53 @@
         `;
       };
 
+      const confirmArchiveBanner = pendingPermanentDeleteTarget ? `
+        <div class="p-4 rounded-2xl bg-red-100 border border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-red-900">
+            <p class="font-extrabold">Konfirmasi Hapus Permanen Arsip</p>
+            <p class="mt-0.5">${pendingPermanentDeleteTarget === 'ALL'
+              ? `Yakin ingin menghapus permanen seluruh <strong>${deletedParticipants.length}</strong> data di Arsip Penghapusan? Tindakan ini tidak dapat dibatalkan.`
+              : `Yakin ingin menghapus permanen data peserta <strong>${pendingPermanentDeleteTarget}</strong> dari Arsip Penghapusan?`}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="cancelPermanentDeleteArchive()" class="px-3.5 py-2 rounded-xl bg-white border border-red-200 text-red-900 text-xs font-bold">
+              Batal
+            </button>
+            <button onclick="executePermanentDeleteArchive()" class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold shadow-xs">
+              Ya, Hapus Permanen
+            </button>
+          </div>
+        </div>
+      ` : '';
+
       const mainCardsHtml = list.length === 0
         ? `<div class="card-warm p-6 text-center text-xs text-pks-muted">Tidak ada peserta pada kategori ini.</div>`
         : list.map(renderCard).join('');
 
       const archivedSectionHtml = (filter === 'ALL' && deletedParticipants.length > 0) ? `
         <div class="pt-4 space-y-3">
-          <div class="border-b border-pks-warmBorder pb-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600">ARSIP PENGHAPUSAN</span>
-            <h5 class="text-sm font-extrabold text-pks-maroon">Peserta Dihapus (${deletedParticipants.length})</h5>
+          <div class="border-b border-pks-warmBorder pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600">ARSIP PENGHAPUSAN</span>
+              <h5 class="text-sm font-extrabold text-pks-maroon">Peserta Dihapus (${deletedParticipants.length})</h5>
+            </div>
+            <button onclick="promptPermanentDeleteArchive('ALL')" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold self-start sm:self-auto transition">
+              Kosongkan Semua Arsip
+            </button>
           </div>
           ${deletedParticipants.map(renderCard).join('')}
         </div>
       ` : '';
 
-      wrap.innerHTML = pendingAlertBanner + mainCardsHtml + archivedSectionHtml;
+      const filterDeletedClearBtn = (filter === 'Dihapus' && deletedParticipants.length > 0) ? `
+        <div class="flex justify-end">
+          <button onclick="promptPermanentDeleteArchive('ALL')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
+            Kosongkan Semua Arsip (${deletedParticipants.length})
+          </button>
+        </div>
+      ` : '';
+
+      wrap.innerHTML = pendingAlertBanner + confirmArchiveBanner + filterDeletedClearBtn + mainCardsHtml + archivedSectionHtml;
     }
 
     function openAdminParticipantDetail(regId) {
@@ -3077,6 +3116,7 @@
 
       document.getElementById('adm-det-btn-verify').classList.toggle('hidden', isVerified || p.status === 'Dihapus');
       document.getElementById('adm-det-btn-delete').classList.toggle('hidden', p.status === 'Dihapus');
+      document.getElementById('adm-det-btn-perm-delete').classList.toggle('hidden', p.status !== 'Dihapus');
     }
 
     function closeAdminParticipantDetail() {
@@ -3190,6 +3230,56 @@
       saveState();
       renderAdminParticipants();
       showToast('Peserta dipindahkan ke bagian Peserta Dihapus.');
+    }
+
+    function promptPermanentDeleteArchive(target) {
+      pendingPermanentDeleteTarget = target;
+      renderAdminParticipants();
+    }
+
+    function cancelPermanentDeleteArchive() {
+      pendingPermanentDeleteTarget = null;
+      renderAdminParticipants();
+    }
+
+    async function executePermanentDeleteArchive() {
+      if (!pendingPermanentDeleteTarget) return;
+      const target = pendingPermanentDeleteTarget;
+      pendingPermanentDeleteTarget = null;
+
+      if (target === 'ALL') {
+        if (getActiveGasUrl()) {
+          await postToGasServer({ action: 'permanent_delete_participant', clearAll: true });
+        }
+        participants = participants.filter(p => p.status !== 'Dihapus');
+        saveState();
+        renderAdminParticipants();
+        if (loggedCollector) renderCollectorWorkspace();
+        showToast('Seluruh isi Arsip Penghapusan berhasil dihapus permanen.');
+      } else {
+        if (getActiveGasUrl()) {
+          await postToGasServer({ action: 'permanent_delete_participant', regId: target, clearAll: false });
+        }
+        participants = participants.filter(p => p.regId !== target);
+        saveState();
+        renderAdminParticipants();
+        if (loggedCollector) renderCollectorWorkspace();
+        showToast(`Data ${target} berhasil dihapus permanen dari Arsip Penghapusan.`);
+      }
+    }
+
+    async function permanentlyDeleteFromDetail() {
+      if (!currentAdminDetailRegId) return;
+      const regId = currentAdminDetailRegId;
+      if (getActiveGasUrl()) {
+        await postToGasServer({ action: 'permanent_delete_participant', regId, clearAll: false });
+      }
+      participants = participants.filter(p => p.regId !== regId);
+      saveState();
+      closeAdminParticipantDetail();
+      renderAdminParticipants();
+      if (loggedCollector) renderCollectorWorkspace();
+      showToast(`Data ${regId} berhasil dihapus permanen dari Arsip Penghapusan.`);
     }
 
     function exportParticipantsCsv() {
