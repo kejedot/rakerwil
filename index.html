@@ -1059,6 +1059,30 @@
                   <input id="adm-set-lng" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
                 </div>
               </div>
+
+              <!-- Pengaturan Format Nomor Registrasi (Prefix & Jumlah Digit) -->
+              <div class="pt-4 border-t border-pks-warmBorder space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h5 class="text-xs sm:text-sm font-extrabold text-pks-maroon">Format Nomor Registrasi Peserta</h5>
+                    <p class="text-[11px] text-pks-muted">Atur awalan (Prefix) dan jumlah digit angka acak di belakangnya (contoh: <code>REG-</code> + <code>6</code> digit → <code>REG-729628</code>).</p>
+                  </div>
+                  <div class="px-3 py-1.5 rounded-xl bg-pks-cream border border-pks-warmBorder text-xs font-mono font-extrabold text-pks-orange shrink-0">
+                    Pratinjau: <span id="adm-reg-format-preview">REG-123456</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label class="block font-bold text-pks-maroon mb-1">Prefix Nomor Registrasi</label>
+                    <input id="adm-set-reg-prefix" type="text" maxlength="16" placeholder="REG-" oninput="updateRegFormatPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white font-mono font-bold uppercase" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-pks-maroon mb-1">Jumlah Digit Angka di Belakang Prefix</label>
+                    <input id="adm-set-reg-digits" type="number" min="3" max="10" value="6" oninput="updateRegFormatPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white font-mono font-bold" />
+                  </div>
+                </div>
+              </div>
+
               <div class="flex justify-end">
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-pks-orange text-white text-xs font-extrabold">
                   Simpan Pengaturan Beranda
@@ -1216,6 +1240,8 @@
       venueAddress: 'Jl. Ki Mangunsarkoro No.36, Karangkidul, Kec. Semarang Tengah, Kota Semarang, Jawa Tengah 50136',
       lat: '-6.9921201',
       lng: '110.4297064',
+      regPrefix: 'REG-',
+      regDigits: 6,
       headerLogoUrl: '',
       heroLogoUrl: '',
       gasWebAppUrl: DEFAULT_GAS_WEB_APP_URL
@@ -1513,6 +1539,9 @@
         if (json.event) {
           const { gasWebAppUrl: _ignoredUrl, requiredFieldsJson, ...remoteEvent } = json.event;
           siteSettings = { ...siteSettings, ...remoteEvent };
+          if (siteSettings.regDigits !== undefined) {
+            siteSettings.regDigits = Math.min(10, Math.max(3, Number(siteSettings.regDigits) || 6));
+          }
           if (requiredFieldsJson) {
             try {
               const parsedReq = JSON.parse(requiredFieldsJson);
@@ -1608,6 +1637,21 @@
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       return `${d} ${m} ${y}, ${hh}.${mm}`;
+    }
+
+    function generateFormattedRegId() {
+      const prefix = String(siteSettings.regPrefix !== undefined ? siteSettings.regPrefix : 'REG-').trim();
+      const digits = Math.min(10, Math.max(3, parseInt(siteSettings.regDigits, 10) || 6));
+      const existingIds = new Set(participants.map(p => String(p.regId).toUpperCase()));
+      for (let attempt = 0; attempt < 50; attempt++) {
+        let numStr = '';
+        for (let i = 0; i < digits; i++) {
+          numStr += i === 0 ? String(Math.floor(1 + Math.random() * 9)) : String(Math.floor(Math.random() * 10));
+        }
+        const candidate = `${prefix}${numStr}`;
+        if (!existingIds.has(candidate.toUpperCase())) return candidate;
+      }
+      return `${prefix}${String(Date.now()).slice(-digits)}`;
     }
 
     function isFieldReq(key) {
@@ -2112,7 +2156,7 @@
         if (isFieldReq('photo') && !d.photoDataUrl) { showToast(`Foto resmi peserta pada ${komObj.name} wajib diunggah.`); return; }
 
         newParticipants.push({
-          regId: 'REG-' + Math.floor(100000 + Math.random() * 900000),
+          regId: generateFormattedRegId(),
           name: d.name.trim() || 'Delegasi Tanpa Nama',
           gender: d.gender || '-',
           jenjang: d.jenjang || '-',
@@ -2809,7 +2853,7 @@
       if (isFieldReq('photo') && !panitiaPhotoData) { showToast('Foto resmi peserta wajib diunggah.'); return; }
 
       const newP = {
-        regId: 'REG-' + Math.floor(100000 + Math.random() * 900000),
+        regId: generateFormattedRegId(),
         name: name || 'Delegasi Panitia',
         gender: gender || '-',
         jenjang: jenjang || '-',
@@ -3411,6 +3455,17 @@
     }
 
     // Admin Tab 3: Logo, Beranda & Lokasi
+    function updateRegFormatPreview() {
+      const prefixEl = document.getElementById('adm-set-reg-prefix');
+      const digitsEl = document.getElementById('adm-set-reg-digits');
+      const prevEl = document.getElementById('adm-reg-format-preview');
+      if (!prefixEl || !digitsEl || !prevEl) return;
+      const prefix = prefixEl.value.trim();
+      const digits = Math.min(10, Math.max(3, parseInt(digitsEl.value, 10) || 6));
+      const sampleDigits = '1234567890'.slice(0, digits).padEnd(digits, '0');
+      prevEl.textContent = `${prefix}${sampleDigits}`;
+    }
+
     function populateAdminBerandaForm() {
       document.getElementById('adm-gas-url-input').value = siteSettings.gasWebAppUrl || '';
       document.getElementById('adm-set-tagline').value = siteSettings.tagline;
@@ -3422,6 +3477,9 @@
       document.getElementById('adm-set-address').value = siteSettings.venueAddress;
       document.getElementById('adm-set-lat').value = siteSettings.lat;
       document.getElementById('adm-set-lng').value = siteSettings.lng;
+      document.getElementById('adm-set-reg-prefix').value = siteSettings.regPrefix !== undefined ? siteSettings.regPrefix : 'REG-';
+      document.getElementById('adm-set-reg-digits').value = Math.min(10, Math.max(3, parseInt(siteSettings.regDigits, 10) || 6));
+      updateRegFormatPreview();
 
       const hPrev = document.getElementById('adm-header-logo-preview');
       hPrev.innerHTML = siteSettings.headerLogoUrl ? `<img src="${siteSettings.headerLogoUrl}" class="w-full h-full object-cover" />` : 'PKS';
@@ -3482,12 +3540,14 @@
       siteSettings.venueAddress = document.getElementById('adm-set-address').value.trim();
       siteSettings.lat = document.getElementById('adm-set-lat').value.trim();
       siteSettings.lng = document.getElementById('adm-set-lng').value.trim();
+      siteSettings.regPrefix = document.getElementById('adm-set-reg-prefix').value.trim();
+      siteSettings.regDigits = Math.min(10, Math.max(3, parseInt(document.getElementById('adm-set-reg-digits').value, 10) || 6));
       saveState();
       if (getActiveGasUrl()) {
         await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
       }
       renderBeranda();
-      showToast('Pengaturan Beranda & Lokasi berhasil disimpan & disinkronkan.');
+      showToast('Pengaturan Beranda, Lokasi & Format Nomor Registrasi berhasil disimpan.');
     }
 
     // Admin Tab 4: Pengumuman & Rundown
