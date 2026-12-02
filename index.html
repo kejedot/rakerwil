@@ -1607,6 +1607,51 @@
       return isFieldReq(key) ? '<span class="text-red-600">*</span>' : '<span class="text-[10px] font-normal text-pks-muted">(Opsional)</span>';
     }
 
+    function escapeHtmlText(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatAnnouncementBodyHtml(rawBody) {
+      const text = String(rawBody || '').trim();
+      if (!text) return '';
+
+      // Deteksi pola daftar bernomor (misal: "1. ... 2. ..." atau baris baru diawali angka)
+      const hasNumberedPattern = /(?:^|\s|\n)1\.\s+/.test(text) && /(?:^|\s|\n)2\.\s+/.test(text);
+      if (hasNumberedPattern) {
+        const parts = text
+          .split(/(?=(?:^|\s|\n)\d+\.\s+)/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (parts.length > 1) {
+          return `<ol class="space-y-1.5 mt-1">${parts.map(item => {
+            const match = item.match(/^(\d+\.)\s*(.*)$/s);
+            if (match) {
+              return `<li class="flex items-start gap-2 text-xs text-pks-muted leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(match[1])}</span><span>${escapeHtmlText(match[2])}</span></li>`;
+            }
+            return `<li class="text-xs text-pks-muted leading-relaxed">${escapeHtmlText(item)}</li>`;
+          }).join('')}</ol>`;
+        }
+      }
+
+      // Mendukung baris baru biasa
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length > 1) {
+        return `<div class="space-y-1 mt-1">${lines.map(line => {
+          const m = line.match(/^(\d+\.)\s*(.*)$/);
+          if (m) {
+            return `<div class="flex items-start gap-2 text-xs text-pks-muted leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(m[1])}</span><span>${escapeHtmlText(m[2])}</span></div>`;
+          }
+          return `<p class="text-xs text-pks-muted leading-relaxed">${escapeHtmlText(line)}</p>`;
+        }).join('')}</div>`;
+      }
+
+      return `<p class="text-xs text-pks-muted leading-relaxed">${escapeHtmlText(text)}</p>`;
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast-box');
       el.textContent = msg;
@@ -1720,13 +1765,13 @@
       const annEl = document.getElementById('beranda-announcements-list');
       annEl.innerHTML = announcements.length === 0
         ? `<p class="text-xs text-pks-muted">Belum ada pengumuman terbaru.</p>`
-        : announcements.map(a => `
-          <div class="p-4 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder space-y-1">
+        : announcements.map((a, idx) => `
+          <div class="p-4 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <h4 class="text-xs sm:text-sm font-extrabold text-pks-maroon">${a.title}</h4>
-              <span class="text-[11px] font-bold text-pks-orange shrink-0">${a.date}</span>
+              <h4 class="text-xs sm:text-sm font-extrabold text-pks-maroon">${idx + 1}. ${escapeHtmlText(a.title)}</h4>
+              <span class="text-[11px] font-bold text-pks-orange shrink-0">${escapeHtmlText(a.date)}</span>
             </div>
-            <p class="text-xs text-pks-muted leading-relaxed">${a.body}</p>
+            ${formatAnnouncementBodyHtml(a.body)}
           </div>
         `).join('');
 
@@ -3341,14 +3386,19 @@
       const annWrap = document.getElementById('adm-announcements-editor');
       annWrap.innerHTML = announcements.map((a, idx) => `
         <div class="p-4 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-extrabold text-pks-orange">Pengumuman #${idx + 1}</span>
-            <button type="button" onclick="removeAdminAnnouncementItem(${idx})" class="text-red-600 font-bold">Hapus</button>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="appendNumberedPointToAnnouncement(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-pks-warmBorder text-pks-maroon hover:bg-pks-cream font-bold">
+                + Tambah Poin Nomor
+              </button>
+              <button type="button" onclick="removeAdminAnnouncementItem(${idx})" class="text-red-600 font-bold">Hapus</button>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input type="text" data-ann-title="${idx}" value="${a.title}" placeholder="Judul pengumuman" class="sm:col-span-2 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold" />
-            <input type="text" data-ann-date="${idx}" value="${a.date}" placeholder="Tanggal" class="px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
-            <textarea rows="2" data-ann-body="${idx}" placeholder="Isi pengumuman" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white">${a.body}</textarea>
+            <input type="text" data-ann-title="${idx}" value="${escapeHtmlText(a.title)}" placeholder="Judul pengumuman" class="sm:col-span-2 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold" />
+            <input type="text" data-ann-date="${idx}" value="${escapeHtmlText(a.date)}" placeholder="Tanggal" class="px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
+            <textarea rows="3" data-ann-body="${idx}" placeholder="Isi pengumuman (gunakan 1. ... 2. ... atau baris baru untuk daftar bernomor)" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white">${escapeHtmlText(a.body)}</textarea>
           </div>
         </div>
       `).join('');
@@ -3365,8 +3415,22 @@
     }
 
     function addAdminAnnouncementItem() {
-      announcements.push({ id: 'ann-' + Date.now(), title: 'Pengumuman Baru', date: siteSettings.dateText, body: '' });
+      announcements.push({ id: 'ann-' + Date.now(), title: 'Pengumuman Baru', date: siteSettings.dateText, body: '1. Poin pertama\n2. Poin kedua' });
       renderAdminInfoEditors();
+    }
+
+    function appendNumberedPointToAnnouncement(idx) {
+      const ta = document.querySelector(`[data-ann-body="${idx}"]`);
+      if (!ta) return;
+      const current = ta.value.trim();
+      const matches = current.match(/(?:^|\s|\n)(\d+)\.\s+/g);
+      const nextNum = matches ? matches.length + 1 : (current ? 2 : 1);
+      if (current && !matches) {
+        ta.value = `1. ${current}\n${nextNum}. `;
+      } else {
+        ta.value = current ? `${current}\n${nextNum}. ` : `1. `;
+      }
+      ta.focus();
     }
 
     function removeAdminAnnouncementItem(idx) {
