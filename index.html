@@ -1006,9 +1006,14 @@
 
             <!-- Koneksi Google Apps Script Web App -->
             <div class="card-warm p-5 space-y-3">
-              <div>
-                <h4 class="text-sm font-extrabold text-pks-maroon">Koneksi Server Google Sheet (Apps Script Web App URL)</h4>
-                <p class="text-xs text-pks-muted">Tempel URL deployment Web App dari <code>Code.gs</code> untuk mengaktifkan sinkronisasi otomatis ke Google Sheet &amp; verifikasi login server.</p>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-extrabold text-pks-maroon">Koneksi Server Google Sheet (Apps Script Web App URL)</h4>
+                  <p class="text-xs text-pks-muted">Tempel URL deployment Web App dari <code>Code.gs</code> untuk mengaktifkan sinkronisasi 2 arah ke Google Sheet.</p>
+                </div>
+                <span id="adm-gas-connection-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 self-start sm:self-auto shrink-0">
+                  Mode Lokal (Belum Terhubung)
+                </span>
               </div>
               <div class="flex flex-col sm:flex-row gap-2">
                 <input id="adm-gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white text-xs font-mono" />
@@ -1016,6 +1021,9 @@
                   Simpan &amp; Sinkronkan
                 </button>
               </div>
+              <p class="text-[11px] text-pks-muted">
+                <strong>Penting untuk Hosting:</strong> Agar seluruh pengunjung &amp; perangkat otomatis terhubung ke Google Sheet tanpa harus mengisi URL ini satu per satu, isi juga konstanta <code>DEFAULT_GAS_WEB_APP_URL</code> di dalam file HTML sebelum diunggah ke hosting.
+              </p>
             </div>
 
             <!-- Pengaturan Teks Beranda & Lokasi -->
@@ -1186,7 +1194,8 @@
   <!-- ========================================================= -->
   <script>
     const STORAGE_KEY = 'rakerwil_pks_jateng_2026_state_v4';
-    const DEFAULT_GAS_WEB_APP_URL = '';
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI SEBELUM UPLOAD KE HOSTING:
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwq8_R88fNRKFrNQwssgS_IejJJon5DCClmCZ9rglOnw_cmT_rItibD7IQg90Yv5VE8ZA/exec';
 
     // Kredensial fallback lokal diturunkan secara dinamis agar 100% cocok di file:/// maupun HTTP/HTTPS tanpa plaintext
     const LOCAL_ADMIN_USER = 'admin';
@@ -1512,33 +1521,61 @@
       return String(siteSettings.gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL || '').trim();
     }
 
+    function updateGasConnectionBadge(isConnected, customText) {
+      const badge = document.getElementById('adm-gas-connection-badge');
+      if (!badge) return;
+      if (isConnected) {
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 self-start sm:self-auto shrink-0';
+        badge.textContent = customText || 'Terhubung ke Google Sheet';
+      } else {
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 self-start sm:self-auto shrink-0';
+        badge.textContent = customText || 'Mode Lokal (Belum Terhubung)';
+      }
+    }
+
     async function postToGasServer(payloadObj) {
       const url = getActiveGasUrl();
       if (!url) return null;
       try {
         const resp = await fetch(url, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payloadObj)
         });
-        return await resp.json();
+        const json = await resp.json();
+        if (json && json.success) {
+          updateGasConnectionBadge(true, 'Terhubung ke Google Sheet');
+        }
+        return json;
       } catch (err) {
         console.warn('Sinkronisasi POST ke GAS gagal:', err);
-        return null;
+        updateGasConnectionBadge(false, 'Gagal Konek ke GAS (Cek Deploy)');
+        return { success: false, message: 'Gagal terhubung ke server Google Apps Script.' };
       }
     }
 
     async function syncAllDataFromGoogleSheet() {
       const url = getActiveGasUrl();
-      if (!url) return;
+      if (!url) {
+        updateGasConnectionBadge(false, 'Mode Lokal (URL Kosong)');
+        return false;
+      }
       try {
-        const resp = await fetch(`${url}?action=get_all`);
+        const resp = await fetch(`${url}?action=get_all&t=${Date.now()}`, { redirect: 'follow' });
         const json = await resp.json();
-        if (!json || !json.success) return;
+        if (!json || !json.success) {
+          updateGasConnectionBadge(false, 'Respon Server Tidak Valid');
+          return false;
+        }
 
         if (json.event) {
-          const { gasWebAppUrl: _ignoredUrl, requiredFieldsJson, ...remoteEvent } = json.event;
+          const { requiredFieldsJson, ...remoteEvent } = json.event;
+          const preservedUrl = siteSettings.gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL;
           siteSettings = { ...siteSettings, ...remoteEvent };
+          if (!siteSettings.gasWebAppUrl && preservedUrl) {
+            siteSettings.gasWebAppUrl = preservedUrl;
+          }
           if (siteSettings.regDigits !== undefined) {
             siteSettings.regDigits = Math.min(10, Math.max(3, Number(siteSettings.regDigits) || 6));
           }
@@ -1558,6 +1595,14 @@
         if (Array.isArray(json.rundown)) {
           rundown = json.rundown;
         }
+        if (Array.isArray(json.collectors) && json.collectors.length) {
+          const oldPassMap = {};
+          collectors.forEach(c => { oldPassMap[c.email.toLowerCase()] = c.passwordHash; });
+          collectors = json.collectors.map(c => ({
+            ...c,
+            passwordHash: oldPassMap[c.email.toLowerCase()] || '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'
+          }));
+        }
         if (Array.isArray(json.participants)) {
           participants = json.participants.map(p => ({
             ...p,
@@ -1567,10 +1612,14 @@
           }));
         }
         saveState();
+        updateGasConnectionBadge(true, 'Terhubung ke Google Sheet');
         renderBeranda();
         if (loggedCollector) renderCollectorWorkspace();
+        return true;
       } catch (err) {
         console.warn('Sinkronisasi GET dari GAS tidak tersedia:', err);
+        updateGasConnectionBadge(false, 'Gagal Konek ke GAS');
+        return false;
       }
     }
 
@@ -3467,7 +3516,9 @@
     }
 
     function populateAdminBerandaForm() {
-      document.getElementById('adm-gas-url-input').value = siteSettings.gasWebAppUrl || '';
+      const activeUrl = getActiveGasUrl();
+      document.getElementById('adm-gas-url-input').value = activeUrl;
+      updateGasConnectionBadge(Boolean(activeUrl), activeUrl ? 'URL Terpasang' : 'Mode Lokal (URL Kosong)');
       document.getElementById('adm-set-tagline').value = siteSettings.tagline;
       document.getElementById('adm-set-title').value = siteSettings.title;
       document.getElementById('adm-set-date').value = siteSettings.dateText;
@@ -3522,9 +3573,16 @@
       siteSettings.gasWebAppUrl = document.getElementById('adm-gas-url-input').value.trim();
       saveState();
       if (siteSettings.gasWebAppUrl) {
-        await syncAllDataFromGoogleSheet();
-        showToast('URL Google Apps Script disimpan & disinkronkan.');
+        showToast('Menghubungkan & menyinkronkan dengan Google Sheet...');
+        const ok = await syncAllDataFromGoogleSheet();
+        if (ok) {
+          await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+          showToast('Berhasil terhubung & tersinkron 2 arah dengan Google Sheet!');
+        } else {
+          showToast('Gagal terhubung ke URL Google Apps Script. Pastikan Deploy Web App diatur ke "Anyone".');
+        }
       } else {
+        updateGasConnectionBadge(false, 'Mode Lokal (URL Kosong)');
         showToast('URL server dikosongkan (mode lokal aktif).');
       }
     }
@@ -3543,11 +3601,17 @@
       siteSettings.regPrefix = document.getElementById('adm-set-reg-prefix').value.trim();
       siteSettings.regDigits = Math.min(10, Math.max(3, parseInt(document.getElementById('adm-set-reg-digits').value, 10) || 6));
       saveState();
-      if (getActiveGasUrl()) {
-        await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
-      }
       renderBeranda();
-      showToast('Pengaturan Beranda, Lokasi & Format Nomor Registrasi berhasil disimpan.');
+      if (getActiveGasUrl()) {
+        const res = await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+        if (res && res.success) {
+          showToast('Pengaturan Beranda, Lokasi & Nomor Registrasi tersimpan ke Google Sheet!');
+          return;
+        }
+        showToast('Tersimpan lokal, namun gagal mengirim ke Google Sheet.');
+        return;
+      }
+      showToast('Tersimpan lokal (URL Google Apps Script belum diisi di Tab 3).');
     }
 
     // Admin Tab 4: Pengumuman & Rundown
@@ -3615,11 +3679,17 @@
         body: document.querySelector(`[data-ann-body="${idx}"]`).value.trim()
       }));
       saveState();
-      if (getActiveGasUrl()) {
-        await postToGasServer({ action: 'update_announcements', announcements });
-      }
       renderBeranda();
-      showToast('Pengumuman Panitia berhasil disimpan & disinkronkan.');
+      if (getActiveGasUrl()) {
+        const res = await postToGasServer({ action: 'update_announcements', announcements });
+        if (res && res.success) {
+          showToast('Pengumuman Panitia tersimpan ke Google Sheet!');
+          return;
+        }
+        showToast('Tersimpan lokal, namun gagal mengirim Pengumuman ke Google Sheet.');
+        return;
+      }
+      showToast('Pengumuman tersimpan lokal (URL Google Apps Script belum diisi di Tab 3).');
     }
 
     function addAdminRundownItem() {
@@ -3639,47 +3709,21 @@
         pic: document.querySelector(`[data-run-pic="${idx}"]`).value.trim()
       }));
       saveState();
-      if (getActiveGasUrl()) {
-        await postToGasServer({ action: 'update_rundown', rundown });
-      }
       renderBeranda();
-      showToast('Rundown acara berhasil disimpan & disinkronkan.');
+      if (getActiveGasUrl()) {
+        const res = await postToGasServer({ action: 'update_rundown', rundown });
+        if (res && res.success) {
+          showToast('Rundown acara tersimpan ke Google Sheet!');
+          return;
+        }
+        showToast('Tersimpan lokal, namun gagal mengirim Rundown ke Google Sheet.');
+        return;
+      }
+      showToast('Rundown tersimpan lokal (URL Google Apps Script belum diisi di Tab 3).');
     }
 
     // Admin Tab 5: Komisi, Ruangan & Form Wajib
-    function renderAdminKomisiAndFormEditor() {
-      const komWrap = document.getElementById('adm-commissions-editor');
-      komWrap.innerHTML = commissions.map((c, idx) => `
-        <div class="p-3.5 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end text-xs">
-          <div class="sm:col-span-3">
-            <label class="block text-[10px] font-bold text-pks-muted mb-1">Nama Komisi ${idx + 1}</label>
-            <input type="text" data-kom-name="${idx}" value="${c.name}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-extrabold text-pks-maroon" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block text-[10px] font-bold text-pks-muted mb-1">Keterangan Peserta Komisi</label>
-            <input type="text" data-kom-desc="${idx}" value="${c.description}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
-          </div>
-          <div class="sm:col-span-3">
-            <label class="block text-[10px] font-bold text-pks-orange mb-1">Ruangan Sidang</label>
-            <input type="text" data-kom-room="${idx}" value="${c.room || ''}" placeholder="Misal: Ruang Dahlia" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[10px] font-bold text-pks-muted mb-1">Kuota Default</label>
-            <input type="number" min="1" max="50" data-kom-max="${idx}" value="${c.maxDelegates}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white text-center font-extrabold" />
-          </div>
-        </div>
-      `).join('');
-
-      const reqWrap = document.getElementById('adm-form-requirements-list');
-      reqWrap.innerHTML = FORM_FIELD_DEFINITIONS.map(f => `
-        <label class="p-3 rounded-xl bg-pks-cream/60 border border-pks-warmBorder flex items-center gap-2.5 text-xs cursor-pointer">
-          <input type="checkbox" data-req-cfg="${f.key}" ${isFieldReq(f.key) ? 'checked' : ''} class="w-4 h-4 accent-pks-orange rounded" />
-          <span class="font-bold text-pks-maroon">${f.label}</span>
-        </label>
-      `).join('');
-    }
-
-    function saveAdminCommissions() {
+    async function saveAdminCommissions() {
       commissions = commissions.map((c, idx) => ({
         ...c,
         name: document.querySelector(`[data-kom-name="${idx}"]`).value.trim() || c.name,
@@ -3688,12 +3732,18 @@
         maxDelegates: Math.max(1, Number(document.querySelector(`[data-kom-max="${idx}"]`).value || 1))
       }));
       saveState();
-      if (getActiveGasUrl()) {
-        postToGasServer({ action: 'update_commissions', commissions });
-      }
       renderBeranda();
       if (loggedCollector) renderCollectorWorkspace();
-      showToast('Daftar komisi & ruangan sidang berhasil disimpan.');
+      if (getActiveGasUrl()) {
+        const res = await postToGasServer({ action: 'update_commissions', commissions });
+        if (res && res.success) {
+          showToast('Daftar komisi & ruangan sidang tersimpan ke Google Sheet!');
+          return;
+        }
+        showToast('Tersimpan lokal, namun gagal mengirim Komisi ke Google Sheet.');
+        return;
+      }
+      showToast('Komisi tersimpan lokal (URL Google Apps Script belum diisi di Tab 3).');
     }
 
     async function saveFormRequirementsConfig() {
@@ -3701,12 +3751,18 @@
         requiredFieldsConfig[chk.getAttribute('data-req-cfg')] = chk.checked;
       });
       saveState();
-      if (getActiveGasUrl()) {
-        await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
-      }
       if (loggedCollector) renderCollectorWorkspace();
       applyPanitiaRequiredStars();
-      showToast('Pengaturan kelengkapan isian wajib formulir disimpan & disinkronkan.');
+      if (getActiveGasUrl()) {
+        const res = await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+        if (res && res.success) {
+          showToast('Pengaturan isian wajib tersimpan ke Google Sheet!');
+          return;
+        }
+        showToast('Tersimpan lokal, namun gagal mengirim ke Google Sheet.');
+        return;
+      }
+      showToast('Pengaturan isian wajib tersimpan lokal (URL Google Apps Script belum diisi).');
     }
 
     function resetAllPortalData() {
