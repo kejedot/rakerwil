@@ -883,7 +883,7 @@
                     <th class="px-3 py-2">Nama Lengkap</th>
                     <th class="px-3 py-2">Tingkat &amp; Unit</th>
                     <th class="px-3 py-2">Komisi</th>
-                    <th class="px-3 py-2">Bidang &amp; Jabatan</th>
+                    <th class="px-3 py-2">Jabatan &amp; Bidang</th>
                     <th class="px-3 py-2">Status</th>
                   </tr>
                 </thead>
@@ -1559,7 +1559,7 @@
         : BIDANG_OPTIONS_DAERAH;
     }
 
-    const JABATAN_OPTIONS = ['Ketua', 'Sekretaris', 'Bendahara', 'Anggota'];
+    const JABATAN_OPTIONS = ['Ketua', 'Sekretaris', 'Wakil Sekretaris', 'Bendahara', 'Wakil Bendahara', 'Anggota'];
 
     const DEFAULT_SITE_SETTINGS = {
       tagline: 'RAKERWIL PKS JATENG 2026 - PKS MENDENGAR, BERGERAK, BERDAMPAK',
@@ -2753,7 +2753,7 @@
         return;
       }
       const entries = Object.entries(collectorDraftSlots).filter(([, d]) =>
-        d && (d.name || d.gender || d.jenjang || d.bidang || d.bidangCustom || d.jabatan || d.phone || d.email || d.photoDataUrl)
+        d && (d.name || d.gender || d.jenjang || d.jabatan || d.bidang || d.bidangCustom || d.phone || d.email || d.photoDataUrl)
       );
 
       if (entries.length === 0) {
