@@ -1560,7 +1560,7 @@
         : BIDANG_OPTIONS_DAERAH;
     }
 
-    const JABATAN_OPTIONS = ['Ketua', 'Sekretaris', 'Wakil Sekretaris', 'Bendahara', 'Wakil Bendahara', 'Anggota'];
+    const JABATAN_OPTIONS = ['Ketua', 'Sekretaris', 'Bendahara', 'Anggota'];
 
     const DEFAULT_SITE_SETTINGS = {
       tagline: 'RAKERWIL PKS JATENG 2026 - PKS MENDENGAR, BERGERAK, BERDAMPAK',
@@ -1578,9 +1578,9 @@
       regCloseDeadlineIso: '',
       regClosedMessage: 'Masa pendaftaran delegasi komisi telah ditutup oleh Panitia Rakerwil PKS Jateng 2026.',
       footerOrgName: 'DPW Partai Keadilan Sejahtera (PKS) Provinsi Jawa Tengah',
-      footerTagline: 'PKS Mendengar, Bergerak, Berdampak • Kesekretariatan Rakerwil PKS Jateng 2026',
+      footerTagline: '',
       footerContactInfo: '',
-      footerCopyright: '© 2026 Sekretariat PKS Jateng. Hak Cipta Dilindungi.',
+      footerCopyright: '© 2026 Hadir Rakerwil PKS Jateng. Hak Cipta Dilindungi.',
       headerLogoUrl: '',
       heroLogoUrl: '',
       gasWebAppUrl: DEFAULT_GAS_WEB_APP_URL
@@ -1601,8 +1601,8 @@
       {
         id: 'ann-1',
         title: 'Batas Akhir Pengunggahan Surat Tugas DPD',
-        date: '3 Desember 2026',
-        body: 'Seluruh DPD Kabupaten/Kota dimohon melengkapi pendaftaran delegasi komisi beserta unggahan Surat Tugas resmi (PDF) maksimal H-7 kegiatan.'
+        date: '15 Desember 2026',
+        body: 'Seluruh DPD Kabupaten/Kota dimohon melengkapi pendaftaran delegasi komisi beserta unggahan Surat Tugas resmi (PDF) maksimal H-5 kegiatan.'
       },
       {
         id: 'ann-2',
@@ -2160,6 +2160,124 @@
       return `<p class="text-xs text-pks-muted leading-relaxed">${escapeHtmlText(text)}</p>`;
     }
 
+    function formatRundownTitleHtml(rawTitle, listStyle) {
+      const text = String(rawTitle || '').trim();
+      if (!text) return '';
+      const style = String(listStyle || 'auto').toLowerCase();
+
+      // 1. Jika Admin memilih gaya eksplisit: number (1, 2, 3), letter (a, b, c), atau bullet (•)
+      if (style === 'number' || style === 'letter' || style === 'bullet') {
+        let heading = '';
+        let bodyPart = text;
+
+        // Cek apakah ada judul pembuka sebelum titik dua (misal "Pembukaan: ...")
+        const colonIdx = text.indexOf(':');
+        if (colonIdx > 0 && colonIdx < 60 && !/\n/.test(text.slice(0, colonIdx))) {
+          const afterColon = text.slice(colonIdx + 1).trim();
+          if (afterColon) {
+            heading = text.slice(0, colonIdx + 1).trim();
+            bodyPart = afterColon;
+          }
+        }
+
+        let rawItems = bodyPart.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (rawItems.length === 1) {
+          // Pecah juga jika ditulis sebaris dengan pola a. ... b. ... atau 1. ... 2. ... atau ;
+          const splitInline = bodyPart
+            .split(/(?=(?:^|\s)(?:[a-zA-Z]|\d+)\.\s+)|;\s*/)
+            .map(s => s.trim())
+            .filter(Boolean);
+          if (splitInline.length > 1) rawItems = splitInline;
+        }
+
+        const cleanedItems = rawItems.map(item =>
+          item.replace(/^(?:[a-zA-Z0-9]+[\.\)]|[-•*])\s*/, '').trim()
+        ).filter(Boolean);
+
+        if (cleanedItems.length > 0) {
+          const headingHtml = heading
+            ? `<p class="font-extrabold text-pks-maroon mb-1">${escapeHtmlText(heading)}</p>`
+            : '';
+          const listHtml = cleanedItems.map((item, idx) => {
+            const marker = style === 'number'
+              ? `${idx + 1}.`
+              : style === 'letter'
+                ? `${String.fromCharCode(97 + (idx % 26))}.`
+                : '•';
+            return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${marker}</span><span>${escapeHtmlText(item)}</span></div>`;
+          }).join('');
+          return `<div class="space-y-0.5">${headingHtml}${listHtml}</div>`;
+        }
+      }
+
+      // 2. Mode Otomatis: Deteksi pola huruf (a. ... b. ...), angka (1. ... 2. ...), atau bullets (- / •)
+      let heading = '';
+      let content = text;
+      const inlineListMatch = text.match(/^(.*?:\s*)((?:[a-zA-Z]|\d+)\.\s+.*)$/s);
+      if (inlineListMatch) {
+        heading = inlineListMatch[1].trim();
+        content = inlineListMatch[2].trim();
+      }
+
+      // Cek pola huruf berurutan (a. ... b. ...) baik sebaris maupun multi-baris
+      const hasLetterList = /(?:^|\s|\n)a\.\s+/i.test(content) && /(?:^|\s|\n)b\.\s+/i.test(content);
+      if (hasLetterList) {
+        const parts = content
+          .split(/(?=(?:^|\s|\n)[a-zA-Z]\.\s+)/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (parts.length > 1) {
+          const headingHtml = heading ? `<p class="font-extrabold text-pks-maroon mb-1">${escapeHtmlText(heading)}</p>` : '';
+          const itemsHtml = parts.map(item => {
+            const m = item.match(/^([a-zA-Z]\.)\s*(.*)$/s);
+            if (m) {
+              return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(m[1])}</span><span>${escapeHtmlText(m[2])}</span></div>`;
+            }
+            return `<p class="text-xs font-semibold text-pks-maroon leading-relaxed">${escapeHtmlText(item)}</p>`;
+          }).join('');
+          return `<div class="space-y-0.5">${headingHtml}${itemsHtml}</div>`;
+        }
+      }
+
+      // Cek pola angka berurutan (1. ... 2. ...)
+      const hasNumberList = /(?:^|\s|\n)1\.\s+/.test(content) && /(?:^|\s|\n)2\.\s+/.test(content);
+      if (hasNumberList) {
+        const parts = content
+          .split(/(?=(?:^|\s|\n)\d+\.\s+)/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (parts.length > 1) {
+          const headingHtml = heading ? `<p class="font-extrabold text-pks-maroon mb-1">${escapeHtmlText(heading)}</p>` : '';
+          const itemsHtml = parts.map(item => {
+            const m = item.match(/^(\d+\.)\s*(.*)$/s);
+            if (m) {
+              return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(m[1])}</span><span>${escapeHtmlText(m[2])}</span></div>`;
+            }
+            return `<p class="text-xs font-semibold text-pks-maroon leading-relaxed">${escapeHtmlText(item)}</p>`;
+          }).join('');
+          return `<div class="space-y-0.5">${headingHtml}${itemsHtml}</div>`;
+        }
+      }
+
+      // Cek multi-baris biasa atau bullets (- / • / *)
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length > 1) {
+        return `<div class="space-y-1">${lines.map((line, idx) => {
+          const mNum = line.match(/^((?:\d+|[a-zA-Z])[\.\)])\s*(.*)$/);
+          if (mNum) {
+            return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(mNum[1])}</span><span>${escapeHtmlText(mNum[2])}</span></div>`;
+          }
+          const mBul = line.match(/^[-•*]\s*(.*)$/);
+          if (mBul) {
+            return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1rem]">•</span><span>${escapeHtmlText(mBul[1])}</span></div>`;
+          }
+          return `<p class="${idx === 0 && line.endsWith(':') ? 'font-extrabold' : 'font-semibold'} text-xs text-pks-maroon leading-relaxed">${escapeHtmlText(line)}</p>`;
+        }).join('')}</div>`;
+      }
+
+      return `<span class="font-extrabold text-pks-maroon">${escapeHtmlText(text)}</span>`;
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast-box');
       el.textContent = msg;
@@ -2298,12 +2416,12 @@
 
       const runEl = document.getElementById('beranda-rundown-list');
       runEl.innerHTML = rundown.map(r => `
-        <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-          <div class="flex items-center gap-3">
-            <span class="px-2.5 py-1 rounded-lg bg-pks-cream border border-pks-warmBorder font-mono font-bold text-pks-orange shrink-0">${r.time}</span>
-            <span class="font-extrabold text-pks-maroon">${r.title}</span>
+        <div class="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3.5 flex-1">
+            <span class="px-2.5 py-1 rounded-lg bg-pks-cream border border-pks-warmBorder font-mono font-bold text-pks-orange shrink-0 self-start">${escapeHtmlText(r.time)}</span>
+            <div class="flex-1 min-w-0">${formatRundownTitleHtml(r.title, r.listStyle)}</div>
           </div>
-          <span class="text-[11px] font-semibold text-pks-muted sm:text-right">${r.pic}</span>
+          <span class="text-[11px] font-semibold text-pks-muted sm:text-right shrink-0">${escapeHtmlText(r.pic)}</span>
         </div>
       `).join('');
     }
@@ -4511,14 +4629,33 @@
       `).join('');
 
       const runWrap = document.getElementById('adm-rundown-editor');
-      runWrap.innerHTML = rundown.map((r, idx) => `
-        <div class="p-3 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
-          <input type="text" data-run-time="${idx}" value="${r.time}" placeholder="07.30 - 08.30" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-mono font-bold" />
-          <input type="text" data-run-title="${idx}" value="${r.title}" placeholder="Nama agenda acara" class="sm:col-span-5 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold" />
-          <input type="text" data-run-pic="${idx}" value="${r.pic}" placeholder="PIC" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
-          <button type="button" onclick="removeAdminRundownItem(${idx})" class="sm:col-span-1 text-red-600 font-bold text-center">✕</button>
-        </div>
-      `).join('');
+      runWrap.innerHTML = rundown.map((r, idx) => {
+        const curStyle = r.listStyle || 'auto';
+        return `
+          <div class="p-3.5 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-pks-orange">Sesi #${idx + 1}</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <select data-run-style="${idx}" onchange="handleAdminRundownStyleChange(${idx}, this.value)" class="px-2.5 py-1 rounded-lg border border-pks-warmBorder bg-white font-bold text-pks-maroon">
+                  <option value="auto" ${curStyle === 'auto' ? 'selected' : ''}>Format: Otomatis</option>
+                  <option value="number" ${curStyle === 'number' ? 'selected' : ''}>Numbering Angka (1, 2, 3)</option>
+                  <option value="letter" ${curStyle === 'letter' ? 'selected' : ''}>Numbering Huruf (a, b, c)</option>
+                  <option value="bullet" ${curStyle === 'bullet' ? 'selected' : ''}>Bullets (•)</option>
+                </select>
+                <button type="button" onclick="appendListItemToRundown(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-pks-warmBorder text-pks-maroon hover:bg-pks-cream font-bold">
+                  + Tambah Item
+                </button>
+                <button type="button" onclick="removeAdminRundownItem(${idx})" class="px-2 py-1 text-red-600 font-bold">✕</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+              <input type="text" data-run-time="${idx}" value="${escapeHtmlText(r.time)}" placeholder="07.30 - 08.30" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-mono font-bold" />
+              <textarea rows="2" data-run-title="${idx}" placeholder="Nama agenda (tekan Enter untuk baris baru atau pilih format Angka / Huruf / Bullets)" class="sm:col-span-6 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-semibold">${escapeHtmlText(r.title)}</textarea>
+              <input type="text" data-run-pic="${idx}" value="${escapeHtmlText(r.pic)}" placeholder="PIC" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function addAdminAnnouncementItem() {
@@ -4567,8 +4704,64 @@
     }
 
     function addAdminRundownItem() {
-      rundown.push({ time: '17.00 - 18.00', title: 'Agenda Tambahan', pic: 'Panitia' });
+      rundown.push({ time: '17.00 - 18.00', title: 'Agenda Tambahan', pic: 'Panitia', listStyle: 'auto' });
       renderAdminInfoEditors();
+    }
+
+    function handleAdminRundownStyleChange(idx, newStyle) {
+      const ta = document.querySelector(`[data-run-title="${idx}"]`);
+      if (!ta) return;
+      const val = ta.value.trim();
+      if (!val || newStyle === 'auto') return;
+
+      let heading = '';
+      let body = val;
+      const colonIdx = val.indexOf(':');
+      if (colonIdx > 0 && colonIdx < 60 && !/\n/.test(val.slice(0, colonIdx))) {
+        const after = val.slice(colonIdx + 1).trim();
+        if (after) {
+          heading = val.slice(0, colonIdx + 1).trim();
+          body = after;
+        }
+      }
+
+      let items = body.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (items.length === 1) {
+        const inlineParts = body
+          .split(/(?=(?:^|\s)(?:[a-zA-Z]|\d+)\.\s+)|;\s*/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (inlineParts.length > 1) items = inlineParts;
+      }
+
+      const formattedLines = items.map((it, i) => {
+        const clean = it.replace(/^(?:[a-zA-Z0-9]+[\.\)]|[-•*])\s*/, '').trim();
+        if (newStyle === 'number') return `${i + 1}. ${clean}`;
+        if (newStyle === 'letter') return `${String.fromCharCode(97 + (i % 26))}. ${clean}`;
+        return `• ${clean}`;
+      });
+
+      ta.value = (heading ? `${heading}\n` : '') + formattedLines.join('\n');
+    }
+
+    function appendListItemToRundown(idx) {
+      const ta = document.querySelector(`[data-run-title="${idx}"]`);
+      const styleSel = document.querySelector(`[data-run-style="${idx}"]`);
+      if (!ta) return;
+      const style = styleSel ? styleSel.value : 'auto';
+      const lines = ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const itemLines = lines.filter(l => !l.endsWith(':'));
+      const nextIdx = itemLines.length;
+
+      let prefix = '• ';
+      if (style === 'number' || (style === 'auto' && lines.some(l => /^\d+\./.test(l)))) {
+        prefix = `${nextIdx + 1}. `;
+      } else if (style === 'letter' || (style === 'auto' && lines.some(l => /^[a-zA-Z]\./.test(l)))) {
+        prefix = `${String.fromCharCode(97 + (nextIdx % 26))}. `;
+      }
+
+      ta.value = lines.length > 0 ? `${ta.value.trim()}\n${prefix}` : prefix;
+      ta.focus();
     }
 
     function removeAdminRundownItem(idx) {
@@ -4580,7 +4773,8 @@
       rundown = rundown.map((_, idx) => ({
         time: document.querySelector(`[data-run-time="${idx}"]`).value.trim(),
         title: document.querySelector(`[data-run-title="${idx}"]`).value.trim(),
-        pic: document.querySelector(`[data-run-pic="${idx}"]`).value.trim()
+        pic: document.querySelector(`[data-run-pic="${idx}"]`).value.trim(),
+        listStyle: document.querySelector(`[data-run-style="${idx}"]`)?.value || 'auto'
       }));
       saveState();
       renderBeranda();
