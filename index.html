@@ -75,7 +75,6 @@
   <!-- ========================================================= -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-pks-warmBorder">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-      <!-- Brand -->
       <button onclick="switchPage('beranda')" class="flex items-center gap-3 text-left group">
         <div id="header-brand-logo-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-pks-maroon flex items-center justify-center text-white font-extrabold text-xs tracking-wider shadow-sm shrink-0 overflow-hidden">
           PKS
@@ -86,7 +85,6 @@
         </div>
       </button>
 
-      <!-- Desktop Menu Pills -->
       <nav class="hidden md:flex items-center bg-pks-cream border border-pks-warmBorder rounded-full p-1 gap-1">
         <button id="nav-beranda" onclick="switchPage('beranda')" class="px-4 py-1.5 rounded-full text-xs font-extrabold transition bg-pks-orange text-white shadow-xs">
           Beranda
@@ -105,7 +103,6 @@
         </button>
       </nav>
 
-      <!-- Admin & Global Logout Actions -->
       <div class="flex items-center gap-2">
         <button id="global-logout-btn" onclick="handleGlobalLogout()" class="hidden px-3.5 py-2 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
           Logout
@@ -116,7 +113,6 @@
       </div>
     </div>
 
-    <!-- Mobile Nav Bar -->
     <div class="md:hidden border-t border-pks-warmBorder bg-pks-cream px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
       <button id="mnav-beranda" onclick="switchPage('beranda')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-pks-orange text-white">
         Beranda
@@ -145,19 +141,6 @@
     <!-- PAGE 1: BERANDA                                         -->
     <!-- ======================================================= -->
     <section id="view-beranda" class="space-y-6">
-      <!-- Status Banner Penutupan Pendaftaran -->
-      <div id="beranda-reg-closed-banner" class="hidden rounded-2xl bg-red-50 border border-red-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">!</div>
-          <div>
-            <p class="text-xs sm:text-sm font-extrabold text-red-900">Pendaftaran Delegasi Kolektif Telah Ditutup</p>
-            <p id="beranda-reg-closed-msg" class="text-xs text-red-700 mt-0.5 leading-relaxed">Masa pendaftaran delegasi komisi telah berakhir.</p>
-          </div>
-        </div>
-        <span id="beranda-reg-closed-badge" class="px-3 py-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold self-start sm:self-center shrink-0">DITUTUP</span>
-      </div>
-
-      <!-- Hero Banner -->
       <div class="hero-gradient rounded-3xl p-6 sm:p-10 text-white shadow-lg relative overflow-hidden space-y-6">
         <div class="space-y-3 max-w-3xl">
           <div class="flex items-center gap-3">
@@ -177,9 +160,7 @@
           </p>
         </div>
 
-        <!-- Two Sub-Cards inside Hero -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <!-- Left Info Box -->
           <div class="lg:col-span-7 bg-black/20 border border-white/15 rounded-2xl p-5 flex flex-col justify-center space-y-2.5 text-xs sm:text-sm">
             <p class="text-white/90 leading-relaxed">
               Delegasi DPD, DPW, dan Pejabat Publik didaftarkan secara kolektif per komisi oleh koordinator terdaftar.
@@ -187,10 +168,8 @@
             <p class="font-extrabold text-pks-gold leading-relaxed">
               📅 Tanggal: <span id="hero-date-text">20 Desember 2026</span><br>📌 Lokasi: <span id="hero-venue-text">Hotel HORISON ULTIMA Sentraland Simpang Lima - Semarang</span>
             </p>
-            <p id="hero-reg-deadline-info" class="hidden text-[11px] sm:text-xs text-white/90 bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 font-semibold"></p>
           </div>
 
-          <!-- Right Countdown Box -->
           <div class="lg:col-span-5 bg-black/20 border border-white/15 rounded-2xl p-5 flex flex-col justify-center">
             <p class="text-[10px] font-extrabold uppercase tracking-widest text-pks-gold text-center mb-3">HITUNG MUNDUR ACARA</p>
             <div class="grid grid-cols-4 gap-2 text-center">
@@ -216,26 +195,27 @@
         </div>
       </div>
 
+      <!-- Banner Status Pendaftaran (Otomatis muncul jika ditutup / ada batas waktu) -->
+      <div id="beranda-reg-status-banner" class="hidden"></div>
+
       <!-- 6 Panel Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- 1. Pendaftaran Kolektif -->
         <div onclick="switchPage('pendaftaran')" role="button" tabindex="0" class="card-warm p-5 sm:p-6 hover:border-pks-orange hover:shadow-md transition cursor-pointer flex items-start gap-4 group">
           <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-pks-orange flex items-center justify-center shrink-0 group-hover:bg-pks-orange group-hover:text-white transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           </div>
           <div class="space-y-1.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-base font-extrabold text-pks-maroon">Pendaftaran Kolektif</h3>
-              <span id="panel-pendaftaran-status-pill" class="hidden px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">Ditutup</span>
+              <span id="panel-card-reg-badge" class="hidden px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">Ditutup</span>
             </div>
-            <p class="text-xs text-pks-muted leading-relaxed">Masuk dengan email terdaftar untuk menginput delegasi komisi sekaligus.</p>
+            <p class="text-xs text-pks-muted leading-relaxed">Masuk dengan email terdaftar untuk menginput delegasi komisi secara bertahap maupun sekaligus.</p>
             <button type="button" onclick="event.stopPropagation(); switchPage('lacak')" class="inline-block text-xs font-extrabold text-pks-orange underline underline-offset-4 hover:text-pks-orangeHover pt-0.5">
               Lacak pendaftaran
             </button>
           </div>
         </div>
 
-        <!-- 2. Kartu Peserta -->
         <div onclick="switchPage('kartu')" role="button" tabindex="0" class="card-warm p-5 sm:p-6 hover:border-pks-orange hover:shadow-md transition cursor-pointer flex items-start gap-4 group">
           <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-pks-orange flex items-center justify-center shrink-0 group-hover:bg-pks-orange group-hover:text-white transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
@@ -249,7 +229,6 @@
           </div>
         </div>
 
-        <!-- 3. Agenda -->
         <button id="home-panel-btn-agenda" type="button" onclick="toggleHomePanel('agenda')" class="card-warm p-5 sm:p-6 text-left hover:border-pks-orange hover:shadow-md transition flex items-start gap-4 group">
           <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-pks-orange flex items-center justify-center shrink-0 group-hover:bg-pks-orange group-hover:text-white transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -260,7 +239,6 @@
           </div>
         </button>
 
-        <!-- 4. Pengumuman -->
         <button id="home-panel-btn-pengumuman" type="button" onclick="toggleHomePanel('pengumuman')" class="card-warm p-5 sm:p-6 text-left hover:border-pks-orange hover:shadow-md transition flex items-start gap-4 group">
           <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-pks-orange flex items-center justify-center shrink-0 group-hover:bg-pks-orange group-hover:text-white transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
@@ -271,7 +249,6 @@
           </div>
         </button>
 
-        <!-- 5. Buka peta -->
         <button id="home-panel-btn-peta" type="button" onclick="toggleHomePanel('peta')" class="card-warm p-5 sm:p-6 text-left hover:border-pks-orange hover:shadow-md transition flex items-start gap-4 group">
           <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-pks-orange flex items-center justify-center shrink-0 group-hover:bg-pks-orange group-hover:text-white transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -282,7 +259,6 @@
           </div>
         </button>
 
-        <!-- 6. Ringkasan -->
         <button id="home-panel-btn-ringkasan" type="button" onclick="toggleHomePanel('ringkasan')" class="card-warm p-5 sm:p-6 text-left hover:border-pks-orange hover:shadow-md transition flex items-start gap-4 group">
           <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 text-pks-orange flex items-center justify-center shrink-0 group-hover:bg-pks-orange group-hover:text-white transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -294,11 +270,8 @@
         </button>
       </div>
 
-      <!-- ===================================================== -->
-      <!-- EXPANDABLE CONTENT PANEL DI BAWAH KOTAK PANEL         -->
-      <!-- ===================================================== -->
+      <!-- EXPANDABLE CONTENT PANELS -->
       <div id="home-expandable-panels" class="space-y-4">
-        <!-- Panel Content: Agenda (Rundown Acara) -->
         <div id="home-content-agenda" class="hidden card-warm p-6 sm:p-8 space-y-4 border-pks-orange/40">
           <div class="flex items-center justify-between border-b border-pks-warmBorder pb-3">
             <div>
@@ -313,7 +286,6 @@
           <div id="beranda-rundown-list" class="divide-y divide-pks-warmBorder"></div>
         </div>
 
-        <!-- Panel Content: Pengumuman Panitia -->
         <div id="home-content-pengumuman" class="hidden card-warm p-6 sm:p-8 space-y-4 border-pks-orange/40">
           <div class="flex items-center justify-between border-b border-pks-warmBorder pb-3">
             <div>
@@ -328,7 +300,6 @@
           <div id="beranda-announcements-list" class="space-y-3"></div>
         </div>
 
-        <!-- Panel Content: Buka Peta (Lokasi & Peta Venue) -->
         <div id="home-content-peta" class="hidden card-warm p-6 sm:p-8 space-y-4 border-pks-orange/40">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pks-warmBorder pb-3">
             <div>
@@ -350,7 +321,6 @@
           </div>
         </div>
 
-        <!-- Panel Content: Ringkasan -->
         <div id="home-content-ringkasan" class="hidden card-warm p-6 sm:p-8 space-y-5 border-pks-orange/40">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pks-warmBorder pb-3">
             <div>
@@ -372,13 +342,59 @@
     <!-- PAGE 2: PENDAFTARAN KOLEKTIF (KOORDINATOR DPD / DPW)    -->
     <!-- ======================================================= -->
     <section id="view-pendaftaran" class="hidden space-y-6">
-      <!-- Banner Status Penutupan pada Halaman Pendaftaran -->
-      <div id="pendaftaran-closed-notice" class="hidden max-w-2xl mx-auto rounded-2xl bg-red-50 border border-red-200 p-4 sm:p-5 space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-red-900">PENDAFTARAN KOLEKTIF DITUTUP</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">TUTUP</span>
+      <!-- Panduan Prosedur Pendaftaran Delegasi Kolektif -->
+      <div class="card-warm p-5 sm:p-6 space-y-4 bg-gradient-to-br from-white to-pks-cream/70">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pks-warmBorder pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold tracking-widest uppercase text-pks-orange">ALUR &amp; TATA CARA</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-pks-maroon">Prosedur Pendaftaran Delegasi Kolektif</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-[11px] font-extrabold text-pks-orange self-start sm:self-auto">
+            4 Tahap Pendaftaran
+          </span>
         </div>
-        <p id="pendaftaran-closed-notice-msg" class="text-xs text-red-800 leading-relaxed"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-white border border-pks-warmBorder space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pks-orange text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+              <h4 class="text-xs font-extrabold text-pks-maroon">Memasukkan Data Utusan</h4>
+            </div>
+            <p class="text-[11px] text-pks-muted leading-relaxed">
+              Login menggunakan akun resmi DPD/DPW, lalu isi biodata utusan pada slot komisi yang siap didaftarkan. <strong>Tidak harus sekaligus semua peserta</strong>—Anda dapat mendaftarkan secara bertahap selama kuota komisi masih tersedia.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-pks-warmBorder space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pks-orange text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <h4 class="text-xs font-extrabold text-pks-maroon">Upload Foto &amp; Dokumen</h4>
+            </div>
+            <p class="text-[11px] text-pks-muted leading-relaxed">
+              Unggah <strong>Foto Resmi</strong> masing-masing peserta (JPG/PNG/WEBP) serta <strong>Surat Tugas Kolektif (PDF)</strong> untuk tingkat Daerah sebelum mengirim pendaftaran.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-pks-warmBorder space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pks-orange text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+              <h4 class="text-xs font-extrabold text-pks-maroon">Ditinjau Panitia Rakerwil</h4>
+            </div>
+            <p class="text-[11px] text-pks-muted leading-relaxed">
+              Data dan berkas yang dikirim akan berstatus <strong>Ditinjau</strong> dan diperiksa kesesuaian unsur komisi serta kelengkapannya oleh Kesekretariatan Panitia Rakerwil.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-pks-warmBorder space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+              <h4 class="text-xs font-extrabold text-pks-maroon">Diverifikasi &amp; Kartu QR</h4>
+            </div>
+            <p class="text-[11px] text-pks-muted leading-relaxed">
+              Setelah status berubah menjadi <strong>Terverifikasi</strong>, peserta dapat mengunduh/mencetak <strong>Kartu &amp; QR Peserta</strong> untuk presensi registrasi dan sidang komisi.
+            </p>
+          </div>
+        </div>
       </div>
 
       <!-- Login Form -->
@@ -413,7 +429,6 @@
 
       <!-- Collector Workspace -->
       <div id="collector-workspace" class="hidden space-y-6">
-        <!-- Header Status Kuota -->
         <div class="card-warm p-5 sm:p-6 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
@@ -434,32 +449,31 @@
               <button id="ctab-list" onclick="switchCollectorTab('list')" class="px-4 py-2 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold transition">
                 Daftar Peserta Terdaftar (<span id="collector-registered-count">0</span>)
               </button>
+              <button type="button" onclick="openCollectorChangePasswordModal()" class="px-4 py-2 rounded-xl bg-pks-cream hover:bg-pks-warmBorder/60 border border-pks-warmBorder text-pks-maroon text-xs font-bold transition">
+                Ganti Password
+              </button>
               <button onclick="handleCollectorLogout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition">
                 Logout
               </button>
             </div>
           </div>
 
-          <!-- Ringkasan Kuota per Komisi -->
           <div id="collector-commission-quota-pills" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-pks-warmBorder"></div>
         </div>
 
         <!-- Tab Form Input Komisi -->
         <div id="collector-tab-form" class="space-y-5">
-          <!-- Kotak Terkunci Jika Pendaftaran Ditutup -->
-          <div id="collector-form-closed-box" class="hidden card-warm p-6 sm:p-8 bg-red-50/70 border-red-200 text-center space-y-2.5">
-            <span class="inline-block px-3 py-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold uppercase tracking-wider">PENDAFTARAN DITUTUP</span>
-            <h3 class="text-lg font-extrabold text-red-900">Input Pendaftaran Delegasi Baru Tidak Tersedia</h3>
-            <p id="collector-form-closed-msg" class="text-xs text-red-800 max-w-xl mx-auto leading-relaxed"></p>
-            <div class="pt-2">
-              <button type="button" onclick="switchCollectorTab('list')" class="px-4 py-2 rounded-xl bg-pks-maroon text-white text-xs font-extrabold">
-                Lihat Daftar Peserta yang Sudah Terdaftar
-              </button>
+          <!-- Banner Pendaftaran Ditutup (Muncul jika ditutup manual / lewat tanggal) -->
+          <div id="collector-closed-notice" class="hidden card-warm p-6 bg-red-50 border-red-300 space-y-2">
+            <div class="flex items-center gap-2 text-red-800">
+              <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider">PENDAFTARAN DITUTUP</span>
+              <span id="collector-closed-reason-badge" class="text-xs font-bold"></span>
             </div>
+            <p id="collector-closed-message-text" class="text-xs sm:text-sm font-bold text-red-900 leading-relaxed"></p>
+            <p class="text-xs text-red-700">Anda tetap dapat melihat status verifikasi dan kartu peserta pada tab <strong>Daftar Peserta Terdaftar</strong>.</p>
           </div>
 
-          <div id="collector-form-active-wrapper" class="space-y-5">
-            <!-- Upload Surat Tugas Kolektif (Wajib untuk Daerah) -->
+          <div id="collector-form-active-wrap" class="space-y-5">
             <div id="collector-surat-tugas-card" class="card-warm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 class="text-sm font-extrabold text-pks-maroon">Upload Surat Tugas Kolektif (PDF) *</h3>
@@ -471,14 +485,15 @@
               </label>
             </div>
 
-            <!-- Accordion / Slot 8 Komisi -->
             <div id="collector-commissions-slots" class="space-y-4"></div>
 
-            <!-- Submit Button -->
             <div class="card-warm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p class="text-xs text-pks-muted">Pastikan data setiap utusan komisi sudah sesuai sebelum dikirim untuk verifikasi panitia.</p>
+              <div class="space-y-0.5">
+                <p class="text-xs font-bold text-pks-maroon">Pendaftaran dapat dilakukan secara bertahap (tidak harus semua peserta sekaligus).</p>
+                <p class="text-[11px] text-pks-muted">Cukup isi slot utusan yang sudah siap, lalu sisa kuota komisi dapat dilanjutkan kapan saja sebelum pendaftaran ditutup.</p>
+              </div>
               <button onclick="submitCollectorDelegates()" class="px-6 py-3.5 rounded-2xl bg-pks-orange hover:bg-pks-orangeHover text-white text-xs sm:text-sm font-extrabold shadow-md transition shrink-0">
-                Simpan &amp; Daftarkan Delegasi
+                Simpan &amp; Daftarkan Utusan Terisi
               </button>
             </div>
           </div>
@@ -495,7 +510,6 @@
     <!-- PAGE 3: KARTU & QR PESERTA                              -->
     <!-- ======================================================= -->
     <section id="view-kartu" class="hidden space-y-6">
-      <!-- Form Cek Kartu -->
       <div id="participant-login-card" class="max-w-md mx-auto card-warm p-6 sm:p-8 space-y-5">
         <div class="text-center space-y-1.5">
           <span class="inline-block px-3 py-1 rounded-full bg-pks-cream border border-pks-warmBorder text-[10px] font-extrabold tracking-widest uppercase text-pks-orange">
@@ -516,10 +530,8 @@
         </form>
       </div>
 
-      <!-- ID Card Display -->
       <div id="participant-card-workspace" class="hidden max-w-xl mx-auto space-y-4">
         <div id="printable-id-card" class="card-warm overflow-hidden border-2 border-pks-maroon">
-          <!-- Card Header -->
           <div class="hero-gradient p-5 text-white flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <div id="card-brand-logo-wrap" class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xs shrink-0 overflow-hidden">
@@ -535,7 +547,6 @@
             </span>
           </div>
 
-          <!-- Card Body -->
           <div class="p-6 space-y-5 bg-white">
             <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
               <img id="idcard-photo" src="" alt="Foto Peserta" onerror="handleParticipantImageError(this)" class="w-24 h-28 object-cover rounded-2xl border border-pks-warmBorder bg-pks-cream shrink-0" />
@@ -552,7 +563,6 @@
               </div>
             </div>
 
-            <!-- QR Section -->
             <div class="pt-4 border-t border-pks-warmBorder flex flex-col sm:flex-row items-center justify-between gap-4">
               <div id="idcard-qr-box" class="p-2.5 bg-white border border-pks-warmBorder rounded-2xl flex items-center justify-center min-w-[128px] min-h-[128px]"></div>
               <div class="text-center sm:text-left space-y-1.5 flex-1">
@@ -582,7 +592,6 @@
     <!-- ======================================================= -->
     <section id="view-lacak" class="hidden space-y-6">
       <div class="max-w-3xl mx-auto space-y-6">
-        <!-- Scanner & Manual Lookup Card -->
         <div class="card-warm p-6 sm:p-8 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -602,13 +611,11 @@
             </div>
           </div>
 
-          <!-- Live Camera Container -->
           <div id="qr-reader-container" class="hidden rounded-2xl overflow-hidden border border-pks-warmBorder bg-black/90 p-3">
             <div id="qr-reader" class="w-full max-w-sm mx-auto rounded-xl overflow-hidden"></div>
             <p class="text-[11px] text-white/80 text-center mt-2">Arahkan kamera ke QR Code pada Kartu Peserta</p>
           </div>
 
-          <!-- Manual Input & Image Scan -->
           <form onsubmit="handleManualTrackSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
             <input id="lacak-search-input" type="text" placeholder="Scan QR / ketik Nomor Registrasi (REG-XXXXXX), Nama, atau Email..." class="flex-1 px-4 py-3 rounded-2xl border border-pks-warmBorder bg-white text-xs sm:text-sm focus:outline-none focus:border-pks-orange" />
             <div class="flex items-center gap-2">
@@ -623,7 +630,6 @@
           </form>
         </div>
 
-        <!-- Hasil Pelacakan -->
         <div id="lacak-result-card" class="hidden card-warm overflow-hidden border border-pks-warmBorder"></div>
       </div>
     </section>
@@ -632,7 +638,6 @@
     <!-- PAGE 5: INPUT PANITIA (KESEKRETARIATAN)                  -->
     <!-- ======================================================= -->
     <section id="view-panitia" class="hidden space-y-6">
-      <!-- Login Panitia -->
       <div id="panitia-login-card" class="max-w-md mx-auto card-warm p-6 sm:p-8 space-y-5">
         <div class="text-center space-y-1.5">
           <span class="inline-block px-3 py-1 rounded-full bg-pks-cream border border-pks-warmBorder text-[10px] font-extrabold tracking-widest uppercase text-pks-orange">
@@ -662,28 +667,30 @@
         </form>
       </div>
 
-      <!-- Workspace Panitia -->
       <div id="panitia-workspace" class="hidden space-y-6">
         <div class="card-warm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-pks-cream border border-pks-warmBorder text-[10px] font-extrabold text-pks-orange uppercase">AKTIF • KESEKRETARIATAN</span>
             <h2 class="text-xl font-extrabold text-pks-maroon mt-1">Input Delegasi oleh Panitia</h2>
+            <p class="text-xs text-pks-muted mt-0.5">Dapat menginput satuan melalui formulir di bawah maupun mengimpor banyak peserta sekaligus lewat file <strong>.XLSX</strong> atau <strong>.CSV</strong>.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <button type="button" id="pan-mode-single" onclick="switchPanitiaInputMode('single')" class="px-4 py-2 rounded-xl bg-pks-orange text-white text-xs font-extrabold transition">
-              Input Satuan
-            </button>
-            <button type="button" id="pan-mode-bulk" onclick="switchPanitiaInputMode('bulk')" class="px-4 py-2 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold transition">
-              Upload XLSX / CSV
-            </button>
-            <button onclick="handlePanitiaLogout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold">
-              Logout Panitia
-            </button>
-          </div>
+          <button onclick="handlePanitiaLogout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold self-start sm:self-auto">
+            Logout Panitia
+          </button>
         </div>
 
-        <!-- Mode A: Form Input Satuan -->
-        <form id="panitia-single-form" onsubmit="handlePanitiaAddParticipant(event)" class="card-warm p-6 sm:p-8 space-y-5">
+        <!-- Mode Switcher: Input Satuan vs Import Excel (.xlsx / .csv) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="pan-mode-single-btn" onclick="switchPanitiaInputMode('single')" class="px-4 py-2.5 rounded-xl bg-pks-maroon text-white text-xs font-extrabold shadow-xs transition">
+            Input Satuan (Formulir)
+          </button>
+          <button type="button" id="pan-mode-bulk-btn" onclick="switchPanitiaInputMode('bulk')" class="px-4 py-2.5 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold hover:bg-pks-cream transition">
+            Import File Excel (.XLSX / .CSV)
+          </button>
+        </div>
+
+        <!-- Panel 1: Input Satuan -->
+        <form id="panitia-single-form-wrap" onsubmit="handlePanitiaAddParticipant(event)" class="card-warm p-6 sm:p-8 space-y-5">
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="pan-lvl-daerah" onclick="setPanitiaDelegationLevel('Daerah')" class="px-4 py-2 rounded-xl bg-pks-orange text-white text-xs font-extrabold">
               Tingkat Daerah (DPD Kab/Kota)
@@ -739,9 +746,9 @@
             </div>
             <div>
               <label id="pan-bidang-label" class="block text-xs font-bold text-pks-maroon mb-1">Bidang (Daerah) <span data-req-key="bidang" class="text-red-600">*</span></label>
-              <select id="pan-bidang" onchange="handlePanitiaBidangChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white text-xs"></select>
-              <div id="pan-bidang-custom-wrap" class="hidden mt-2">
-                <input id="pan-bidang-custom" type="text" placeholder="Tuliskan nama bidang secara lengkap..." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-orange bg-orange-50/30 text-xs focus:outline-none focus:border-pks-orange" />
+              <select id="pan-bidang" onchange="handlePanitiaBidangChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white text-xs"></select>
+              <div id="pan-bidang-other-wrap" class="hidden mt-2">
+                <input id="pan-bidang-other" type="text" placeholder="Tuliskan nama bidang lainnya..." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-orange bg-amber-50/40 text-xs focus:outline-none focus:border-pks-orange" />
               </div>
             </div>
             <div>
@@ -762,9 +769,9 @@
               <p id="pan-photo-status" class="text-[10px] text-pks-muted mt-0.5">Belum ada foto dipilih</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-pks-maroon mb-1">Surat Tugas (PDF) <span id="pan-surat-tugas-req-indicator" data-req-key="suratTugas" class="text-red-600">*</span></label>
+              <label class="block text-xs font-bold text-pks-maroon mb-1">Surat Tugas (PDF) <span id="pan-pdf-req-badge" data-req-key="suratTugas" class="text-red-600">*</span></label>
               <input id="pan-pdf-input" type="file" accept="application/pdf" onchange="handlePanitiaPdfUpload(event)" class="w-full text-xs text-pks-muted file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pks-cream file:text-pks-maroon" />
-              <p id="pan-pdf-status" class="text-[10px] text-pks-muted mt-0.5">Belum ada PDF dipilih</p>
+              <p id="pan-pdf-status" class="text-[10px] text-pks-muted mt-0.5">Opsional / sesuai ketentuan</p>
             </div>
           </div>
 
@@ -775,129 +782,114 @@
           </div>
         </form>
 
-        <!-- Mode B: Upload Massal XLSX / CSV -->
-        <div id="panitia-bulk-card" class="hidden card-warm p-6 sm:p-8 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pks-warmBorder pb-4">
+        <!-- Panel 2: Import Massal File .XLSX atau .CSV -->
+        <div id="panitia-bulk-import-wrap" class="hidden card-warm p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-pks-warmBorder pb-4">
             <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-widest text-pks-orange">IMPOR MASSAL DELEGASI</span>
-              <h3 class="text-base sm:text-lg font-extrabold text-pks-maroon mt-0.5">Pendaftaran Kolektif via File Excel (.XLSX) atau .CSV</h3>
-              <p class="text-xs text-pks-muted mt-0.5">Unggah daftar peserta sekaligus dari spreadsheet. Gunakan template resmi agar nama kolom sesuai otomatis.</p>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-pks-orange">IMPORT MASSAL DELEGASI</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-pks-maroon">Upload File Excel (.XLSX) atau (.CSV)</h3>
+              <p class="text-xs text-pks-muted mt-0.5">Gunakan template di bawah agar urutan dan nama kolom sesuai dengan sistem dan Google Sheet.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" onclick="downloadPanitiaImportTemplate('xlsx')" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">
+              <button type="button" onclick="downloadPanitiaImportTemplate('xlsx')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">
                 Unduh Template .XLSX
               </button>
-              <button type="button" onclick="downloadPanitiaImportTemplate('csv')" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-pks-cream border border-pks-warmBorder text-pks-maroon text-xs font-bold transition">
+              <button type="button" onclick="downloadPanitiaImportTemplate('csv')" class="px-4 py-2.5 rounded-xl bg-pks-cream hover:bg-pks-warmBorder/60 border border-pks-warmBorder text-pks-maroon text-xs font-extrabold transition">
                 Unduh Template .CSV
               </button>
             </div>
           </div>
 
-          <!-- Contoh Struktur Kolom XLSX -->
+          <!-- Contoh Struktur Kolom XLSX / CSV -->
           <div class="space-y-2">
-            <p class="text-xs font-extrabold text-pks-maroon">Contoh Struktur Kolom Standar File .XLSX / .CSV:</p>
+            <p class="text-xs font-extrabold text-pks-maroon">Contoh Struktur Kolom pada File .XLSX / .CSV (Baris 1 = Header Kolom):</p>
             <div class="overflow-x-auto rounded-2xl border border-pks-warmBorder">
-              <table class="min-w-full text-[11px] text-left">
-                <thead class="bg-pks-maroon text-white font-extrabold">
-                  <tr>
-                    <th class="px-3 py-2 whitespace-nowrap">Tingkat_Delegasi</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Asal_DPD_Unit</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Komisi</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Nama_Lengkap *</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Jenis_Kelamin</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Jenjang_Anggota</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Bidang</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Jabatan</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Nomor_HP_WA</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Email_Peserta</th>
-                    <th class="px-3 py-2 whitespace-nowrap">Status_Awal</th>
+              <table class="min-w-full text-[11px] text-left border-collapse">
+                <thead>
+                  <tr class="bg-pks-maroon text-white font-bold">
+                    <th class="px-3 py-2 border-r border-white/15">Tingkat_Delegasi</th>
+                    <th class="px-3 py-2 border-r border-white/15">Asal_DPD_Unit</th>
+                    <th class="px-3 py-2 border-r border-white/15">Komisi</th>
+                    <th class="px-3 py-2 border-r border-white/15">Nama_Lengkap *</th>
+                    <th class="px-3 py-2 border-r border-white/15">Jenis_Kelamin</th>
+                    <th class="px-3 py-2 border-r border-white/15">Jenjang_Anggota</th>
+                    <th class="px-3 py-2 border-r border-white/15">Bidang</th>
+                    <th class="px-3 py-2 border-r border-white/15">Jabatan</th>
+                    <th class="px-3 py-2 border-r border-white/15">Nomor_HP_WA</th>
+                    <th class="px-3 py-2 border-r border-white/15">Email_Peserta</th>
+                    <th class="px-3 py-2">Status_Awal</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-pks-warmBorder bg-pks-cream/40">
+                <tbody class="bg-white divide-y divide-pks-warmBorder text-pks-maroon">
                   <tr>
-                    <td class="px-3 py-2 whitespace-nowrap font-semibold">Wilayah</td>
-                    <td class="px-3 py-2 whitespace-nowrap">DPW PKS Jawa Tengah</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Komisi Struktur dan Kapital</td>
-                    <td class="px-3 py-2 whitespace-nowrap font-bold text-pks-maroon">H. Hadi Santoso, S.T.</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Laki-laki</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Ahli</td>
-                    <td class="px-3 py-2 whitespace-nowrap">DPW</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Ketua</td>
-                    <td class="px-3 py-2 whitespace-nowrap">081234567890</td>
-                    <td class="px-3 py-2 whitespace-nowrap">hadi@pksjateng.id</td>
-                    <td class="px-3 py-2 whitespace-nowrap text-emerald-700 font-bold">Terverifikasi</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Wilayah</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">DPW PKS Jawa Tengah</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Komisi Struktur dan Kapital</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder font-bold">H. Hadi Santoso, S.T., M.Si.</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Laki-laki</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Ahli</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">DPW</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Ketua</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder font-mono">081234567890</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder font-mono">hadi.santoso@pksjateng.id</td>
+                    <td class="px-3 py-2">Terverifikasi</td>
                   </tr>
-                  <tr>
-                    <td class="px-3 py-2 whitespace-nowrap font-semibold">Daerah</td>
-                    <td class="px-3 py-2 whitespace-nowrap">DPD Kota Semarang</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Komisi Digital</td>
-                    <td class="px-3 py-2 whitespace-nowrap font-bold text-pks-maroon">Ahmad Fauzi, S.Kom.</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Laki-laki</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Dewasa</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Bidang Komunikasi dan Digital</td>
-                    <td class="px-3 py-2 whitespace-nowrap">Ketua</td>
-                    <td class="px-3 py-2 whitespace-nowrap">085612345678</td>
-                    <td class="px-3 py-2 whitespace-nowrap">fauzi@pkssemarang.id</td>
-                    <td class="px-3 py-2 whitespace-nowrap text-amber-700 font-bold">Ditinjau</td>
+                  <tr class="bg-pks-cream/40">
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Daerah</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">DPD Kota Semarang</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Komisi Digital</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder font-bold">Ahmad Fauzi, S.Kom.</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Laki-laki</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Dewasa</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Bidang Komunikasi dan Digital</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder">Ketua</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder font-mono">085712345678</td>
+                    <td class="px-3 py-2 border-r border-pks-warmBorder font-mono">fauzi.smg@gmail.com</td>
+                    <td class="px-3 py-2">Ditinjau</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p class="text-[11px] text-pks-muted">
-              Catatan: Kolom <strong>Komisi</strong> boleh diisi Nama Komisi (misal <code>Komisi Digital</code>) maupun ID Komisi (<code>kom-1</code> s.d. <code>kom-8</code>). Kolom <strong>Status_Awal</strong> diisi <code>Terverifikasi</code> atau <code>Ditinjau</code>.
+              Catatan: Kolom <strong>Komisi</strong> dapat diisi nama komisi (misal: <code>Komisi Digital</code>) maupun ID komisi (<code>kom-1</code> s.d. <code>kom-8</code>). Jika <strong>Status_Awal</strong> dikosongkan, otomatis diatur ke <code>Terverifikasi</code>. Foto peserta dapat ditambahkan setelah impor melalui tombol <strong>+ Upload Foto</strong> di daftar bawah.
             </p>
           </div>
 
-          <!-- Dropzone Upload File -->
-          <div class="p-5 rounded-2xl border-2 border-dashed border-pks-warmBorder bg-pks-cream/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p class="text-xs font-extrabold text-pks-maroon">Pilih File Spreadsheet (.xlsx, .xls, atau .csv)</p>
-              <p id="pan-bulk-file-status" class="text-[11px] text-pks-muted mt-0.5">Belum ada file dipilih</p>
+          <!-- Dropzone / Pilih File .XLSX atau .CSV -->
+          <div class="p-5 rounded-2xl bg-pks-cream/70 border-2 border-dashed border-pks-warmBorder flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <p class="text-xs font-extrabold text-pks-maroon">Pilih File Delegasi (.XLSX, .XLS, atau .CSV)</p>
+              <p id="pan-bulk-file-status" class="text-xs text-pks-muted">Belum ada file yang dipilih.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="pan-bulk-clear-btn" onclick="clearPanitiaBulkPreview()" class="hidden px-3.5 py-2.5 rounded-xl bg-white border border-pks-warmBorder text-red-700 text-xs font-bold">
-                Bersihkan
-              </button>
-              <label class="px-4 py-2.5 rounded-xl bg-pks-maroon hover:bg-pks-maroonDark text-white text-xs font-extrabold cursor-pointer transition">
-                Pilih File XLSX / CSV
-                <input id="pan-bulk-file-input" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handlePanitiaBulkFileUpload(event)" class="hidden" />
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="px-4 py-2.5 rounded-xl bg-pks-orange hover:bg-pks-orangeHover text-white text-xs font-extrabold cursor-pointer shadow-xs transition">
+                Pilih File .XLSX / .CSV
+                <input id="pan-bulk-file-input" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handlePanitiaBulkFileSelect(event)" class="hidden" />
               </label>
+              <button type="button" id="pan-bulk-clear-btn" onclick="clearPanitiaBulkPreview()" class="hidden px-3.5 py-2.5 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold">
+                Reset
+              </button>
             </div>
           </div>
 
-          <!-- Preview Data Hasil Parse -->
-          <div id="pan-bulk-preview-wrap" class="hidden space-y-4">
+          <!-- Pratinjau Baris Terbaca dari File -->
+          <div id="pan-bulk-preview-section" class="hidden space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <p class="text-xs font-extrabold text-pks-maroon">
-                Pratinjau Data Siap Impor: <span id="pan-bulk-valid-count" class="text-emerald-700">0</span> baris valid
-              </p>
-              <button type="button" onclick="submitPanitiaBulkImport()" class="px-5 py-2.5 rounded-xl bg-pks-orange hover:bg-pks-orangeHover text-white text-xs font-extrabold shadow-md transition">
-                Daftarkan Semua Baris Valid ke Sistem
+              <p id="pan-bulk-preview-summary" class="text-xs font-extrabold text-pks-maroon">Pratinjau Data (0 baris)</p>
+              <button type="button" id="pan-bulk-submit-btn" onclick="submitPanitiaBulkImport()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition">
+                Simpan &amp; Daftarkan Semua Baris Valid
               </button>
             </div>
-            <div class="overflow-x-auto rounded-2xl border border-pks-warmBorder max-h-72">
-              <table class="min-w-full text-[11px] text-left">
-                <thead class="bg-pks-cream border-b border-pks-warmBorder font-extrabold text-pks-maroon sticky top-0">
-                  <tr>
-                    <th class="px-3 py-2">#</th>
-                    <th class="px-3 py-2">Nama Lengkap</th>
-                    <th class="px-3 py-2">Tingkat &amp; Unit</th>
-                    <th class="px-3 py-2">Komisi</th>
-                    <th class="px-3 py-2">Jabatan &amp; Bidang</th>
-                    <th class="px-3 py-2">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="pan-bulk-preview-tbody" class="divide-y divide-pks-warmBorder bg-white"></tbody>
-              </table>
-            </div>
+            <div id="pan-bulk-preview-table-wrap" class="overflow-x-auto rounded-2xl border border-pks-warmBorder max-h-80"></div>
           </div>
         </div>
 
         <div class="space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <h3 class="text-sm font-extrabold text-pks-maroon">Riwayat Input oleh Panitia</h3>
-            <p class="text-[11px] text-pks-muted">Gunakan tombol <strong>+ Upload Foto / Ganti Foto</strong> untuk melengkapi foto peserta hasil unggahan XLSX/CSV.</p>
+            <p class="text-[11px] text-pks-muted">Gunakan tombol <strong>+ Upload Foto</strong> / <strong>Ganti Foto</strong> untuk melengkapi foto peserta hasil impor XLSX/CSV.</p>
           </div>
+          <input id="panitia-row-photo-picker" type="file" accept="image/*" onchange="handlePanitiaRowPhotoFileChange(event)" class="hidden" />
           <div id="panitia-registered-list" class="space-y-2.5"></div>
         </div>
       </div>
@@ -906,17 +898,24 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- PORTAL FOOTER                                             -->
+  <!-- FOOTER PORTAL (DAPAT DIATUR DI PANEL ADMIN TAB 3)         -->
   <!-- ========================================================= -->
-  <footer class="mt-12 border-t border-pks-warmBorder bg-white/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-      <div class="space-y-1">
-        <p id="footer-org-name" class="text-xs sm:text-sm font-extrabold text-pks-maroon">DPW Partai Keadilan Sejahtera (PKS) Provinsi Jawa Tengah</p>
-        <p id="footer-tagline" class="text-xs text-pks-muted">PKS Mendengar, Bergerak, Berdampak • Kesekretariatan Rakerwil PKS Jateng 2026</p>
-        <p id="footer-contact-info" class="text-[11px] text-pks-muted"></p>
+  <footer class="mt-12 bg-pks-maroonDark text-white/90 border-t border-pks-maroon">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 text-center sm:text-left">
+      <div class="space-y-1.5 max-w-xl">
+        <p id="footer-org-name" class="text-sm sm:text-base font-extrabold text-white tracking-tight">
+          DPW Partai Keadilan Sejahtera (PKS) Provinsi Jawa Tengah
+        </p>
+        <p id="footer-tagline" class="text-xs text-white/75 leading-relaxed">
+          PKS Mendengar, Bergerak, Berdampak • Kesekretariatan Rakerwil PKS Jateng 2026
+        </p>
+        <p id="footer-contact-info" class="hidden text-xs text-pks-gold font-semibold pt-1"></p>
       </div>
-      <div class="text-center sm:text-right space-y-1 shrink-0">
-        <p id="footer-copyright" class="text-xs font-bold text-pks-maroon">© 2026 Hadir Rakerwil PKS Jateng. Hak Cipta Dilindungi.</p>
+      <div class="text-xs text-white/70 sm:text-right space-y-1 shrink-0">
+        <p id="footer-copyright" class="font-semibold text-white/85">
+          © 2026 Hadir Rakerwil PKS Jateng. Hak Cipta Dilindungi.
+        </p>
+        <p class="text-[11px] text-white/55">Portal Resmi Delegasi &amp; Presensi QR</p>
       </div>
     </div>
   </footer>
@@ -928,11 +927,11 @@
     <div class="bg-white rounded-3xl max-w-lg w-full border border-pks-warmBorder shadow-2xl overflow-hidden">
       <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between">
         <h4 class="text-sm font-extrabold">Detail Data Utusan</h4>
-        <button onclick="closeCollectorParticipantDetail()" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
+        <button type="button" onclick="closeCollectorParticipantDetail()" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
       </div>
       <div id="collector-detail-modal-body" class="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto"></div>
       <div class="px-5 py-3.5 bg-pks-cream border-t border-pks-warmBorder flex justify-end">
-        <button onclick="closeCollectorParticipantDetail()" class="px-4 py-2 rounded-xl bg-pks-maroon text-white text-xs font-bold">Tutup</button>
+        <button type="button" onclick="closeCollectorParticipantDetail()" class="px-4 py-2 rounded-xl bg-pks-maroon text-white text-xs font-bold">Tutup</button>
       </div>
     </div>
   </div>
@@ -947,7 +946,7 @@
           <p class="text-[10px] font-bold uppercase tracking-widest text-red-100">PERMOHONAN PENGHAPUSAN DELEGASI</p>
           <h4 class="text-sm font-extrabold">Ajukan Penghapusan Peserta</h4>
         </div>
-        <button onclick="closeCollectorDeleteRequestModal()" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
+        <button type="button" onclick="closeCollectorDeleteRequestModal()" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
       </div>
       <form onsubmit="submitCollectorDeleteRequest(event)" class="p-5 space-y-4 text-xs">
         <div class="p-3.5 rounded-2xl bg-pks-cream border border-pks-warmBorder space-y-1">
@@ -973,11 +972,66 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- COLLECTOR CHANGE PASSWORD MODAL                           -->
+  <!-- ========================================================= -->
+  <div id="collector-change-password-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-pks-warmBorder shadow-2xl overflow-hidden">
+      <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-pks-gold">KEAMANAN AKUN KOORDINATOR</p>
+          <h4 class="text-sm font-extrabold">Ganti Kata Sandi Pendaftaran Kolektif</h4>
+        </div>
+        <button type="button" onclick="closeCollectorChangePasswordModal()" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <form onsubmit="submitCollectorChangePassword(event)" class="p-5 space-y-4 text-xs">
+        <div class="p-3.5 rounded-2xl bg-pks-cream border border-pks-warmBorder space-y-0.5">
+          <p id="chg-pass-unit-display" class="text-sm font-extrabold text-pks-maroon">DPD Kabupaten/Kota</p>
+          <p id="chg-pass-email-display" class="font-mono text-[11px] text-pks-muted">email@dpd.id</p>
+        </div>
+        <div>
+          <label class="block font-bold text-pks-maroon mb-1">Kata Sandi Lama *</label>
+          <div class="relative">
+            <input id="chg-pass-old-input" type="password" required placeholder="Masukkan kata sandi saat ini" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-pks-warmBorder bg-white text-xs focus:outline-none focus:border-pks-orange" />
+            <button type="button" onclick="togglePasswordVisibility('chg-pass-old-input', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-pks-muted hover:text-pks-maroon" aria-label="Tampilkan sandi">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-pks-maroon mb-1">Kata Sandi Baru * (Minimal 6 karakter)</label>
+          <div class="relative">
+            <input id="chg-pass-new-input" type="password" required minlength="6" placeholder="Masukkan kata sandi baru" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-pks-warmBorder bg-white text-xs focus:outline-none focus:border-pks-orange" />
+            <button type="button" onclick="togglePasswordVisibility('chg-pass-new-input', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-pks-muted hover:text-pks-maroon" aria-label="Tampilkan sandi">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-pks-maroon mb-1">Konfirmasi Kata Sandi Baru *</label>
+          <div class="relative">
+            <input id="chg-pass-confirm-input" type="password" required minlength="6" placeholder="Ketik ulang kata sandi baru" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-pks-warmBorder bg-white text-xs focus:outline-none focus:border-pks-orange" />
+            <button type="button" onclick="togglePasswordVisibility('chg-pass-confirm-input', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-pks-muted hover:text-pks-maroon" aria-label="Tampilkan sandi">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-pks-warmBorder">
+          <button type="button" onclick="closeCollectorChangePasswordModal()" class="px-4 py-2 rounded-xl border border-pks-warmBorder font-bold text-pks-maroon hover:bg-pks-cream">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-pks-orange hover:bg-pks-orangeHover text-white font-extrabold shadow-sm">
+            Simpan Password Baru
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- ADMINISTRATOR MODAL                                       -->
   <!-- ========================================================= -->
   <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
     <div class="bg-pks-cream rounded-3xl max-w-5xl w-full max-h-[92vh] border border-pks-warmBorder shadow-2xl flex flex-col overflow-hidden">
-      <!-- Modal Header -->
       <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between shrink-0">
         <div>
           <p class="text-[10px] font-extrabold tracking-widest uppercase text-pks-gold">PANEL KENDALI KEGIATAN</p>
@@ -1021,7 +1075,6 @@
 
       <!-- Admin Workspace View -->
       <div id="admin-workspace-view" class="hidden flex-1 flex flex-col overflow-hidden">
-        <!-- Admin Tabs -->
         <div class="px-5 py-3 bg-white border-b border-pks-warmBorder flex items-center gap-2 overflow-x-auto shrink-0">
           <button id="admtab-verifikasi" onclick="switchAdminTab('verifikasi')" class="px-3.5 py-1.5 rounded-full bg-pks-orange text-white text-xs font-extrabold whitespace-nowrap">
             1. Verifikasi &amp; Ajuan Hapus
@@ -1040,7 +1093,6 @@
           </button>
         </div>
 
-        <!-- Admin Scrollable Body -->
         <div class="flex-1 overflow-y-auto p-5 space-y-6">
 
           <!-- TAB 1: VERIFIKASI & AJUAN HAPUS -->
@@ -1067,7 +1119,6 @@
               <div id="admin-participants-cards" class="space-y-3"></div>
             </div>
 
-            <!-- Admin Participant Detail Subview -->
             <div id="admin-participant-detail-view" class="hidden card-warm p-5 sm:p-6 space-y-4">
               <div class="flex items-center justify-between border-b border-pks-warmBorder pb-3">
                 <button onclick="closeAdminParticipantDetail()" class="text-xs font-extrabold text-pks-orange hover:underline">
@@ -1092,7 +1143,6 @@
 
           <!-- TAB 2: AKUN & KUOTA PENDAFTAR -->
           <div id="admin-tab-akun" class="hidden space-y-5">
-            <!-- Tambah Akun Baru -->
             <form onsubmit="handleAdminAddCollector(event)" class="card-warm p-5 space-y-4">
               <h4 class="text-sm font-extrabold text-pks-maroon">Tambah Akun Pendaftar Kolektif Baru</h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1111,7 +1161,6 @@
               </div>
             </form>
 
-            <!-- Sticky Quota Editor per Komisi -->
             <div id="admin-region-commission-quota-editor" class="hidden sticky top-0 z-20 card-warm p-5 bg-amber-50 border-amber-300 shadow-lg space-y-4">
               <div class="flex items-center justify-between">
                 <div>
@@ -1128,11 +1177,25 @@
               </div>
             </div>
 
-            <!-- Daftar Akun -->
             <div class="space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h4 class="text-sm font-extrabold text-pks-maroon">Daftar Akun Pendaftar Kolektif (<span id="adm-collectors-count">0</span>)</h4>
                 <p class="text-xs text-pks-muted">Klik <strong>Atur Kuota per Komisi</strong> untuk mengatur jatah utusan per komisi tiap daerah.</p>
+              </div>
+              <div id="adm-reset-collector-pass-box" class="hidden sticky top-0 z-20 card-warm p-4 bg-amber-50 border-amber-300 shadow-lg space-y-3 text-xs">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-pks-orange">RESET KATA SANDI KOORDINATOR</p>
+                    <h5 id="adm-reset-pass-title" class="text-sm font-extrabold text-pks-maroon">DPD Kabupaten/Kota</h5>
+                  </div>
+                  <button type="button" onclick="closeAdminCollectorPasswordEditor()" class="text-xs font-bold text-pks-muted hover:text-pks-maroon">Tutup ✕</button>
+                </div>
+                <form onsubmit="saveAdminCollectorNewPassword(event)" class="flex flex-col sm:flex-row gap-2">
+                  <input id="adm-reset-pass-input" type="text" required minlength="6" placeholder="Masukkan kata sandi baru (minimal 6 karakter)" class="flex-1 px-3.5 py-2 rounded-xl border border-pks-warmBorder bg-white text-xs" />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">
+                    Simpan Password Baru
+                  </button>
+                </form>
               </div>
               <div id="adm-collectors-list" class="space-y-2.5"></div>
             </div>
@@ -1140,14 +1203,12 @@
 
           <!-- TAB 3: LOGO, BERANDA & LOKASI -->
           <div id="admin-tab-beranda" class="hidden space-y-5">
-            <!-- Pengaturan Logo Header vs Hero Banner -->
             <div class="card-warm p-5 space-y-4">
               <div>
                 <h4 class="text-sm font-extrabold text-pks-maroon">Upload Logo Header &amp; Hero Banner</h4>
                 <p class="text-xs text-pks-muted">Logo Header tampil berbentuk lingkaran di bilah navigasi atas, sedangkan Logo Hero Banner tampil berbentuk kotak pada Hero Banner Beranda &amp; Kartu Peserta.</p>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Logo Header (Lingkaran) -->
                 <div class="p-4 rounded-2xl bg-pks-cream border border-pks-warmBorder space-y-3">
                   <div class="flex items-center gap-3">
                     <div id="adm-header-logo-preview" class="w-12 h-12 rounded-full bg-pks-maroon text-white flex items-center justify-center font-extrabold text-xs shrink-0 overflow-hidden">
@@ -1169,7 +1230,6 @@
                   </div>
                 </div>
 
-                <!-- Logo Hero & Kartu (Kotak) -->
                 <div class="p-4 rounded-2xl bg-pks-cream border border-pks-warmBorder space-y-3">
                   <div class="flex items-center gap-3">
                     <div id="adm-hero-logo-preview" class="w-12 h-12 rounded-xl bg-pks-maroon text-white flex items-center justify-center font-extrabold text-xs shrink-0 overflow-hidden">
@@ -1193,7 +1253,6 @@
               </div>
             </div>
 
-            <!-- Koneksi Google Apps Script Web App -->
             <div class="card-warm p-5 space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
@@ -1212,7 +1271,6 @@
               </div>
             </div>
 
-            <!-- Pengaturan Teks Beranda, Penutupan Pendaftaran, Lokasi & Footer -->
             <form onsubmit="saveAdminBerandaSettings(event)" class="card-warm p-5 space-y-4">
               <h4 class="text-sm font-extrabold text-pks-maroon">Pengaturan Informasi Beranda &amp; Lokasi Kegiatan</h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -1254,15 +1312,15 @@
                 </div>
               </div>
 
-              <!-- Pengaturan Penutupan Pendaftaran (Manual & Terjadwal) -->
+              <!-- Pengaturan Penutupan Pendaftaran (Manual & Berdasarkan Tanggal) -->
               <div class="pt-4 border-t border-pks-warmBorder space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h5 class="text-xs sm:text-sm font-extrabold text-pks-maroon">Penutupan Pendaftaran Delegasi Kolektif</h5>
-                    <p class="text-[11px] text-pks-muted">Tutup pendaftaran secara manual kapan saja, atau tetapkan batas tanggal &amp; jam penutupan otomatis.</p>
+                    <h5 class="text-xs sm:text-sm font-extrabold text-pks-maroon">Pengaturan Penutupan Pendaftaran Kolektif</h5>
+                    <p class="text-[11px] text-pks-muted">Tutup pendaftaran secara langsung (manual) atau tentukan tanggal &amp; jam batas akhir pendaftaran otomatis.</p>
                   </div>
-                  <span id="adm-reg-status-pill" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 self-start sm:self-auto shrink-0">
-                    Pendaftaran Dibuka
+                  <span id="adm-reg-closure-status-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 self-start sm:self-auto shrink-0">
+                    Status: Pendaftaran Dibuka
                   </span>
                 </div>
 
@@ -1270,30 +1328,27 @@
                   <label class="p-3.5 rounded-2xl bg-pks-cream border border-pks-warmBorder flex items-center justify-between gap-3 cursor-pointer">
                     <div>
                       <p class="font-extrabold text-pks-maroon">Tutup Pendaftaran Secara Manual</p>
-                      <p class="text-[11px] text-pks-muted">Centang untuk menutup pendaftaran seketika tanpa menunggu jadwal.</p>
+                      <p class="text-[11px] text-pks-muted mt-0.5">Jika dicentang, pendaftaran langsung ditutup seketika.</p>
                     </div>
-                    <input id="adm-set-reg-closed-manual" type="checkbox" onchange="updateAdminRegClosurePreview()" class="w-5 h-5 accent-red-600 shrink-0" />
+                    <input id="adm-set-reg-closed-manual" type="checkbox" onchange="updateAdminClosureStatusPreview()" class="w-5 h-5 accent-red-600 rounded shrink-0" />
                   </label>
 
                   <div class="p-3.5 rounded-2xl bg-pks-cream border border-pks-warmBorder space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                      <label class="font-extrabold text-pks-maroon">Jadwal Tutup Otomatis (Tanggal &amp; Jam)</label>
-                      <button type="button" onclick="clearAdminRegDeadline()" class="text-[11px] font-bold text-pks-orange hover:underline">
-                        Reset Jadwal
-                      </button>
+                      <label class="font-extrabold text-pks-maroon">Batas Akhir Pendaftaran (Tanggal &amp; Jam)</label>
+                      <button type="button" onclick="clearAdminRegDeadline()" class="text-[11px] font-bold text-pks-orange hover:underline">Hapus Jadwal</button>
                     </div>
-                    <input id="adm-set-reg-close-deadline" type="datetime-local" onchange="updateAdminRegClosurePreview()" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
-                    <p class="text-[10px] text-pks-muted">Kosongkan bila tidak ingin membatasi berdasarkan tanggal.</p>
+                    <input id="adm-set-reg-deadline" type="datetime-local" oninput="updateAdminClosureStatusPreview()" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white text-xs" />
                   </div>
 
                   <div class="sm:col-span-2">
                     <label class="block font-bold text-pks-maroon mb-1">Pesan Keterangan Saat Pendaftaran Ditutup</label>
-                    <input id="adm-set-reg-closed-msg" type="text" placeholder="Contoh: Masa pendaftaran delegasi komisi telah ditutup oleh Panitia Rakerwil." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
+                    <input id="adm-set-reg-closed-msg" type="text" placeholder="Masa pendaftaran delegasi komisi telah ditutup oleh Panitia Rakerwil PKS Jateng 2026." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
                   </div>
                 </div>
               </div>
 
-              <!-- Pengaturan Format Nomor Registrasi (Prefix & Jumlah Digit) -->
+              <!-- Pengaturan Format Nomor Registrasi -->
               <div class="pt-4 border-t border-pks-warmBorder space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
@@ -1320,7 +1375,7 @@
               <div class="pt-4 border-t border-pks-warmBorder space-y-3">
                 <div>
                   <h5 class="text-xs sm:text-sm font-extrabold text-pks-maroon">Pengaturan Isi Footer Portal</h5>
-                  <p class="text-[11px] text-pks-muted">Atur teks penyelenggara, tagline, kontak kesekretariatan, dan hak cipta pada bagian bawah halaman portal.</p>
+                  <p class="text-[11px] text-pks-muted">Sesuaikan nama penyelenggara, tagline, kontak kesekretariatan, dan teks hak cipta yang tampil di bagian paling bawah website.</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
@@ -1333,7 +1388,7 @@
                   </div>
                   <div>
                     <label class="block font-bold text-pks-maroon mb-1">Kontak / Alamat Kesekretariatan (Opsional)</label>
-                    <input id="adm-set-footer-contact" type="text" placeholder="Contoh: Sekretariat DPW PKS Jateng • Jl. Brigjen Katamso No. 22 Semarang" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
+                    <input id="adm-set-footer-contact" type="text" placeholder="Contoh: Jl. Kelud Raya No. 46 Semarang • WA Kesekretariatan: 0812-XXXX-XXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
                   </div>
                   <div>
                     <label class="block font-bold text-pks-maroon mb-1">Teks Hak Cipta (Copyright)</label>
@@ -1352,7 +1407,6 @@
 
           <!-- TAB 4: PENGUMUMAN & RUNDOWN -->
           <div id="admin-tab-info" class="hidden space-y-5">
-            <!-- Editor Pengumuman -->
             <div class="card-warm p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
@@ -1371,12 +1425,11 @@
               </div>
             </div>
 
-            <!-- Editor Rundown -->
             <div class="card-warm p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
                   <h4 class="text-sm font-extrabold text-pks-maroon">Rundown Rakerwil PKS Jateng 2026</h4>
-                  <p class="text-xs text-pks-muted">Atur jam sesi, agenda kegiatan, dan penanggung jawab (PIC).</p>
+                  <p class="text-xs text-pks-muted">Atur jam sesi, nama agenda (dapat disusun berbaris dengan <strong>Numbering Angka</strong>, <strong>Numbering Huruf</strong>, atau <strong>Bullets</strong>), dan penanggung jawab (PIC).</p>
                 </div>
                 <button type="button" onclick="addAdminRundownItem()" class="px-3.5 py-2 rounded-xl bg-pks-maroon text-white text-xs font-bold">
                   + Tambah Sesi Acara
@@ -1393,7 +1446,6 @@
 
           <!-- TAB 5: KOMISI, RUANGAN & FORM -->
           <div id="admin-tab-komisi" class="hidden space-y-5">
-            <!-- Pengaturan Komisi & Ruangan Sidang -->
             <div class="card-warm p-5 space-y-4">
               <div>
                 <h4 class="text-sm font-extrabold text-pks-maroon">Daftar Komisi, Ruangan Sidang &amp; Kuota Standar per Daerah</h4>
@@ -1407,7 +1459,6 @@
               </div>
             </div>
 
-            <!-- Pengaturan Isian Wajib Formulir -->
             <div class="card-warm p-5 space-y-4">
               <div>
                 <h4 class="text-sm font-extrabold text-pks-maroon">Pengaturan Kelengkapan Isian Formulir Peserta</h4>
@@ -1425,7 +1476,6 @@
         </div>
       </div>
 
-      <!-- Modal Footer -->
       <div class="px-5 py-3 bg-white border-t border-pks-warmBorder flex items-center justify-between shrink-0">
         <button onclick="resetAllPortalData()" class="text-xs font-bold text-red-600 hover:underline">
           Reset ke Pengaturan Awal
@@ -1437,10 +1487,6 @@
     </div>
   </div>
 
-  <!-- Input File Tersembunyi untuk Upload/Ganti Foto Peserta Susulan -->
-  <input id="quick-photo-upload-input" type="file" accept="image/*" onchange="handleQuickParticipantPhotoSelected(event)" class="hidden" />
-
-  <!-- Toast Notification -->
   <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-pks-maroon text-white px-4 py-3 rounded-2xl shadow-xl border border-white/15 text-xs font-bold"></div>
 
   <!-- ========================================================= -->
@@ -1451,33 +1497,56 @@
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwq8_R88fNRKFrNQwssgS_IejJJon5DCClmCZ9rglOnw_cmT_rItibD7IQg90Yv5VE8ZA/exec';
     const DEFAULT_PHOTO_PLACEHOLDER = 'https://placehold.co/300x360/59160C/FFFFFF?text=Peserta+PKS';
 
+    function extractGoogleDriveFileId(rawUrl) {
+      const str = String(rawUrl || '').trim();
+      if (!str || str.startsWith('data:')) return '';
+      const byPath = str.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (byPath && byPath[1]) return byPath[1];
+      const byParam = str.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (byParam && byParam[1]) return byParam[1];
+      const byLh3 = str.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (byLh3 && byLh3[1]) return byLh3[1];
+      return '';
+    }
+
     function resolveParticipantPhotoUrl(rawUrl) {
-      const url = String(rawUrl || '').trim();
-      if (!url || url === '-') return DEFAULT_PHOTO_PLACEHOLDER;
-      if (url.startsWith('data:')) return url;
-      const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w600`;
+      const str = String(rawUrl || '').trim();
+      if (!str) return DEFAULT_PHOTO_PLACEHOLDER;
+      if (str.startsWith('data:')) return str;
+      const driveId = extractGoogleDriveFileId(str);
+      if (driveId) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`;
       }
-      return url;
+      if (/^https?:\/\//i.test(str)) return str;
+      return DEFAULT_PHOTO_PLACEHOLDER;
     }
 
     function handleParticipantImageError(imgEl) {
       if (!imgEl) return;
+      const stage = Number(imgEl.dataset.fallbackStage || 0);
       const currentSrc = imgEl.getAttribute('src') || '';
-      const thumbMatch = currentSrc.match(/drive\.google\.com\/thumbnail\?id=([a-zA-Z0-9_-]+)/);
-      if (thumbMatch && thumbMatch[1] && !imgEl.dataset.fallbackTried) {
-        imgEl.dataset.fallbackTried = '1';
-        imgEl.src = `https://lh3.googleusercontent.com/d/${thumbMatch[1]}`;
+      const driveId = extractGoogleDriveFileId(currentSrc);
+      if (driveId && stage === 0) {
+        imgEl.dataset.fallbackStage = '1';
+        imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}=w600`;
         return;
       }
-      if (currentSrc !== DEFAULT_PHOTO_PLACEHOLDER) {
-        imgEl.onerror = null;
-        imgEl.src = DEFAULT_PHOTO_PLACEHOLDER;
+      if (driveId && stage === 1) {
+        imgEl.dataset.fallbackStage = '2';
+        imgEl.src = `https://drive.google.com/uc?export=view&id=${driveId}`;
+        return;
       }
+      imgEl.onerror = null;
+      imgEl.src = DEFAULT_PHOTO_PLACEHOLDER;
     }
 
-    // Kredensial fallback lokal diturunkan secara dinamis agar cocok di file:/// maupun HTTP/HTTPS tanpa plaintext
+    function formatRoleSummary(p) {
+      const parts = [p.jabatan, p.bidang, p.jenjang]
+        .map(v => String(v || '').trim())
+        .filter(v => v && v !== '-');
+      return parts.length ? parts.join(' - ') : '-';
+    }
+
     const LOCAL_ADMIN_USER = 'admin';
     const LOCAL_PANITIA_USER = 'panitia';
     const LOCAL_ADMIN_PASS_HASH = sha256PureJs(String.fromCharCode(112, 107, 115, 106, 97, 116, 101, 110, 103, 50, 48, 50, 54));
@@ -1571,15 +1640,15 @@
       venueAddress: 'Jl. Ki Mangunsarkoro No.36, Karangkidul, Kec. Semarang Tengah, Kota Semarang, Jawa Tengah 50136',
       lat: '-6.9921201',
       lng: '110.4297064',
-      regPrefix: 'REG-',
-      regDigits: 6,
       regClosedManual: false,
       regCloseDeadlineIso: '',
       regClosedMessage: 'Masa pendaftaran delegasi komisi telah ditutup oleh Panitia Rakerwil PKS Jateng 2026.',
       footerOrgName: 'DPW Partai Keadilan Sejahtera (PKS) Provinsi Jawa Tengah',
       footerTagline: '',
       footerContactInfo: '',
-      footerCopyright: '© 2026 Hadir Rakerwil PKS Jateng. Hak Cipta Dilindungi.',
+      footerCopyright: '© 2026 Sekretariat DPW PKS Jateng. KOH - Hak Cipta Dilindungi.',
+      regPrefix: 'REG-',
+      regDigits: 6,
       headerLogoUrl: '',
       heroLogoUrl: '',
       gasWebAppUrl: DEFAULT_GAS_WEB_APP_URL
@@ -1612,13 +1681,11 @@
     ];
 
     const DEFAULT_RUNDOWN = [
-      { time: '08.00 - 09.00', title: 'Registrasi Ulang & Scan QR Peserta', pic: 'Kesekretariatan' },
-      { time: '09.30 - 10.30', title: 'Upacara Pembukaan Rakerwil PKS Jateng 2026', pic: 'Panitia Acara' },
-      { time: '10.30 - 11.00', title: 'Sidang Pleno I: Arahan Strategis DPW PKS Jateng', pic: 'Pimpinan Sidang' },
-      { time: '11.00 - 12.00', title: 'Sidang Komisi (8 Komisi Kerja) - 1', pic: 'Ketua Komisi' },
-      { time: '12.00 - 13.00', title: 'Istirahat, Sholat, Makan Siang', pic: 'Panitia' },
-      { time: '13.00 - 15.30', title: 'Sidang Komisi (8 Komisi Kerja) - 2', pic: 'Ketua Komisi' },
-      { time: '15.45 - 17.00', title: 'Sidang Pleno II & Penutupan Rakerwil', pic: 'DPW PKS Jateng' }
+      { time: '07.30 - 08.30', title: 'Registrasi Ulang & Scan QR Peserta', pic: 'Kesekretariatan', listStyle: 'auto' },
+      { time: '08.30 - 10.00', title: 'Upacara Pembukaan Rakerwil PKS Jateng 2026', pic: 'Panitia Acara', listStyle: 'auto' },
+      { time: '10.00 - 12.00', title: 'Sidang Pleno I: Arahan Strategis DPW PKS Jateng', pic: 'Pimpinan Sidang', listStyle: 'auto' },
+      { time: '13.00 - 15.30', title: 'Sidang Komisi (8 Komisi Kerja)', pic: 'Ketua Komisi', listStyle: 'auto' },
+      { time: '15.45 - 17.00', title: 'Sidang Pleno II & Penutupan Rakerwil', pic: 'DPW PKS Jateng', listStyle: 'auto' }
     ];
 
     function buildDefaultCommissionQuotas() {
@@ -1676,8 +1743,7 @@
       }));
     }
 
-    
-    // Application State
+
     let siteSettings = { ...DEFAULT_SITE_SETTINGS };
     let commissions = JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS));
     let announcements = JSON.parse(JSON.stringify(DEFAULT_ANNOUNCEMENTS));
@@ -1705,99 +1771,56 @@
     let panitiaDelegationLevel = 'Daerah';
     let panitiaPhotoData = '';
     let panitiaPdfData = { name: '', dataUrl: '' };
-    let panitiaBulkParsedRows = [];
-    let quickPhotoTargetRegId = null;
+    let panitiaBulkDraftRows = [];
+    let currentPanitiaPhotoTargetRegId = null;
     let currentAdminDetailRegId = null;
     let currentQuotaEditorEmail = null;
+    let currentAdminResetPassEmail = null;
     let currentDeleteRequestRegId = null;
     let pendingPermanentDeleteTarget = null;
     let html5QrScannerInstance = null;
     let activeHomePanel = null;
 
     // =========================================================
-    // REGISTRATION CLOSURE HELPERS (MANUAL & SCHEDULED)
+    // REGISTRATION CLOSURE EVALUATION
     // =========================================================
     function formatIndonesianDateTime(isoStr) {
       if (!isoStr) return '';
-      const dt = new Date(isoStr);
-      if (isNaN(dt.getTime())) return isoStr;
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const d = String(dt.getDate()).padStart(2, '0');
-      const m = months[dt.getMonth()];
-      const y = dt.getFullYear();
-      const hh = String(dt.getHours()).padStart(2, '0');
-      const mm = String(dt.getMinutes()).padStart(2, '0');
-      return `${d} ${m} ${y}, ${hh}.${mm} WIB`;
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = months[d.getMonth()];
+      const year = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${day} ${month} ${year} pukul ${hh}.${mm} WIB`;
     }
 
-    function getRegistrationClosureState() {
+    function getRegistrationClosureStatus() {
       const manualClosed = siteSettings.regClosedManual === true || String(siteSettings.regClosedManual).toLowerCase() === 'true';
       const deadlineStr = String(siteSettings.regCloseDeadlineIso || '').trim();
       let deadlinePassed = false;
       let deadlineFormatted = '';
       if (deadlineStr) {
-        const deadlineMs = new Date(deadlineStr).getTime();
-        if (!isNaN(deadlineMs)) {
+        const dlTime = new Date(deadlineStr).getTime();
+        if (!isNaN(dlTime)) {
           deadlineFormatted = formatIndonesianDateTime(deadlineStr);
-          if (Date.now() >= deadlineMs) {
+          if (Date.now() >= dlTime) {
             deadlinePassed = true;
           }
         }
       }
       const isClosed = manualClosed || deadlinePassed;
-      const defaultMsg = manualClosed
-        ? 'Pendaftaran delegasi kolektif ditutup sementara/permanen oleh Administrator.'
-        : deadlinePassed
-          ? `Batas waktu pendaftaran delegasi telah berakhir pada ${deadlineFormatted}.`
-          : '';
-      const message = String(siteSettings.regClosedMessage || '').trim() || defaultMsg;
+      const customMsg = String(siteSettings.regClosedMessage || '').trim() || DEFAULT_SITE_SETTINGS.regClosedMessage;
       return {
         isClosed,
         manualClosed,
         deadlinePassed,
         deadlineStr,
         deadlineFormatted,
-        message
+        message: customMsg
       };
-    }
-
-    function applyRegistrationClosureUI() {
-      const state = getRegistrationClosureState();
-
-      const banner = document.getElementById('beranda-reg-closed-banner');
-      const bannerMsg = document.getElementById('beranda-reg-closed-msg');
-      const bannerBadge = document.getElementById('beranda-reg-closed-badge');
-      const panelPill = document.getElementById('panel-pendaftaran-status-pill');
-      const heroDeadline = document.getElementById('hero-reg-deadline-info');
-
-      if (banner) banner.classList.toggle('hidden', !state.isClosed);
-      if (bannerMsg) bannerMsg.textContent = state.message;
-      if (bannerBadge) bannerBadge.textContent = state.manualClosed ? 'DITUTUP MANUAL' : 'BATAS WAKTU BERAKHIR';
-      if (panelPill) panelPill.classList.toggle('hidden', !state.isClosed);
-
-      if (heroDeadline) {
-        if (state.isClosed) {
-          heroDeadline.classList.remove('hidden');
-          heroDeadline.textContent = `Status Pendaftaran: DITUTUP${state.deadlineFormatted ? ` (Batas akhir: ${state.deadlineFormatted})` : ''}`;
-        } else if (state.deadlineFormatted) {
-          heroDeadline.classList.remove('hidden');
-          heroDeadline.textContent = `Batas Akhir Pendaftaran Kolektif: ${state.deadlineFormatted}`;
-        } else {
-          heroDeadline.classList.add('hidden');
-        }
-      }
-
-      const pendNotice = document.getElementById('pendaftaran-closed-notice');
-      const pendNoticeMsg = document.getElementById('pendaftaran-closed-notice-msg');
-      if (pendNotice) pendNotice.classList.toggle('hidden', !state.isClosed);
-      if (pendNoticeMsg) pendNoticeMsg.textContent = state.message;
-
-      const colClosedBox = document.getElementById('collector-form-closed-box');
-      const colClosedMsg = document.getElementById('collector-form-closed-msg');
-      const colActiveWrap = document.getElementById('collector-form-active-wrapper');
-      if (colClosedBox) colClosedBox.classList.toggle('hidden', !state.isClosed);
-      if (colClosedMsg) colClosedMsg.textContent = state.message;
-      if (colActiveWrap) colActiveWrap.classList.toggle('hidden', state.isClosed);
     }
 
     // =========================================================
@@ -1830,8 +1853,8 @@
       if (page === 'beranda') {
         renderBeranda();
       }
-      if (page === 'pendaftaran') {
-        applyRegistrationClosureUI();
+      if (page === 'pendaftaran' && loggedCollector) {
+        renderCollectorWorkspace();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1888,12 +1911,7 @@
         if (Array.isArray(parsed.announcements)) announcements = parsed.announcements;
         if (Array.isArray(parsed.rundown)) rundown = parsed.rundown;
         if (Array.isArray(parsed.collectors) && parsed.collectors.length) collectors = parsed.collectors;
-        if (Array.isArray(parsed.participants)) {
-          participants = parsed.participants.map(p => ({
-            ...p,
-            photoDataUrl: resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl)
-          }));
-        }
+        if (Array.isArray(parsed.participants)) participants = parsed.participants;
         if (parsed.requiredFieldsConfig) requiredFieldsConfig = { ...requiredFieldsConfig, ...parsed.requiredFieldsConfig };
       } catch (err) {
         console.error('Gagal memuat penyimpanan lokal:', err);
@@ -1972,10 +1990,10 @@
           const { requiredFieldsJson, ...remoteEvent } = json.event;
           const preservedUrl = siteSettings.gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL;
           siteSettings = { ...siteSettings, ...remoteEvent };
-          siteSettings.regClosedManual = remoteEvent.regClosedManual === true || String(remoteEvent.regClosedManual).toLowerCase() === 'true';
           if (!siteSettings.gasWebAppUrl && preservedUrl) {
             siteSettings.gasWebAppUrl = preservedUrl;
           }
+          siteSettings.regClosedManual = remoteEvent.regClosedManual === true || String(remoteEvent.regClosedManual).toLowerCase() === 'true';
           if (siteSettings.regDigits !== undefined) {
             siteSettings.regDigits = Math.min(10, Math.max(3, Number(siteSettings.regDigits) || 6));
           }
@@ -1993,7 +2011,12 @@
           announcements = json.announcements;
         }
         if (Array.isArray(json.rundown)) {
-          rundown = json.rundown;
+          rundown = json.rundown.map(r => ({
+            time: r.time || '',
+            title: r.title || '',
+            pic: r.pic || '',
+            listStyle: r.listStyle || 'auto'
+          }));
         }
         if (Array.isArray(json.collectors) && json.collectors.length) {
           const oldPassMap = {};
@@ -2015,10 +2038,6 @@
         updateGasConnectionBadge(true, 'Terhubung ke Google Sheet');
         renderBeranda();
         if (loggedCollector) renderCollectorWorkspace();
-        if (loggedParticipant) {
-          loggedParticipant = participants.find(x => x.regId === loggedParticipant.regId) || loggedParticipant;
-          renderParticipantCard();
-        }
         if (panitiaLoggedIn) renderPanitiaRegisteredList();
         return true;
       } catch (err) {
@@ -2159,119 +2178,67 @@
       return `<p class="text-xs text-pks-muted leading-relaxed">${escapeHtmlText(text)}</p>`;
     }
 
+    function renderListMarkerBadge(style, idx, explicitMarker) {
+      if (style === 'bullet') {
+        return `<span class="font-extrabold text-pks-orange shrink-0 min-w-[1.1rem]">•</span>`;
+      }
+      if (style === 'number') {
+        return `<span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${idx + 1}.</span>`;
+      }
+      if (style === 'letter') {
+        const letter = String.fromCharCode(97 + (idx % 26)) + '.';
+        return `<span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${letter}</span>`;
+      }
+      return `<span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(explicitMarker || (idx + 1) + '.')}</span>`;
+    }
+
     function formatRundownTitleHtml(rawTitle, listStyle) {
       const text = String(rawTitle || '').trim();
-      if (!text) return '';
       const style = String(listStyle || 'auto').toLowerCase();
+      if (!text) return '';
 
-      // 1. Jika Admin memilih gaya eksplisit: number (1, 2, 3), letter (a, b, c), atau bullet (•)
-      if (style === 'number' || style === 'letter' || style === 'bullet') {
-        let heading = '';
-        let bodyPart = text;
-
-        // Cek apakah ada judul pembuka sebelum titik dua (misal "Pembukaan: ...")
-        const colonIdx = text.indexOf(':');
-        if (colonIdx > 0 && colonIdx < 60 && !/\n/.test(text.slice(0, colonIdx))) {
-          const afterColon = text.slice(colonIdx + 1).trim();
-          if (afterColon) {
-            heading = text.slice(0, colonIdx + 1).trim();
-            bodyPart = afterColon;
-          }
-        }
-
-        let rawItems = bodyPart.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        if (rawItems.length === 1) {
-          // Pecah juga jika ditulis sebaris dengan pola a. ... b. ... atau 1. ... 2. ... atau ;
-          const splitInline = bodyPart
-            .split(/(?=(?:^|\s)(?:[a-zA-Z]|\d+)\.\s+)|;\s*/)
-            .map(s => s.trim())
-            .filter(Boolean);
-          if (splitInline.length > 1) rawItems = splitInline;
-        }
-
-        const cleanedItems = rawItems.map(item =>
-          item.replace(/^(?:[a-zA-Z0-9]+[\.\)]|[-•*])\s*/, '').trim()
-        ).filter(Boolean);
-
-        if (cleanedItems.length > 0) {
-          const headingHtml = heading
-            ? `<p class="font-extrabold text-pks-maroon mb-1">${escapeHtmlText(heading)}</p>`
-            : '';
-          const listHtml = cleanedItems.map((item, idx) => {
-            const marker = style === 'number'
-              ? `${idx + 1}.`
-              : style === 'letter'
-                ? `${String.fromCharCode(97 + (idx % 26))}.`
-                : '•';
-            return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${marker}</span><span>${escapeHtmlText(item)}</span></div>`;
-          }).join('');
-          return `<div class="space-y-0.5">${headingHtml}${listHtml}</div>`;
-        }
-      }
-
-      // 2. Mode Otomatis: Deteksi pola huruf (a. ... b. ...), angka (1. ... 2. ...), atau bullets (- / •)
       let heading = '';
-      let content = text;
-      const inlineListMatch = text.match(/^(.*?:\s*)((?:[a-zA-Z]|\d+)\.\s+.*)$/s);
-      if (inlineListMatch) {
-        heading = inlineListMatch[1].trim();
-        content = inlineListMatch[2].trim();
-      }
+      let bodyText = text;
 
-      // Cek pola huruf berurutan (a. ... b. ...) baik sebaris maupun multi-baris
-      const hasLetterList = /(?:^|\s|\n)a\.\s+/i.test(content) && /(?:^|\s|\n)b\.\s+/i.test(content);
-      if (hasLetterList) {
-        const parts = content
-          .split(/(?=(?:^|\s|\n)[a-zA-Z]\.\s+)/)
-          .map(s => s.trim())
-          .filter(Boolean);
-        if (parts.length > 1) {
-          const headingHtml = heading ? `<p class="font-extrabold text-pks-maroon mb-1">${escapeHtmlText(heading)}</p>` : '';
-          const itemsHtml = parts.map(item => {
-            const m = item.match(/^([a-zA-Z]\.)\s*(.*)$/s);
-            if (m) {
-              return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(m[1])}</span><span>${escapeHtmlText(m[2])}</span></div>`;
-            }
-            return `<p class="text-xs font-semibold text-pks-maroon leading-relaxed">${escapeHtmlText(item)}</p>`;
-          }).join('');
-          return `<div class="space-y-0.5">${headingHtml}${itemsHtml}</div>`;
+      const inlineMarkerRegex = /(?:^|\s|\n)([a-zA-Z]\.|\d+\.|[•\-])\s+/;
+      const firstMatch = bodyText.match(inlineMarkerRegex);
+      if (firstMatch && firstMatch.index > 0) {
+        const beforePart = bodyText.slice(0, firstMatch.index).trim();
+        if (beforePart.endsWith(':')) {
+          heading = beforePart;
+          bodyText = bodyText.slice(firstMatch.index).trim();
         }
       }
 
-      // Cek pola angka berurutan (1. ... 2. ...)
-      const hasNumberList = /(?:^|\s|\n)1\.\s+/.test(content) && /(?:^|\s|\n)2\.\s+/.test(content);
-      if (hasNumberList) {
-        const parts = content
-          .split(/(?=(?:^|\s|\n)\d+\.\s+)/)
+      let lines = bodyText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 1) {
+        const inlineParts = bodyText
+          .split(/(?=(?:^|\s)(?:[a-zA-Z]\.|\d+\.|[•\-])\s+)/)
           .map(s => s.trim())
           .filter(Boolean);
-        if (parts.length > 1) {
-          const headingHtml = heading ? `<p class="font-extrabold text-pks-maroon mb-1">${escapeHtmlText(heading)}</p>` : '';
-          const itemsHtml = parts.map(item => {
-            const m = item.match(/^(\d+\.)\s*(.*)$/s);
-            if (m) {
-              return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(m[1])}</span><span>${escapeHtmlText(m[2])}</span></div>`;
-            }
-            return `<p class="text-xs font-semibold text-pks-maroon leading-relaxed">${escapeHtmlText(item)}</p>`;
-          }).join('');
-          return `<div class="space-y-0.5">${headingHtml}${itemsHtml}</div>`;
+        if (inlineParts.length > 1) {
+          lines = inlineParts;
         }
       }
 
-      // Cek multi-baris biasa atau bullets (- / • / *)
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length > 1) {
-        return `<div class="space-y-1">${lines.map((line, idx) => {
-          const mNum = line.match(/^((?:\d+|[a-zA-Z])[\.\)])\s*(.*)$/);
-          if (mNum) {
-            return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1.25rem]">${escapeHtmlText(mNum[1])}</span><span>${escapeHtmlText(mNum[2])}</span></div>`;
-          }
-          const mBul = line.match(/^[-•*]\s*(.*)$/);
-          if (mBul) {
-            return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed"><span class="font-extrabold text-pks-orange shrink-0 min-w-[1rem]">•</span><span>${escapeHtmlText(mBul[1])}</span></div>`;
-          }
-          return `<p class="${idx === 0 && line.endsWith(':') ? 'font-extrabold' : 'font-semibold'} text-xs text-pks-maroon leading-relaxed">${escapeHtmlText(line)}</p>`;
-        }).join('')}</div>`;
+      if (lines.length > 1 && lines[0].endsWith(':') && !/^(?:[a-zA-Z]\.|\d+\.|[•\-])\s+/.test(lines[0])) {
+        heading = lines[0];
+        lines = lines.slice(1);
+      }
+
+      const hasExplicitMarkers = lines.some(l => /^(?:[a-zA-Z]\.|\d+\.|[•\-])\s+/.test(l));
+      if (lines.length > 1 || hasExplicitMarkers || ['number', 'letter', 'bullet'].includes(style)) {
+        const headingHtml = heading
+          ? `<p class="font-extrabold text-pks-maroon mb-1">${escapeHtmlText(heading)}</p>`
+          : '';
+        const itemsHtml = lines.map((line, idx) => {
+          const m = line.match(/^([a-zA-Z]\.|\d+\.|[•\-])\s*(.*)$/);
+          const marker = m ? (m[1] === '-' ? '•' : m[1]) : '';
+          const cleanContent = m ? m[2] : line;
+          const badgeHtml = renderListMarkerBadge(style, idx, marker);
+          return `<div class="flex items-start gap-2 text-xs font-semibold text-pks-maroon leading-relaxed">${badgeHtml}<span>${escapeHtmlText(cleanContent)}</span></div>`;
+        }).join('');
+        return `<div>${headingHtml}<div class="space-y-1">${itemsHtml}</div></div>`;
       }
 
       return `<span class="font-extrabold text-pks-maroon">${escapeHtmlText(text)}</span>`;
@@ -2325,7 +2292,6 @@
 
     function renderBeranda() {
       applyBrandLogos();
-      applyRegistrationClosureUI();
       document.getElementById('hero-tagline').textContent = siteSettings.tagline;
       document.getElementById('hero-title').textContent = siteSettings.title;
       document.getElementById('hero-subtitle').textContent = siteSettings.subtitle;
@@ -2336,19 +2302,55 @@
       const petaSub = document.getElementById('panel-peta-subtitle');
       if (petaSub) petaSub.textContent = `Lokasi acara di ${siteSettings.venueName}.`;
 
-      // Render Footer dinamis
-      const fOrg = document.getElementById('footer-org-name');
-      const fTag = document.getElementById('footer-tagline');
-      const fCon = document.getElementById('footer-contact-info');
-      const fCop = document.getElementById('footer-copyright');
-      if (fOrg) fOrg.textContent = siteSettings.footerOrgName || DEFAULT_SITE_SETTINGS.footerOrgName;
-      if (fTag) fTag.textContent = siteSettings.footerTagline || '';
-      if (fCon) {
+      const footerOrg = document.getElementById('footer-org-name');
+      if (footerOrg) footerOrg.textContent = siteSettings.footerOrgName || DEFAULT_SITE_SETTINGS.footerOrgName;
+      const footerTag = document.getElementById('footer-tagline');
+      if (footerTag) footerTag.textContent = siteSettings.footerTagline || DEFAULT_SITE_SETTINGS.footerTagline;
+      const footerContact = document.getElementById('footer-contact-info');
+      if (footerContact) {
         const contactTxt = String(siteSettings.footerContactInfo || '').trim();
-        fCon.textContent = contactTxt;
-        fCon.classList.toggle('hidden', !contactTxt);
+        footerContact.textContent = contactTxt;
+        footerContact.classList.toggle('hidden', !contactTxt);
       }
-      if (fCop) fCop.textContent = siteSettings.footerCopyright || DEFAULT_SITE_SETTINGS.footerCopyright;
+      const footerCopy = document.getElementById('footer-copyright');
+      if (footerCopy) footerCopy.textContent = siteSettings.footerCopyright || DEFAULT_SITE_SETTINGS.footerCopyright;
+
+      const closure = getRegistrationClosureStatus();
+      const statusBanner = document.getElementById('beranda-reg-status-banner');
+      const panelBadge = document.getElementById('panel-card-reg-badge');
+      if (panelBadge) {
+        panelBadge.classList.toggle('hidden', !closure.isClosed);
+      }
+      if (statusBanner) {
+        if (closure.isClosed) {
+          statusBanner.className = 'card-warm p-4 sm:p-5 bg-red-50 border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          statusBanner.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider">PENDAFTARAN DITUTUP</span>
+                <span class="text-[11px] font-bold text-red-700">${closure.manualClosed ? 'Ditutup Secara Manual oleh Admin' : `Batas Akhir: ${escapeHtmlText(closure.deadlineFormatted)}`}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-extrabold text-red-900">${escapeHtmlText(closure.message)}</p>
+            </div>
+            <button type="button" onclick="switchPage('kartu')" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold shrink-0 self-start sm:self-center">
+              Cek Kartu Peserta
+            </button>
+          `;
+        } else if (closure.deadlineFormatted) {
+          statusBanner.className = 'card-warm p-4 bg-amber-50/90 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+          statusBanner.innerHTML = `
+            <p class="text-xs font-bold text-pks-maroon">
+              ⏳ <span class="text-pks-orange font-extrabold">Batas Akhir Pendaftaran Kolektif:</span> ${escapeHtmlText(closure.deadlineFormatted)}
+            </p>
+            <button type="button" onclick="switchPage('pendaftaran')" class="text-xs font-extrabold text-pks-orange hover:underline self-start sm:self-auto">
+              Segera Daftarkan Delegasi →
+            </button>
+          `;
+        } else {
+          statusBanner.className = 'hidden';
+          statusBanner.innerHTML = '';
+        }
+      }
 
       const lat = encodeURIComponent(siteSettings.lat || '-6.9921201');
       const lng = encodeURIComponent(siteSettings.lng || '110.4297064');
@@ -2416,8 +2418,8 @@
       const runEl = document.getElementById('beranda-rundown-list');
       runEl.innerHTML = rundown.map(r => `
         <div class="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-xs">
-          <div class="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3.5 flex-1">
-            <span class="px-2.5 py-1 rounded-lg bg-pks-cream border border-pks-warmBorder font-mono font-bold text-pks-orange shrink-0 self-start">${escapeHtmlText(r.time)}</span>
+          <div class="flex items-start gap-3 flex-1 min-w-0">
+            <span class="px-2.5 py-1 rounded-lg bg-pks-cream border border-pks-warmBorder font-mono font-bold text-pks-orange shrink-0">${escapeHtmlText(r.time)}</span>
             <div class="flex-1 min-w-0">${formatRundownTitleHtml(r.title, r.listStyle)}</div>
           </div>
           <span class="text-[11px] font-semibold text-pks-muted sm:text-right shrink-0">${escapeHtmlText(r.pic)}</span>
@@ -2426,7 +2428,6 @@
     }
 
     function startCountdownTimer() {
-      let lastClosedState = getRegistrationClosureState().isClosed;
       function tick() {
         const target = new Date(siteSettings.countdownIso || '2026-12-20T08:00').getTime();
         const diff = Math.max(0, target - Date.now());
@@ -2438,12 +2439,6 @@
         document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
         document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
         document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
-
-        const currentClosed = getRegistrationClosureState().isClosed;
-        if (currentClosed !== lastClosedState) {
-          lastClosedState = currentClosed;
-          applyRegistrationClosureUI();
-        }
       }
       tick();
       setInterval(tick, 1000);
@@ -2508,6 +2503,7 @@
 
     function handleCollectorLogout() {
       loggedCollector = null;
+      closeCollectorChangePasswordModal();
       const emailInput = document.getElementById('collector-email-input');
       const passInput = document.getElementById('collector-password-input');
       if (emailInput) emailInput.value = '';
@@ -2518,6 +2514,78 @@
       document.getElementById('collector-workspace').classList.add('hidden');
       document.getElementById('collector-login-card').classList.remove('hidden');
       updateGlobalLogoutVisibility();
+    }
+
+    function openCollectorChangePasswordModal() {
+      if (!loggedCollector) return;
+      document.getElementById('chg-pass-unit-display').textContent = loggedCollector.unit;
+      document.getElementById('chg-pass-email-display').textContent = loggedCollector.email;
+      const oldInp = document.getElementById('chg-pass-old-input');
+      const newInp = document.getElementById('chg-pass-new-input');
+      const cfmInp = document.getElementById('chg-pass-confirm-input');
+      oldInp.value = '';
+      oldInp.type = 'password';
+      newInp.value = '';
+      newInp.type = 'password';
+      cfmInp.value = '';
+      cfmInp.type = 'password';
+      document.getElementById('collector-change-password-modal').classList.remove('hidden');
+    }
+
+    function closeCollectorChangePasswordModal() {
+      const modal = document.getElementById('collector-change-password-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function submitCollectorChangePassword(e) {
+      e.preventDefault();
+      if (!loggedCollector) return;
+      const oldPass = document.getElementById('chg-pass-old-input').value.trim();
+      const newPass = document.getElementById('chg-pass-new-input').value.trim();
+      const confirmPass = document.getElementById('chg-pass-confirm-input').value.trim();
+
+      if (newPass.length < 6) {
+        showToast('Kata sandi baru minimal 6 karakter.');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast('Konfirmasi kata sandi baru tidak cocok.');
+        return;
+      }
+
+      if (getActiveGasUrl()) {
+        const srv = await postToGasServer({
+          action: 'change_collector_password',
+          email: loggedCollector.email,
+          oldPassword: oldPass,
+          newPassword: newPass,
+          isAdminOverride: false
+        });
+        if (!srv || !srv.success) {
+          showToast((srv && srv.message) || 'Kata sandi lama tidak sesuai atau gagal memperbarui password.');
+          return;
+        }
+      } else {
+        const target = collectors.find(c => c.email.toLowerCase() === loggedCollector.email.toLowerCase()) || loggedCollector;
+        const oldHash = await sha256Hex(oldPass);
+        const validOld = target.plainPassword ? target.plainPassword === oldPass : target.passwordHash === oldHash;
+        if (!validOld) {
+          showToast('Kata sandi lama tidak sesuai.');
+          return;
+        }
+      }
+
+      const newHash = await sha256Hex(newPass);
+      const colObj = collectors.find(c => c.email.toLowerCase() === loggedCollector.email.toLowerCase());
+      if (colObj) {
+        colObj.plainPassword = newPass;
+        colObj.passwordHash = newHash;
+      }
+      loggedCollector.plainPassword = newPass;
+      loggedCollector.passwordHash = newHash;
+      saveState();
+      closeCollectorChangePasswordModal();
+      showToast('Kata sandi Pendaftaran Kolektif berhasil diperbarui.');
     }
 
     function switchCollectorTab(tab) {
@@ -2551,7 +2619,6 @@
     function renderCollectorWorkspace() {
       if (!loggedCollector) return;
       loggedCollector = collectors.find(c => c.email === loggedCollector.email) || loggedCollector;
-      applyRegistrationClosureUI();
 
       const allMyParticipants = participants.filter(p => p.registeredBy.toLowerCase() === loggedCollector.email.toLowerCase());
       const activeMyParticipants = allMyParticipants.filter(p => p.status !== 'Dihapus');
@@ -2563,6 +2630,20 @@
       document.getElementById('collector-quota-used').textContent = activeMyParticipants.length;
       document.getElementById('collector-quota-max').textContent = maxTotal;
       document.getElementById('collector-registered-count').textContent = activeMyParticipants.length;
+
+      const closure = getRegistrationClosureStatus();
+      const closedNotice = document.getElementById('collector-closed-notice');
+      const activeFormWrap = document.getElementById('collector-form-active-wrap');
+      if (closedNotice && activeFormWrap) {
+        closedNotice.classList.toggle('hidden', !closure.isClosed);
+        activeFormWrap.classList.toggle('hidden', closure.isClosed);
+        if (closure.isClosed) {
+          document.getElementById('collector-closed-reason-badge').textContent = closure.manualClosed
+            ? 'Ditutup Secara Manual oleh Panitia'
+            : `Batas Waktu Berakhir: ${closure.deadlineFormatted}`;
+          document.getElementById('collector-closed-message-text').textContent = closure.message;
+        }
+      }
 
       const stCard = document.getElementById('collector-surat-tugas-card');
       stCard.classList.toggle('hidden', loggedCollector.level !== 'Daerah');
@@ -2598,8 +2679,9 @@
 
     function renderCommissionSlots(activeMyParticipants) {
       const container = document.getElementById('collector-commissions-slots');
-      const bidangList = getBidangOptionsByLevel(loggedCollector ? loggedCollector.level : 'Daerah');
-      const bidangLabel = loggedCollector && loggedCollector.level === 'Wilayah' ? 'Bidang (Wilayah)' : 'Bidang (Daerah)';
+      const isWilayah = String(loggedCollector.level || '').toLowerCase() === 'wilayah';
+      const bidangList = getBidangOptionsByLevel(loggedCollector.level);
+      const bidangFieldLabel = isWilayah ? 'Bidang (Wilayah)' : 'Bidang (Daerah)';
 
       container.innerHTML = commissions.map((c, idx) => {
         const komQuota = loggedCollector.commissionQuotas && loggedCollector.commissionQuotas[c.id] !== undefined
@@ -2616,11 +2698,11 @@
             const slotKey = `${c.id}_${s}`;
             if (!collectorDraftSlots[slotKey]) {
               collectorDraftSlots[slotKey] = {
-                name: '', gender: '', jenjang: '', bidang: '', bidangCustom: '', jabatan: '', phone: '', email: '', photoDataUrl: '', photoName: ''
+                name: '', gender: '', jenjang: '', bidang: '', bidangOther: '', jabatan: '', phone: '', email: '', photoDataUrl: '', photoName: ''
               };
             }
             const d = collectorDraftSlots[slotKey];
-            const isLainnya = d.bidang === 'Lainnya';
+            const isOtherBidang = d.bidang === 'Lainnya';
             slotsHtml += `
               <div class="p-4 sm:p-5 rounded-2xl bg-pks-cream/50 border border-pks-warmBorder space-y-3">
                 <div class="flex items-center justify-between">
@@ -2630,7 +2712,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                   <div class="sm:col-span-2">
                     <label class="block font-bold text-pks-maroon mb-1">Nama Lengkap Peserta ${reqStarHtml('name')}</label>
-                    <input type="text" value="${escapeHtmlText(d.name)}" oninput="updateDraftSlot('${slotKey}', 'name', this.value)" placeholder="Contoh: H. Ahmad Fauzi, S.Si." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
+                    <input type="text" value="${d.name}" oninput="updateDraftSlot('${slotKey}', 'name', this.value)" placeholder="Contoh: H. Ahmad Fauzi, S.Si." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
                   </div>
                   <div>
                     <label class="block font-bold text-pks-maroon mb-1">Jenis Kelamin ${reqStarHtml('gender')}</label>
@@ -2650,15 +2732,14 @@
                     </select>
                   </div>
                   <div>
-                    <label class="block font-bold text-pks-maroon mb-1">${bidangLabel} ${reqStarHtml('bidang')}</label>
-                    <select onchange="handleDraftBidangChange('${slotKey}', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white">
+                    <label class="block font-bold text-pks-maroon mb-1">${bidangFieldLabel} ${reqStarHtml('bidang')}</label>
+                    <select onchange="handleDraftSlotBidangChange('${slotKey}', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white">
                       <option value="">-- Pilih Bidang --</option>
                       ${bidangList.map(b => `<option value="${b}" ${d.bidang === b ? 'selected' : ''}>${b}</option>`).join('')}
                     </select>
-                  </div>
-                  <div id="slot-bidang-custom-wrap-${slotKey}" class="${isLainnya ? '' : 'hidden'}">
-                    <label class="block font-bold text-pks-orange mb-1">Nama Bidang Lainnya ${reqStarHtml('bidang')}</label>
-                    <input id="slot-bidang-custom-input-${slotKey}" type="text" value="${escapeHtmlText(d.bidangCustom || '')}" oninput="updateDraftSlot('${slotKey}', 'bidangCustom', this.value)" placeholder="Tuliskan nama bidang..." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-orange bg-white focus:outline-none" />
+                    <div id="slot-bidang-other-wrap-${slotKey}" class="${isOtherBidang ? '' : 'hidden'} mt-2">
+                      <input type="text" value="${escapeHtmlText(d.bidangOther || '')}" oninput="updateDraftSlot('${slotKey}', 'bidangOther', this.value)" placeholder="Tuliskan nama bidang lainnya..." class="w-full px-3.5 py-2.5 rounded-xl border border-pks-orange bg-amber-50/40 text-xs focus:outline-none focus:border-pks-orange" />
+                    </div>
                   </div>
                   <div>
                     <label class="block font-bold text-pks-maroon mb-1">Jabatan ${reqStarHtml('jabatan')}</label>
@@ -2669,11 +2750,11 @@
                   </div>
                   <div>
                     <label class="block font-bold text-pks-maroon mb-1">Nomor HP / WhatsApp ${reqStarHtml('phone')}</label>
-                    <input type="tel" value="${escapeHtmlText(d.phone)}" oninput="updateDraftSlot('${slotKey}', 'phone', this.value)" placeholder="081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
+                    <input type="tel" value="${d.phone}" oninput="updateDraftSlot('${slotKey}', 'phone', this.value)" placeholder="081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
                   </div>
                   <div>
                     <label class="block font-bold text-pks-maroon mb-1">Alamat Email Peserta ${reqStarHtml('email')}</label>
-                    <input type="email" value="${escapeHtmlText(d.email)}" oninput="updateDraftSlot('${slotKey}', 'email', this.value)" placeholder="peserta@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
+                    <input type="email" value="${d.email}" oninput="updateDraftSlot('${slotKey}', 'email', this.value)" placeholder="peserta@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-pks-warmBorder bg-white" />
                   </div>
                 </div>
                 <div class="pt-2 border-t border-pks-warmBorder flex items-center justify-between gap-3">
@@ -2713,17 +2794,15 @@
       collectorDraftSlots[slotKey][field] = val;
     }
 
-    function handleDraftBidangChange(slotKey, val) {
+    function handleDraftSlotBidangChange(slotKey, val) {
       updateDraftSlot(slotKey, 'bidang', val);
-      const wrap = document.getElementById(`slot-bidang-custom-wrap-${slotKey}`);
-      const inp = document.getElementById(`slot-bidang-custom-input-${slotKey}`);
-      if (val === 'Lainnya') {
-        if (wrap) wrap.classList.remove('hidden');
-        if (inp) inp.focus();
-      } else {
-        if (wrap) wrap.classList.add('hidden');
-        updateDraftSlot(slotKey, 'bidangCustom', '');
-        if (inp) inp.value = '';
+      const otherWrap = document.getElementById(`slot-bidang-other-wrap-${slotKey}`);
+      if (otherWrap) {
+        otherWrap.classList.toggle('hidden', val !== 'Lainnya');
+        if (val === 'Lainnya') {
+          const inp = otherWrap.querySelector('input');
+          if (inp) inp.focus();
+        }
       }
     }
 
@@ -2746,14 +2825,15 @@
 
     async function submitCollectorDelegates() {
       if (!loggedCollector) return;
-      const closure = getRegistrationClosureState();
+      const closure = getRegistrationClosureStatus();
       if (closure.isClosed) {
-        applyRegistrationClosureUI();
-        showToast(closure.message || 'Pendaftaran delegasi telah ditutup.');
+        renderCollectorWorkspace();
+        showToast(closure.message);
         return;
       }
+
       const entries = Object.entries(collectorDraftSlots).filter(([, d]) =>
-        d && (d.name || d.gender || d.jenjang || d.jabatan || d.bidang || d.bidangCustom || d.phone || d.email || d.photoDataUrl)
+        d && (d.name || d.gender || d.jenjang || d.bidang || d.bidangOther || d.jabatan || d.phone || d.email || d.photoDataUrl)
       );
 
       if (entries.length === 0) {
@@ -2770,13 +2850,15 @@
       for (const [slotKey, d] of entries) {
         const komId = slotKey.split('_')[0];
         const komObj = commissions.find(c => c.id === komId) || commissions[0];
-        const resolvedBidang = d.bidang === 'Lainnya' ? String(d.bidangCustom || '').trim() : String(d.bidang || '').trim();
+        const resolvedBidang = d.bidang === 'Lainnya'
+          ? String(d.bidangOther || '').trim()
+          : String(d.bidang || '').trim();
 
         if (isFieldReq('name') && !d.name.trim()) { showToast(`Nama lengkap peserta pada ${komObj.name} wajib diisi.`); return; }
         if (isFieldReq('gender') && !d.gender) { showToast(`Jenis kelamin peserta pada ${komObj.name} wajib dipilih.`); return; }
         if (isFieldReq('jenjang') && !d.jenjang) { showToast(`Jenjang anggota peserta pada ${komObj.name} wajib dipilih.`); return; }
-        if (d.bidang === 'Lainnya' && !resolvedBidang) { showToast(`Nama Bidang Lainnya pada ${komObj.name} wajib diisi.`); return; }
-        if (isFieldReq('bidang') && !resolvedBidang) { showToast(`Bidang peserta pada ${komObj.name} wajib dipilih.`); return; }
+        if (d.bidang === 'Lainnya' && !resolvedBidang) { showToast(`Mohon tuliskan nama Bidang Lainnya pada ${komObj.name}.`); return; }
+        if (isFieldReq('bidang') && !resolvedBidang) { showToast(`Bidang peserta pada ${komObj.name} wajib diisi/dipilih.`); return; }
         if (isFieldReq('jabatan') && !d.jabatan) { showToast(`Jabatan peserta pada ${komObj.name} wajib dipilih.`); return; }
         if (isFieldReq('phone') && !d.phone.trim()) { showToast(`Nomor HP peserta pada ${komObj.name} wajib diisi.`); return; }
         if (isFieldReq('email') && !d.email.trim()) { showToast(`Email peserta pada ${komObj.name} wajib diisi.`); return; }
@@ -2810,10 +2892,13 @@
       }
 
       if (getActiveGasUrl()) {
-        const res = await postToGasServer({ action: 'register_participants', entries: newParticipants });
-        if (res && res.success === false && res.code === 'REGISTRATION_CLOSED') {
-          showToast(res.message || 'Pendaftaran telah ditutup oleh server.');
-          await syncAllDataFromGoogleSheet();
+        const srvRes = await postToGasServer({ action: 'register_participants', entries: newParticipants });
+        if (srvRes && !srvRes.success && srvRes.code === 'REGISTRATION_CLOSED') {
+          siteSettings.regClosedManual = true;
+          saveState();
+          renderBeranda();
+          renderCollectorWorkspace();
+          showToast(srvRes.message || 'Pendaftaran telah ditutup oleh Panitia.');
           return;
         }
       }
@@ -2843,7 +2928,7 @@
             return `
               <div class="card-warm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${hasPendingDelete ? 'border-red-300 bg-red-50/30' : ''}">
                 <div class="flex items-center gap-3.5">
-                  <img src="${resolveParticipantPhotoUrl(p.photoDataUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-12 h-14 object-cover rounded-xl border border-pks-warmBorder bg-pks-cream shrink-0" />
+                  <img src="${resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-12 h-14 object-cover rounded-xl border border-pks-warmBorder bg-pks-cream shrink-0" />
                   <div>
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="font-mono text-xs font-bold text-pks-maroon">${p.regId}</span>
@@ -2857,7 +2942,7 @@
                       ` : ''}
                     </div>
                     <p class="text-sm font-extrabold text-pks-maroon mt-0.5">${p.name}</p>
-                    <p class="text-xs text-pks-muted">${p.commissionName} • ${p.jabatan} - ${p.bidang} - ${p.jenjang || '-'}</p>
+                    <p class="text-xs text-pks-muted">${p.commissionName} • ${formatRoleSummary(p)}</p>
                     ${hasPendingDelete ? `
                       <p class="text-[11px] text-red-700 mt-1"><strong>Alasan Ajuan Hapus:</strong> ${p.deleteReason || '-'}</p>
                     ` : ''}
@@ -2894,7 +2979,7 @@
           ${deletedList.map(p => `
             <div class="card-warm p-4 bg-red-50/40 border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-start gap-3.5">
-                <img src="${resolveParticipantPhotoUrl(p.photoDataUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-12 h-14 object-cover rounded-xl border border-red-200 bg-white opacity-80 shrink-0" />
+                <img src="${resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-12 h-14 object-cover rounded-xl border border-red-200 bg-white opacity-80 shrink-0" />
                 <div class="space-y-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono text-xs font-bold text-pks-maroon">${p.regId}</span>
@@ -2904,7 +2989,7 @@
                     ${p.deletedAt ? `<span class="text-[10px] text-pks-muted">• ${p.deletedAt}</span>` : ''}
                   </div>
                   <p class="text-sm font-extrabold text-pks-maroon">${p.name}</p>
-                  <p class="text-xs text-pks-muted">${p.commissionName} • ${p.jabatan} - ${p.bidang} - ${p.jenjang || '-'}</p>
+                  <p class="text-xs text-pks-muted">${p.commissionName} • ${formatRoleSummary(p)}</p>
                   <div class="p-2.5 rounded-xl bg-white/90 border border-red-200 text-[11px] text-red-800">
                     <strong>Alasan Penghapusan:</strong> ${p.deleteReason || '-'}
                   </div>
@@ -2928,7 +3013,7 @@
       const qrPayload = `${p.regId}|${p.name}|${p.unit}|${p.commissionName}`;
       body.innerHTML = `
         <div class="flex items-center gap-4">
-          <img src="${resolveParticipantPhotoUrl(p.photoDataUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-20 h-24 object-cover rounded-2xl border border-pks-warmBorder bg-pks-cream" />
+          <img src="${resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-20 h-24 object-cover rounded-2xl border border-pks-warmBorder bg-pks-cream" />
           <div>
             <p class="font-mono font-extrabold text-pks-orange">${p.regId}</p>
             <h5 class="text-base font-extrabold text-pks-maroon">${p.name}</h5>
@@ -2941,10 +3026,9 @@
           <div><p class="text-pks-muted">Asal DPD / Unit</p><p class="font-bold text-pks-maroon">${p.unit}</p></div>
           <div><p class="text-pks-muted">Komisi</p><p class="font-bold text-pks-orange">${p.commissionName}</p></div>
           <div><p class="text-pks-muted">Jenis Kelamin</p><p class="font-bold text-pks-maroon">${p.gender}</p></div>
-          <div><p class="text-pks-muted">Jenjang Anggota</p><p class="font-bold text-pks-maroon">${p.jenjang || '-'}</p></div>
-          <div><p class="text-pks-muted">Jabatan - Bidang</p><p class="font-bold text-pks-maroon">${p.jabatan} - ${p.bidang}</p></div>
+          <div><p class="text-pks-muted">Jabatan - Bidang - Jenjang</p><p class="font-bold text-pks-maroon">${formatRoleSummary(p)}</p></div>
           <div><p class="text-pks-muted">Nomor HP / WA</p><p class="font-bold text-pks-maroon">${p.phone}</p></div>
-          <div class="col-span-2"><p class="text-pks-muted">Email Peserta</p><p class="font-bold text-pks-maroon">${p.email}</p></div>
+          <div><p class="text-pks-muted">Email Peserta</p><p class="font-bold text-pks-maroon">${p.email}</p></div>
           ${p.deleteReason ? `<div class="col-span-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800"><strong>Alasan Penghapusan:</strong> ${p.deleteReason}</div>` : ''}
         </div>
         <div class="pt-3 border-t border-pks-warmBorder flex items-center gap-4">
@@ -2969,7 +3053,7 @@
       currentDeleteRequestRegId = regId;
       document.getElementById('del-req-target-regid').textContent = p.regId;
       document.getElementById('del-req-target-name').textContent = p.name;
-      document.getElementById('del-req-target-komisi').textContent = `${p.commissionName} • ${p.jabatan} - ${p.bidang}`;
+      document.getElementById('del-req-target-komisi').textContent = `${p.commissionName} • ${formatRoleSummary(p)}`;
       document.getElementById('del-req-reason-input').value = '';
       document.getElementById('collector-delete-request-modal').classList.remove('hidden');
     }
@@ -3079,13 +3163,13 @@
       const p = loggedParticipant;
       const komObj = commissions.find(c => c.id === p.commissionId) || {};
       const photoEl = document.getElementById('idcard-photo');
-      delete photoEl.dataset.fallbackTried;
-      photoEl.onerror = function() { handleParticipantImageError(this); };
+      photoEl.dataset.fallbackStage = '0';
+      photoEl.onerror = () => handleParticipantImageError(photoEl);
       photoEl.src = resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl);
       document.getElementById('idcard-regid').textContent = p.regId;
       document.getElementById('idcard-name').textContent = p.name;
       document.getElementById('idcard-unit').textContent = `${p.unit} (${p.level})`;
-      document.getElementById('idcard-role').textContent = `${p.jabatan} - ${p.bidang} - ${p.jenjang || '-'}`;
+      document.getElementById('idcard-role').textContent = formatRoleSummary(p);
       document.getElementById('idcard-commission').textContent = p.commissionName;
       document.getElementById('idcard-room-info').textContent = `Ruang Sidang: ${komObj.room || 'Menunggu informasi panitia'}`;
 
@@ -3291,7 +3375,7 @@
 
         <div class="p-6 space-y-6 bg-white">
           <div class="flex flex-col sm:flex-row gap-5">
-            <img src="${resolveParticipantPhotoUrl(p.photoDataUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-24 h-28 object-cover rounded-2xl border border-pks-warmBorder bg-pks-cream shrink-0" />
+            <img src="${resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-24 h-28 object-cover rounded-2xl border border-pks-warmBorder bg-pks-cream shrink-0" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 text-xs">
               <div class="sm:col-span-2">
                 <p class="text-pks-muted">Nama Lengkap Peserta</p>
@@ -3303,7 +3387,7 @@
               </div>
               <div>
                 <p class="text-pks-muted">Jabatan - Bidang - Jenjang</p>
-                <p class="font-bold text-pks-maroon">${p.jabatan} - ${p.bidang} - ${p.jenjang || '-'}</p>
+                <p class="font-bold text-pks-maroon">${formatRoleSummary(p)}</p>
               </div>
               <div>
                 <p class="text-pks-muted">Jenis Kelamin</p>
@@ -3360,20 +3444,8 @@
     }
 
     // =========================================================
-    // PANITIA INPUT MODE (SINGLE, BULK XLSX/CSV & PHOTO UPLOAD)
+    // PANITIA INPUT MODE (SINGLE FORM & XLSX/CSV BULK IMPORT)
     // =========================================================
-    function switchPanitiaInputMode(mode) {
-      const isSingle = mode === 'single';
-      document.getElementById('panitia-single-form').classList.toggle('hidden', !isSingle);
-      document.getElementById('panitia-bulk-card').classList.toggle('hidden', isSingle);
-      document.getElementById('pan-mode-single').className = isSingle
-        ? 'px-4 py-2 rounded-xl bg-pks-orange text-white text-xs font-extrabold transition'
-        : 'px-4 py-2 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold transition';
-      document.getElementById('pan-mode-bulk').className = !isSingle
-        ? 'px-4 py-2 rounded-xl bg-pks-orange text-white text-xs font-extrabold transition'
-        : 'px-4 py-2 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold transition';
-    }
-
     async function handlePanitiaLogin(e) {
       e.preventDefault();
       const user = document.getElementById('panitia-username-input').value.trim().toLowerCase();
@@ -3426,6 +3498,18 @@
       updateGlobalLogoutVisibility();
     }
 
+    function switchPanitiaInputMode(mode) {
+      const isSingle = mode === 'single';
+      document.getElementById('panitia-single-form-wrap').classList.toggle('hidden', !isSingle);
+      document.getElementById('panitia-bulk-import-wrap').classList.toggle('hidden', isSingle);
+      document.getElementById('pan-mode-single-btn').className = isSingle
+        ? 'px-4 py-2.5 rounded-xl bg-pks-maroon text-white text-xs font-extrabold shadow-xs transition'
+        : 'px-4 py-2.5 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold hover:bg-pks-cream transition';
+      document.getElementById('pan-mode-bulk-btn').className = !isSingle
+        ? 'px-4 py-2.5 rounded-xl bg-pks-maroon text-white text-xs font-extrabold shadow-xs transition'
+        : 'px-4 py-2.5 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold hover:bg-pks-cream transition';
+    }
+
     function setPanitiaDelegationLevel(lvl) {
       panitiaDelegationLevel = lvl;
       document.getElementById('pan-unit-daerah-wrap').classList.toggle('hidden', lvl !== 'Daerah');
@@ -3436,34 +3520,35 @@
       document.getElementById('pan-lvl-wilayah').className = lvl === 'Wilayah'
         ? 'px-4 py-2 rounded-xl bg-pks-orange text-white text-xs font-extrabold'
         : 'px-4 py-2 rounded-xl bg-white border border-pks-warmBorder text-pks-maroon text-xs font-bold';
-
-      populatePanitiaBidangSelect();
+      populatePanitiaBidangOptions();
       applyPanitiaRequiredStars();
     }
 
-    function populatePanitiaBidangSelect() {
+    function populatePanitiaBidangOptions() {
       const bidSel = document.getElementById('pan-bidang');
-      const bidLabel = document.getElementById('pan-bidang-label');
       if (!bidSel) return;
+      const isWilayah = panitiaDelegationLevel === 'Wilayah';
       const list = getBidangOptionsByLevel(panitiaDelegationLevel);
-      if (bidLabel) {
-        const labelTitle = panitiaDelegationLevel === 'Wilayah' ? 'Bidang (Wilayah)' : 'Bidang (Daerah)';
-        bidLabel.innerHTML = `${labelTitle} <span data-req-key="bidang" class="text-red-600">${isFieldReq('bidang') ? '*' : '<span class="text-[10px] font-normal text-pks-muted">(Opsional)</span>'}</span>`;
+      const lbl = document.getElementById('pan-bidang-label');
+      if (lbl) {
+        lbl.innerHTML = `${isWilayah ? 'Bidang (Wilayah)' : 'Bidang (Daerah)'} <span data-req-key="bidang" class="text-red-600">*</span>`;
       }
-      bidSel.innerHTML = `<option value="">-- Pilih Bidang --</option>` + list.map(b => `<option value="${b}">${b}</option>`).join('');
-      handlePanitiaBidangChange('');
+      bidSel.innerHTML = `<option value="">-- Pilih ${isWilayah ? 'Bidang Wilayah' : 'Bidang Daerah'} --</option>` +
+        list.map(b => `<option value="${b}">${b}</option>`).join('');
+      handlePanitiaBidangChange();
     }
 
-    function handlePanitiaBidangChange(val) {
-      const wrap = document.getElementById('pan-bidang-custom-wrap');
-      const inp = document.getElementById('pan-bidang-custom');
-      if (!wrap) return;
-      if (val === 'Lainnya') {
-        wrap.classList.remove('hidden');
-        if (inp) inp.focus();
-      } else {
-        wrap.classList.add('hidden');
-        if (inp) inp.value = '';
+    function handlePanitiaBidangChange() {
+      const bidSel = document.getElementById('pan-bidang');
+      const otherWrap = document.getElementById('pan-bidang-other-wrap');
+      const otherInp = document.getElementById('pan-bidang-other');
+      if (!bidSel || !otherWrap) return;
+      const isOther = bidSel.value === 'Lainnya';
+      otherWrap.classList.toggle('hidden', !isOther);
+      if (isOther && otherInp) {
+        otherInp.focus();
+      } else if (otherInp) {
+        otherInp.value = '';
       }
     }
 
@@ -3472,7 +3557,7 @@
       unitSel.innerHTML = collectors.filter(c => c.level === 'Daerah').map(c => `<option value="${c.unit}">${c.unit}</option>`).join('');
       const komSel = document.getElementById('pan-commission-select');
       komSel.innerHTML = commissions.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      populatePanitiaBidangSelect();
+      populatePanitiaBidangOptions();
       const jabSel = document.getElementById('pan-jabatan');
       jabSel.innerHTML = `<option value="">-- Pilih Jabatan --</option>` + JABATAN_OPTIONS.map(j => `<option value="${j}">${j}</option>`).join('');
     }
@@ -3480,10 +3565,11 @@
     function applyPanitiaRequiredStars() {
       document.querySelectorAll('#view-panitia [data-req-key]').forEach(el => {
         const key = el.getAttribute('data-req-key');
-        const required = key === 'suratTugas'
-          ? (panitiaDelegationLevel === 'Daerah' && isFieldReq('suratTugas'))
-          : isFieldReq(key);
-        el.innerHTML = required ? '*' : '<span class="text-[10px] font-normal text-pks-muted">(Opsional)</span>';
+        if (key === 'suratTugas' && panitiaDelegationLevel === 'Wilayah') {
+          el.innerHTML = '<span class="text-[10px] font-normal text-pks-muted">(Opsional Wilayah)</span>';
+          return;
+        }
+        el.innerHTML = isFieldReq(key) ? '*' : '<span class="text-[10px] font-normal text-pks-muted">(Opsional)</span>';
       });
     }
 
@@ -3522,8 +3608,8 @@
       const gender = document.getElementById('pan-gender').value;
       const jenjang = document.getElementById('pan-jenjang').value;
       const rawBidang = document.getElementById('pan-bidang').value;
-      const customBidang = (document.getElementById('pan-bidang-custom')?.value || '').trim();
-      const bidang = rawBidang === 'Lainnya' ? customBidang : rawBidang;
+      const otherBidang = (document.getElementById('pan-bidang-other').value || '').trim();
+      const bidang = rawBidang === 'Lainnya' ? otherBidang : rawBidang;
       const jabatan = document.getElementById('pan-jabatan').value;
       const phone = document.getElementById('pan-phone').value.trim();
       const email = document.getElementById('pan-email').value.trim();
@@ -3531,16 +3617,12 @@
       if (isFieldReq('name') && !name) { showToast('Nama lengkap peserta wajib diisi.'); return; }
       if (isFieldReq('gender') && !gender) { showToast('Jenis kelamin wajib dipilih.'); return; }
       if (isFieldReq('jenjang') && !jenjang) { showToast('Jenjang anggota wajib dipilih.'); return; }
-      if (rawBidang === 'Lainnya' && !customBidang) { showToast('Nama Bidang Lainnya wajib diisi.'); return; }
-      if (isFieldReq('bidang') && !bidang) { showToast('Bidang wajib dipilih.'); return; }
+      if (rawBidang === 'Lainnya' && !otherBidang) { showToast('Mohon tuliskan nama Bidang Lainnya.'); return; }
+      if (isFieldReq('bidang') && !bidang) { showToast('Bidang wajib dipilih/diisi.'); return; }
       if (isFieldReq('jabatan') && !jabatan) { showToast('Jabatan wajib dipilih.'); return; }
       if (isFieldReq('phone') && !phone) { showToast('Nomor HP/WA wajib diisi.'); return; }
       if (isFieldReq('email') && !email) { showToast('Alamat email wajib diisi.'); return; }
       if (isFieldReq('photo') && !panitiaPhotoData) { showToast('Foto resmi peserta wajib diunggah.'); return; }
-      if (panitiaDelegationLevel === 'Daerah' && isFieldReq('suratTugas') && !panitiaPdfData.dataUrl) {
-        showToast('Surat Tugas (PDF) wajib diunggah untuk delegasi tingkat Daerah.');
-        return;
-      }
 
       const newP = {
         regId: generateFormattedRegId(),
@@ -3575,58 +3657,77 @@
       participants.unshift(newP);
       saveState();
       e.target.reset();
-      handlePanitiaBidangChange('');
+      handlePanitiaBidangChange();
       panitiaPhotoData = '';
       panitiaPdfData = { name: '', dataUrl: '' };
       document.getElementById('pan-photo-status').textContent = 'Belum ada foto dipilih';
-      document.getElementById('pan-pdf-status').textContent = 'Belum ada PDF dipilih';
+      document.getElementById('pan-pdf-status').textContent = 'Opsional / sesuai ketentuan';
       renderPanitiaRegisteredList();
       showToast(`Peserta ${newP.name} (${newP.regId}) berhasil didaftarkan.`);
     }
 
-    // Download Template XLSX / CSV
+    // =========================================================
+    // BULK IMPORT XLSX / CSV UNTUK PANITIA
+    // =========================================================
+    const BULK_IMPORT_HEADERS = [
+      'Tingkat_Delegasi',
+      'Asal_DPD_Unit',
+      'Komisi',
+      'Nama_Lengkap',
+      'Jenis_Kelamin',
+      'Jenjang_Anggota',
+      'Bidang',
+      'Jabatan',
+      'Nomor_HP_WA',
+      'Email_Peserta',
+      'Status_Awal'
+    ];
+
     function downloadPanitiaImportTemplate(format) {
       const sampleRows = [
-        {
-          Tingkat_Delegasi: 'Wilayah',
-          Asal_DPD_Unit: 'DPW PKS Jawa Tengah',
-          Komisi: 'Komisi Struktur dan Kapital',
-          Nama_Lengkap: 'H. Hadi Santoso, S.T., M.Si.',
-          Jenis_Kelamin: 'Laki-laki',
-          Jenjang_Anggota: 'Ahli',
-          Bidang: 'DPW',
-          Jabatan: 'Ketua',
-          Nomor_HP_WA: '081234567890',
-          Email_Peserta: 'hadi.santoso@pksjateng.id',
-          Status_Awal: 'Terverifikasi'
-        },
-        {
-          Tingkat_Delegasi: 'Daerah',
-          Asal_DPD_Unit: 'DPD Kota Semarang',
-          Komisi: 'Komisi Digital',
-          Nama_Lengkap: 'Ahmad Fauzi, S.Kom.',
-          Jenis_Kelamin: 'Laki-laki',
-          Jenjang_Anggota: 'Dewasa',
-          Bidang: 'Bidang Komunikasi dan Digital',
-          Jabatan: 'Ketua',
-          Nomor_HP_WA: '085612345678',
-          Email_Peserta: 'fauzi@pkssemarang.id',
-          Status_Awal: 'Ditinjau'
-        }
+        [
+          'Wilayah',
+          'DPW PKS Jawa Tengah',
+          'Komisi Struktur dan Kapital',
+          'H. Hadi Santoso, S.T., M.Si.',
+          'Laki-laki',
+          'Ahli',
+          'DPW',
+          'Ketua',
+          '081234567890',
+          'hadi.santoso@pksjateng.id',
+          'Terverifikasi'
+        ],
+        [
+          'Daerah',
+          'DPD Kota Semarang',
+          'Komisi Digital',
+          'Ahmad Fauzi, S.Kom.',
+          'Laki-laki',
+          'Dewasa',
+          'Bidang Komunikasi dan Digital',
+          'Ketua',
+          '085712345678',
+          'fauzi.smg@gmail.com',
+          'Ditinjau'
+        ]
       ];
 
       if (format === 'xlsx' && typeof XLSX !== 'undefined') {
         const wb = XLSX.utils.book_new();
-        const wsTemplate = XLSX.utils.json_to_sheet(sampleRows);
-        XLSX.utils.book_append_sheet(wb, wsTemplate, 'Template_Delegasi');
+        const wsMain = XLSX.utils.aoa_to_sheet([BULK_IMPORT_HEADERS, ...sampleRows]);
+        wsMain['!cols'] = [
+          { wch: 18 }, { wch: 26 }, { wch: 28 }, { wch: 30 }, { wch: 15 },
+          { wch: 16 }, { wch: 30 }, { wch: 14 }, { wch: 18 }, { wch: 28 }, { wch: 16 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsMain, 'Template_Delegasi');
 
-        const refKomisi = commissions.map(c => ({
-          ID_Komisi: c.id,
-          Nama_Komisi: c.name,
-          Ruangan_Sidang: c.room || '-',
-          Unsur_Delegasi: c.description
-        }));
-        const wsRef = XLSX.utils.json_to_sheet(refKomisi);
+        const refKomRows = [
+          ['ID_Komisi', 'Nama_Komisi', 'Ruangan_Sidang', 'Unsur_Delegasi'],
+          ...commissions.map(c => [c.id, c.name, c.room || '-', c.description || ''])
+        ];
+        const wsRef = XLSX.utils.aoa_to_sheet(refKomRows);
+        wsRef['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 25 }, { wch: 60 }];
         XLSX.utils.book_append_sheet(wb, wsRef, 'Referensi_Komisi');
 
         XLSX.writeFile(wb, 'Template_Import_Delegasi_Rakerwil_PKS_2026.xlsx');
@@ -3634,12 +3735,11 @@
         return;
       }
 
-      const headers = Object.keys(sampleRows[0]);
       const csvLines = [
-        headers.join(','),
-        ...sampleRows.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','))
+        BULK_IMPORT_HEADERS.join(','),
+        ...sampleRows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
       ];
-      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'Template_Import_Delegasi_Rakerwil_PKS_2026.csv';
@@ -3647,117 +3747,234 @@
       showToast('Template .CSV berhasil diunduh.');
     }
 
-    function resolveCommissionFromSpreadsheetValue(rawVal) {
-      const q = String(rawVal || '').trim().toLowerCase();
-      if (!q) return commissions[0];
-      return commissions.find(c =>
-        c.id.toLowerCase() === q ||
-        c.name.toLowerCase() === q ||
-        c.name.toLowerCase().includes(q)
-      ) || commissions[0];
+    function normalizeHeaderKey(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    function handlePanitiaBulkFileUpload(e) {
+    function resolveCommissionFromRaw(rawKom) {
+      const val = String(rawKom || '').trim();
+      if (!val) return commissions[0];
+      const low = val.toLowerCase();
+      const byId = commissions.find(c => c.id.toLowerCase() === low);
+      if (byId) return byId;
+      const byExactName = commissions.find(c => c.name.toLowerCase() === low);
+      if (byExactName) return byExactName;
+      const byPartial = commissions.find(c =>
+        c.name.toLowerCase().includes(low) || low.includes(c.name.toLowerCase())
+      );
+      return byPartial || commissions[0];
+    }
+
+    function parseRawCsvText(text) {
+      const rows = [];
+      let cur = '';
+      let inQuotes = false;
+      let row = [];
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if ((ch === ',' || ch === ';') && !inQuotes) {
+          row.push(cur.trim());
+          cur = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cur.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      row.push(cur.trim());
+      if (row.some(cell => cell !== '')) rows.push(row);
+      if (rows.length < 2) return [];
+      const headers = rows[0];
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = r[idx] !== undefined ? r[idx] : ''; });
+        return obj;
+      });
+    }
+
+    function mapImportedObjectToRow(rawObj, rowIndex) {
+      const normMap = {};
+      Object.keys(rawObj || {}).forEach(k => {
+        normMap[normalizeHeaderKey(k)] = String(rawObj[k] ?? '').trim();
+      });
+
+      const pick = (...keys) => {
+        for (const k of keys) {
+          if (normMap[k] !== undefined && normMap[k] !== '') return normMap[k];
+        }
+        return '';
+      };
+
+      const name = pick('namalengkap', 'nama', 'namapeserta', 'name');
+      const rawLevel = pick('tingkatdelegasi', 'tingkat', 'level');
+      const level = rawLevel.toLowerCase().includes('wilayah') ? 'Wilayah' : 'Daerah';
+      const unit = pick('asaldpdunit', 'asaldpd', 'unit', 'dpd', 'asal') || (level === 'Wilayah' ? 'DPW PKS Jawa Tengah' : 'DPD Kota Semarang');
+      const komRaw = pick('komisi', 'namakomisi', 'idkomisi', 'commission');
+      const komObj = resolveCommissionFromRaw(komRaw);
+      const rawGender = pick('jeniskelamin', 'gender', 'jk');
+      const gender = rawGender.toLowerCase().startsWith('p')
+        ? 'Perempuan'
+        : rawGender.toLowerCase().startsWith('l')
+          ? 'Laki-laki'
+          : (rawGender || '-');
+      const jenjang = pick('jenjanganggota', 'jenjang') || '-';
+      const bidang = pick('bidang') || '-';
+      const jabatan = pick('jabatan') || '-';
+      const phone = pick('nomorhpwa', 'nomorhp', 'hp', 'wa', 'telepon', 'phone').replace(/^'/, '') || '-';
+      const email = pick('emailpeserta', 'email') || '-';
+      const rawStatus = pick('statusawal', 'status');
+      const status = rawStatus.toLowerCase().includes('tinjau') ? 'Ditinjau' : 'Terverifikasi';
+
+      const isValid = Boolean(name);
+      return {
+        rowNumber: rowIndex + 2,
+        isValid,
+        errorMsg: isValid ? '' : 'Nama_Lengkap kosong',
+        level,
+        unit,
+        commissionId: komObj.id,
+        commissionName: komObj.name,
+        name,
+        gender,
+        jenjang,
+        bidang,
+        jabatan,
+        phone,
+        email,
+        status
+      };
+    }
+
+    function handlePanitiaBulkFileSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showToast('Library pembaca XLSX/CSV belum termuat.');
-        return;
-      }
+      document.getElementById('pan-bulk-file-status').textContent = `Membaca file: ${file.name}...`;
 
       const reader = new FileReader();
       reader.onload = (evt) => {
         try {
-          const data = new Uint8Array(evt.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-          const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+          let rawObjects = [];
+          const isCsv = file.name.toLowerCase().endsWith('.csv');
 
-          const normalized = jsonRows.map(row => {
-            const getCol = (...aliases) => {
-              for (const k of Object.keys(row)) {
-                const cleanKey = k.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-                for (const a of aliases) {
-                  if (cleanKey === a) return String(row[k] || '').trim();
-                }
-              }
-              return '';
-            };
-
-            const name = getCol('namalengkap', 'nama', 'name');
-            if (!name) return null;
-
-            const rawLevel = getCol('tingkatdelegasi', 'tingkat', 'level');
-            const level = rawLevel.toLowerCase().includes('wilayah') ? 'Wilayah' : 'Daerah';
-            const unit = getCol('asaldpdunit', 'unit', 'dpd', 'asal') || (level === 'Wilayah' ? 'DPW PKS Jawa Tengah' : 'DPD Kota Semarang');
-            const komObj = resolveCommissionFromSpreadsheetValue(getCol('komisi', 'namakomisi', 'idkomisi'));
-            const gender = getCol('jeniskelamin', 'gender', 'jk') || '-';
-            const jenjang = getCol('jenjanganggota', 'jenjang') || '-';
-            const bidang = getCol('bidang') || '-';
-            const jabatan = getCol('jabatan') || '-';
-            const phone = getCol('nomorhpwa', 'hp', 'wa', 'telepon', 'phone') || '-';
-            const email = getCol('emailpeserta', 'email') || '-';
-            const rawStatus = getCol('statusawal', 'status');
-            const status = rawStatus.toLowerCase().includes('verif') ? 'Terverifikasi' : 'Ditinjau';
-
-            return {
-              name, level, unit,
-              commissionId: komObj.id,
-              commissionName: komObj.name,
-              gender, jenjang, bidang, jabatan, phone, email, status
-            };
-          }).filter(Boolean);
-
-          panitiaBulkParsedRows = normalized;
-          document.getElementById('pan-bulk-file-status').textContent = `File: ${file.name} (${normalized.length} baris peserta terbaca)`;
-          document.getElementById('pan-bulk-clear-btn').classList.remove('hidden');
-
-          const previewWrap = document.getElementById('pan-bulk-preview-wrap');
-          const tbody = document.getElementById('pan-bulk-preview-tbody');
-          document.getElementById('pan-bulk-valid-count').textContent = normalized.length;
-
-          if (normalized.length === 0) {
-            previewWrap.classList.add('hidden');
-            showToast('Tidak ditemukan baris peserta valid (kolom Nama_Lengkap kosong).');
+          if (typeof XLSX !== 'undefined') {
+            const wb = isCsv
+              ? XLSX.read(evt.target.result, { type: 'string' })
+              : XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            rawObjects = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+          } else if (isCsv) {
+            rawObjects = parseRawCsvText(evt.target.result);
+          } else {
+            showToast('Library pembaca .XLSX belum siap. Gunakan format .CSV atau muat ulang halaman.');
             return;
           }
 
-          tbody.innerHTML = normalized.map((r, i) => `
-            <tr>
-              <td class="px-3 py-2 font-mono">${i + 1}</td>
-              <td class="px-3 py-2 font-bold text-pks-maroon">${escapeHtmlText(r.name)}</td>
-              <td class="px-3 py-2">${escapeHtmlText(r.unit)} (${r.level})</td>
-              <td class="px-3 py-2 text-pks-orange font-bold">${escapeHtmlText(r.commissionName)}</td>
-              <td class="px-3 py-2">${escapeHtmlText(r.jabatan)} - ${escapeHtmlText(r.bidang)}</td>
-              <td class="px-3 py-2 font-bold ${r.status === 'Terverifikasi' ? 'text-emerald-700' : 'text-amber-700'}">${r.status}</td>
-            </tr>
-          `).join('');
-          previewWrap.classList.remove('hidden');
+          panitiaBulkDraftRows = rawObjects
+            .map((obj, idx) => mapImportedObjectToRow(obj, idx))
+            .filter(r => r.name || r.email !== '-' || r.phone !== '-');
+
+          document.getElementById('pan-bulk-file-status').textContent = `File terpilih: ${file.name} (${panitiaBulkDraftRows.length} baris terdeteksi)`;
+          document.getElementById('pan-bulk-clear-btn').classList.remove('hidden');
+          renderPanitiaBulkPreview();
         } catch (err) {
-          showToast('Gagal membaca file spreadsheet. Pastikan format .xlsx atau .csv valid.');
+          console.error('Gagal membaca file import:', err);
+          showToast('Gagal memproses file. Pastikan format .XLSX atau .CSV valid.');
         }
       };
-      reader.readAsArrayBuffer(file);
+
+      if (file.name.toLowerCase().endsWith('.csv') && typeof XLSX === 'undefined') {
+        reader.readAsText(file, 'UTF-8');
+      } else if (file.name.toLowerCase().endsWith('.csv')) {
+        reader.readAsText(file, 'UTF-8');
+      } else {
+        reader.readAsArrayBuffer(file);
+      }
     }
 
     function clearPanitiaBulkPreview() {
-      panitiaBulkParsedRows = [];
+      panitiaBulkDraftRows = [];
       const inp = document.getElementById('pan-bulk-file-input');
       if (inp) inp.value = '';
-      document.getElementById('pan-bulk-file-status').textContent = 'Belum ada file dipilih';
+      document.getElementById('pan-bulk-file-status').textContent = 'Belum ada file yang dipilih.';
       document.getElementById('pan-bulk-clear-btn').classList.add('hidden');
-      document.getElementById('pan-bulk-preview-wrap').classList.add('hidden');
+      document.getElementById('pan-bulk-preview-section').classList.add('hidden');
+      document.getElementById('pan-bulk-preview-table-wrap').innerHTML = '';
     }
 
-    async function submitPanitiaBulkImport() {
-      if (panitiaBulkParsedRows.length === 0) {
-        showToast('Tidak ada data untuk diimpor.');
+    function renderPanitiaBulkPreview() {
+      const sec = document.getElementById('pan-bulk-preview-section');
+      const sumEl = document.getElementById('pan-bulk-preview-summary');
+      const wrap = document.getElementById('pan-bulk-preview-table-wrap');
+      const submitBtn = document.getElementById('pan-bulk-submit-btn');
+
+      if (!panitiaBulkDraftRows.length) {
+        sec.classList.add('hidden');
         return;
       }
 
-      const nowStr = formatWibTimestampNow();
-      const newEntries = panitiaBulkParsedRows.map(r => ({
+      const validCount = panitiaBulkDraftRows.filter(r => r.isValid).length;
+      const invalidCount = panitiaBulkDraftRows.length - validCount;
+
+      sec.classList.remove('hidden');
+      sumEl.textContent = `Pratinjau Import: ${validCount} baris valid siap didaftarkan` + (invalidCount ? ` (${invalidCount} baris dilewati karena nama kosong)` : '');
+      submitBtn.textContent = `Simpan & Daftarkan ${validCount} Peserta Valid`;
+      submitBtn.disabled = validCount === 0;
+
+      wrap.innerHTML = `
+        <table class="min-w-full text-[11px] text-left border-collapse">
+          <thead class="sticky top-0 bg-pks-cream border-b border-pks-warmBorder text-pks-maroon font-extrabold">
+            <tr>
+              <th class="px-3 py-2">Baris</th>
+              <th class="px-3 py-2">Status Baris</th>
+              <th class="px-3 py-2">Nama Lengkap</th>
+              <th class="px-3 py-2">Asal DPD / Unit</th>
+              <th class="px-3 py-2">Komisi</th>
+              <th class="px-3 py-2">Jabatan - Bidang - Jenjang</th>
+              <th class="px-3 py-2">HP / Email</th>
+              <th class="px-3 py-2">Status Awal</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-pks-warmBorder">
+            ${panitiaBulkDraftRows.map(r => `
+              <tr class="${r.isValid ? '' : 'bg-red-50/70'}">
+                <td class="px-3 py-2 font-mono text-pks-muted">#${r.rowNumber}</td>
+                <td class="px-3 py-2">
+                  ${r.isValid
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Siap</span>'
+                    : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">${r.errorMsg}</span>`}
+                </td>
+                <td class="px-3 py-2 font-bold text-pks-maroon">${escapeHtmlText(r.name || '-')}</td>
+                <td class="px-3 py-2">${escapeHtmlText(r.unit)} (${escapeHtmlText(r.level)})</td>
+                <td class="px-3 py-2 text-pks-orange font-semibold">${escapeHtmlText(r.commissionName)}</td>
+                <td class="px-3 py-2">${escapeHtmlText(formatRoleSummary(r))}</td>
+                <td class="px-3 py-2 font-mono">${escapeHtmlText(r.phone)} • ${escapeHtmlText(r.email)}</td>
+                <td class="px-3 py-2 font-bold">${escapeHtmlText(r.status)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function submitPanitiaBulkImport() {
+      const validRows = panitiaBulkDraftRows.filter(r => r.isValid);
+      if (!validRows.length) {
+        showToast('Tidak ada baris valid untuk didaftarkan.');
+        return;
+      }
+
+      const nowTs = formatWibTimestampNow();
+      const newEntries = validRows.map(r => ({
         regId: generateFormattedRegId(),
         name: r.name,
         gender: r.gender,
@@ -3771,12 +3988,12 @@
         phone: r.phone,
         email: r.email,
         photoDataUrl: DEFAULT_PHOTO_PLACEHOLDER,
-        pdfFileName: '-',
+        pdfFileName: 'Import_File_Panitia',
         pdfDataUrl: '',
         status: r.status,
         registeredBy: 'panitia@pksjateng.id',
-        createdAt: nowStr,
-        verifiedAt: r.status === 'Terverifikasi' ? nowStr : '',
+        createdAt: nowTs,
+        verifiedAt: r.status === 'Terverifikasi' ? nowTs : '',
         attendanceLogs: [],
         deleteRequested: false,
         deleteReason: '',
@@ -3791,68 +4008,55 @@
       saveState();
       clearPanitiaBulkPreview();
       renderPanitiaRegisteredList();
-      showToast(`${newEntries.length} peserta dari file spreadsheet berhasil didaftarkan!`);
+      showToast(`${newEntries.length} peserta berhasil diimpor dan didaftarkan!`);
     }
 
-    // Upload / Ganti Foto Peserta Susulan (Panitia & Admin)
-    function triggerParticipantPhotoUpload(regId) {
-      quickPhotoTargetRegId = regId;
-      const inp = document.getElementById('quick-photo-upload-input');
-      if (!inp) return;
-      inp.value = '';
-      inp.click();
+    function triggerPanitiaRowPhotoUpload(regId) {
+      currentPanitiaPhotoTargetRegId = regId;
+      const picker = document.getElementById('panitia-row-photo-picker');
+      if (picker) {
+        picker.value = '';
+        picker.click();
+      }
     }
 
-    function handleQuickParticipantPhotoSelected(e) {
+    async function handlePanitiaRowPhotoFileChange(e) {
       const file = e.target.files[0];
-      if (!file || !quickPhotoTargetRegId) return;
+      if (!file || !currentPanitiaPhotoTargetRegId) return;
       if (file.size > 5 * 1024 * 1024) {
         showToast('Ukuran foto maksimal 5 MB.');
         return;
       }
-      const targetRegId = quickPhotoTargetRegId;
-      quickPhotoTargetRegId = null;
+      const regId = currentPanitiaPhotoTargetRegId;
+      currentPanitiaPhotoTargetRegId = null;
 
       const reader = new FileReader();
       reader.onload = async () => {
-        const base64Photo = reader.result;
-        const p = participants.find(x => x.regId === targetRegId);
+        const dataUrl = reader.result;
+        const p = participants.find(x => x.regId === regId);
         if (!p) return;
 
-        p.photoDataUrl = base64Photo;
+        p.photoDataUrl = dataUrl;
         saveState();
-        if (panitiaLoggedIn) renderPanitiaRegisteredList();
-        if (adminLoggedIn) {
-          renderAdminParticipants();
-          if (currentAdminDetailRegId === targetRegId) openAdminParticipantDetail(targetRegId);
-        }
-        if (loggedParticipant && loggedParticipant.regId === targetRegId) {
-          renderParticipantCard();
-        }
-        showToast(`Foto ${p.name} sedang disimpan...`);
+        renderPanitiaRegisteredList();
 
         if (getActiveGasUrl()) {
+          showToast('Mengunggah foto ke Google Drive...');
           const res = await postToGasServer({
             action: 'update_participant_photo',
-            regId: targetRegId,
-            photoDataUrl: base64Photo
+            regId,
+            photoDataUrl: dataUrl
           });
           if (res && res.success && res.photoUrl) {
+            p.photoUrl = res.photoUrl;
             p.photoDataUrl = resolveParticipantPhotoUrl(res.photoUrl);
             saveState();
-            if (panitiaLoggedIn) renderPanitiaRegisteredList();
-            if (adminLoggedIn) {
-              renderAdminParticipants();
-              if (currentAdminDetailRegId === targetRegId) openAdminParticipantDetail(targetRegId);
-            }
-            if (loggedParticipant && loggedParticipant.regId === targetRegId) {
-              renderParticipantCard();
-            }
-            showToast(`Foto ${p.name} berhasil disimpan ke Google Drive & Sheet!`);
+            renderPanitiaRegisteredList();
+            showToast(`Foto ${p.name} berhasil disimpan ke Google Drive!`);
+            return;
           }
-        } else {
-          showToast(`Foto ${p.name} berhasil diperbarui!`);
         }
+        showToast(`Foto ${p.name} berhasil diperbarui.`);
       };
       reader.readAsDataURL(file);
     }
@@ -3863,19 +4067,19 @@
       wrap.innerHTML = list.length === 0
         ? `<div class="card-warm p-5 text-center text-xs text-pks-muted">Belum ada peserta yang diinput oleh Panitia.</div>`
         : list.map(p => {
-          const resolvedPhoto = resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl);
-          const hasCustomPhoto = resolvedPhoto !== DEFAULT_PHOTO_PLACEHOLDER;
+          const rawPhoto = p.photoDataUrl || p.photoUrl || '';
+          const hasCustomPhoto = Boolean(rawPhoto) && !rawPhoto.includes('placehold.co');
           return `
             <div class="card-warm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-3">
-                <img src="${resolvedPhoto}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-11 h-12 object-cover rounded-xl border border-pks-warmBorder bg-pks-cream shrink-0" />
+                <img src="${resolveParticipantPhotoUrl(rawPhoto)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-11 h-13 object-cover rounded-xl border border-pks-warmBorder bg-pks-cream shrink-0" />
                 <div>
                   <span class="font-mono font-bold text-pks-orange">${p.regId}</span> • <strong class="text-pks-maroon">${p.name}</strong>
-                  <p class="text-pks-muted">${p.unit} • ${p.commissionName} • ${p.jabatan} - ${p.bidang}</p>
+                  <p class="text-pks-muted">${p.unit} • ${p.commissionName} • ${formatRoleSummary(p)}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <button type="button" onclick="triggerParticipantPhotoUpload('${p.regId}')" class="px-3 py-1.5 rounded-xl ${hasCustomPhoto ? 'bg-white border border-pks-warmBorder text-pks-maroon hover:bg-pks-cream' : 'bg-pks-orange text-white hover:bg-pks-orangeHover'} font-bold transition">
+                <button type="button" onclick="triggerPanitiaRowPhotoUpload('${p.regId}')" class="px-3 py-1.5 rounded-xl border text-[11px] font-extrabold transition ${hasCustomPhoto ? 'bg-white border-pks-warmBorder text-pks-maroon hover:bg-pks-cream' : 'bg-pks-orange text-white border-pks-orange hover:bg-pks-orangeHover shadow-xs'}">
                   ${hasCustomPhoto ? 'Ganti Foto' : '+ Upload Foto'}
                 </button>
                 <span class="px-2.5 py-1 rounded-full font-extrabold ${p.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.status}</span>
@@ -4023,7 +4227,7 @@
                   ` : ''}
                 </div>
                 <p class="text-sm sm:text-base font-extrabold text-pks-maroon">${p.name}</p>
-                <p class="text-xs text-pks-muted">${p.unit} • ${p.commissionName} • ${p.jabatan} - ${p.bidang} • Oleh: <span class="font-mono">${p.registeredBy}</span></p>
+                <p class="text-xs text-pks-muted">${p.unit} • ${p.commissionName} • ${formatRoleSummary(p)} • Oleh: <span class="font-mono">${p.registeredBy}</span></p>
                 ${(hasPendingDelete || isDeleted) && p.deleteReason ? `
                   <p class="text-[11px] text-red-800 bg-white/90 border border-red-200 rounded-xl px-2.5 py-1.5">
                     <strong>Alasan Penghapusan:</strong> ${p.deleteReason}
@@ -4135,18 +4339,17 @@
         <div class="flex flex-col sm:flex-row gap-4">
           <div class="flex flex-col items-center gap-2 shrink-0">
             <img src="${resolveParticipantPhotoUrl(p.photoDataUrl || p.photoUrl)}" alt="${p.name}" onerror="handleParticipantImageError(this)" class="w-24 h-28 object-cover rounded-2xl border border-pks-warmBorder bg-pks-cream" />
-            ${p.status !== 'Dihapus' ? `
-              <button type="button" onclick="triggerParticipantPhotoUpload('${p.regId}')" class="px-3 py-1.5 rounded-xl bg-pks-cream hover:bg-pks-warmBorder/60 border border-pks-warmBorder text-pks-maroon text-[11px] font-extrabold transition">
-                Upload / Ganti Foto
-              </button>
-            ` : ''}
+            <label class="px-3 py-1.5 rounded-xl bg-pks-cream hover:bg-pks-warmBorder/60 border border-pks-warmBorder text-pks-maroon text-[11px] font-extrabold cursor-pointer text-center transition">
+              Upload / Ganti Foto
+              <input type="file" accept="image/*" onchange="handleAdminParticipantPhotoUpload(event, '${p.regId}')" class="hidden" />
+            </label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
             <div><p class="text-pks-muted">Nomor Registrasi</p><p class="font-mono font-extrabold text-pks-orange">${p.regId}</p></div>
             <div><p class="text-pks-muted">Nama Lengkap</p><p class="font-extrabold text-pks-maroon">${p.name}</p></div>
             <div><p class="text-pks-muted">Asal DPD / Unit</p><p class="font-bold text-pks-maroon">${p.unit} (${p.level})</p></div>
             <div><p class="text-pks-muted">Komisi Sidang</p><p class="font-bold text-pks-orange">${p.commissionName}</p></div>
-            <div><p class="text-pks-muted">Jabatan - Bidang - Jenjang</p><p class="font-bold text-pks-maroon">${p.jabatan} - ${p.bidang} - ${p.jenjang || '-'}</p></div>
+            <div><p class="text-pks-muted">Jabatan - Bidang - Jenjang</p><p class="font-bold text-pks-maroon">${formatRoleSummary(p)}</p></div>
             <div><p class="text-pks-muted">Jenis Kelamin</p><p class="font-bold text-pks-maroon">${p.gender}</p></div>
             <div><p class="text-pks-muted">Kontak</p><p class="font-bold text-pks-maroon">${p.phone} • ${p.email}</p></div>
             <div><p class="text-pks-muted">Surat Tugas PDF</p><p class="font-bold text-pks-maroon">${p.pdfFileName || '-'}</p></div>
@@ -4158,6 +4361,46 @@
       document.getElementById('adm-det-btn-verify').classList.toggle('hidden', isVerified || p.status === 'Dihapus');
       document.getElementById('adm-det-btn-delete').classList.toggle('hidden', p.status === 'Dihapus');
       document.getElementById('adm-det-btn-perm-delete').classList.toggle('hidden', p.status !== 'Dihapus');
+    }
+
+    async function handleAdminParticipantPhotoUpload(e, regId) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran foto maksimal 5 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        const p = participants.find(x => x.regId === regId);
+        if (!p) return;
+
+        p.photoDataUrl = dataUrl;
+        saveState();
+        openAdminParticipantDetail(regId);
+        renderAdminParticipants();
+
+        if (getActiveGasUrl()) {
+          showToast('Mengunggah foto peserta ke Google Drive...');
+          const res = await postToGasServer({
+            action: 'update_participant_photo',
+            regId,
+            photoDataUrl: dataUrl
+          });
+          if (res && res.success && res.photoUrl) {
+            p.photoUrl = res.photoUrl;
+            p.photoDataUrl = resolveParticipantPhotoUrl(res.photoUrl);
+            saveState();
+            openAdminParticipantDetail(regId);
+            renderAdminParticipants();
+            showToast(`Foto ${p.name} berhasil disimpan ke Google Drive!`);
+            return;
+          }
+        }
+        showToast(`Foto ${p.name} berhasil diperbarui.`);
+      };
+      reader.readAsDataURL(file);
     }
 
     function closeAdminParticipantDetail() {
@@ -4356,6 +4599,9 @@
               <button onclick="openRegionCommissionQuotaEditor('${c.email}')" class="px-3.5 py-2 rounded-xl bg-pks-maroon text-white font-bold">
                 Atur Kuota per Komisi
               </button>
+              <button onclick="openAdminCollectorPasswordEditor('${c.email}')" class="px-3.5 py-2 rounded-xl bg-pks-cream hover:bg-pks-warmBorder/60 border border-pks-warmBorder text-pks-maroon font-bold">
+                Ganti Password
+              </button>
               <button onclick="deleteCollectorAccount('${c.email}')" class="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 font-bold">
                 Hapus
               </button>
@@ -4363,6 +4609,54 @@
           </div>
         `;
       }).join('');
+    }
+
+    function openAdminCollectorPasswordEditor(email) {
+      const col = collectors.find(c => c.email.toLowerCase() === email.toLowerCase());
+      if (!col) return;
+      currentAdminResetPassEmail = col.email;
+      document.getElementById('adm-reset-pass-title').textContent = `${col.unit} (${col.email})`;
+      document.getElementById('adm-reset-pass-input').value = '';
+      document.getElementById('adm-reset-collector-pass-box').classList.remove('hidden');
+      document.getElementById('adm-reset-pass-input').focus();
+    }
+
+    function closeAdminCollectorPasswordEditor() {
+      currentAdminResetPassEmail = null;
+      const box = document.getElementById('adm-reset-collector-pass-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    async function saveAdminCollectorNewPassword(e) {
+      e.preventDefault();
+      if (!currentAdminResetPassEmail) return;
+      const newPass = document.getElementById('adm-reset-pass-input').value.trim();
+      if (newPass.length < 6) {
+        showToast('Kata sandi baru minimal 6 karakter.');
+        return;
+      }
+
+      const col = collectors.find(c => c.email.toLowerCase() === currentAdminResetPassEmail.toLowerCase());
+      if (!col) return;
+
+      if (getActiveGasUrl()) {
+        const srv = await postToGasServer({
+          action: 'change_collector_password',
+          email: col.email,
+          newPassword: newPass,
+          isAdminOverride: true
+        });
+        if (!srv || !srv.success) {
+          showToast((srv && srv.message) || 'Gagal memperbarui kata sandi koordinator di Google Sheet.');
+          return;
+        }
+      }
+
+      col.plainPassword = newPass;
+      col.passwordHash = await sha256Hex(newPass);
+      saveState();
+      closeAdminCollectorPasswordEditor();
+      showToast(`Kata sandi untuk ${col.unit} berhasil diubah & disinkronkan.`);
     }
 
     async function handleAdminAddCollector(e) {
@@ -4444,37 +4738,7 @@
       showToast(`Kuota per komisi untuk ${col.unit} berhasil disimpan & disinkronkan.`);
     }
 
-    // Admin Tab 3: Logo, Beranda, Penutupan Pendaftaran, Lokasi & Footer
-    function updateAdminRegClosurePreview() {
-      const manualEl = document.getElementById('adm-set-reg-closed-manual');
-      const deadlineEl = document.getElementById('adm-set-reg-close-deadline');
-      const pillEl = document.getElementById('adm-reg-status-pill');
-      if (!manualEl || !deadlineEl || !pillEl) return;
-      const manualClosed = manualEl.checked;
-      const dlVal = deadlineEl.value;
-      const dlPassed = dlVal ? (!isNaN(new Date(dlVal).getTime()) && Date.now() >= new Date(dlVal).getTime()) : false;
-
-      if (manualClosed) {
-        pillEl.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-800 self-start sm:self-auto shrink-0';
-        pillEl.textContent = 'Ditutup Manual';
-      } else if (dlPassed) {
-        pillEl.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-800 self-start sm:self-auto shrink-0';
-        pillEl.textContent = 'Ditutup (Jadwal Berakhir)';
-      } else if (dlVal) {
-        pillEl.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 self-start sm:self-auto shrink-0';
-        pillEl.textContent = `Dibuka s.d. ${formatIndonesianDateTime(dlVal)}`;
-      } else {
-        pillEl.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 self-start sm:self-auto shrink-0';
-        pillEl.textContent = 'Pendaftaran Dibuka';
-      }
-    }
-
-    function clearAdminRegDeadline() {
-      const dl = document.getElementById('adm-set-reg-close-deadline');
-      if (dl) dl.value = '';
-      updateAdminRegClosurePreview();
-    }
-
+    // Admin Tab 3: Logo, Beranda & Lokasi
     function updateRegFormatPreview() {
       const prefixEl = document.getElementById('adm-set-reg-prefix');
       const digitsEl = document.getElementById('adm-set-reg-digits');
@@ -4484,6 +4748,38 @@
       const digits = Math.min(10, Math.max(3, parseInt(digitsEl.value, 10) || 6));
       const sampleDigits = '1234567890'.slice(0, digits).padEnd(digits, '0');
       prevEl.textContent = `${prefix}${sampleDigits}`;
+    }
+
+    function updateAdminClosureStatusPreview() {
+      const badge = document.getElementById('adm-reg-closure-status-badge');
+      const manualChk = document.getElementById('adm-set-reg-closed-manual');
+      const deadlineInp = document.getElementById('adm-set-reg-deadline');
+      if (!badge || !manualChk || !deadlineInp) return;
+
+      const manual = manualChk.checked;
+      const dlVal = deadlineInp.value;
+      const dlMs = dlVal ? new Date(dlVal).getTime() : NaN;
+      const dlPassed = !isNaN(dlMs) && Date.now() >= dlMs;
+
+      if (manual) {
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-800 self-start sm:self-auto shrink-0';
+        badge.textContent = 'Status: Ditutup Manual';
+      } else if (dlPassed) {
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-800 self-start sm:self-auto shrink-0';
+        badge.textContent = 'Status: Ditutup (Batas Waktu Terlewati)';
+      } else if (dlVal) {
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 self-start sm:self-auto shrink-0';
+        badge.textContent = `Dibuka s.d. ${formatIndonesianDateTime(dlVal)}`;
+      } else {
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 self-start sm:self-auto shrink-0';
+        badge.textContent = 'Status: Pendaftaran Dibuka';
+      }
+    }
+
+    function clearAdminRegDeadline() {
+      const inp = document.getElementById('adm-set-reg-deadline');
+      if (inp) inp.value = '';
+      updateAdminClosureStatusPreview();
     }
 
     function populateAdminBerandaForm() {
@@ -4499,20 +4795,17 @@
       document.getElementById('adm-set-address').value = siteSettings.venueAddress;
       document.getElementById('adm-set-lat').value = siteSettings.lat;
       document.getElementById('adm-set-lng').value = siteSettings.lng;
-
       document.getElementById('adm-set-reg-closed-manual').checked = siteSettings.regClosedManual === true || String(siteSettings.regClosedManual).toLowerCase() === 'true';
-      document.getElementById('adm-set-reg-close-deadline').value = siteSettings.regCloseDeadlineIso || '';
+      document.getElementById('adm-set-reg-deadline').value = siteSettings.regCloseDeadlineIso || '';
       document.getElementById('adm-set-reg-closed-msg').value = siteSettings.regClosedMessage || DEFAULT_SITE_SETTINGS.regClosedMessage;
-      updateAdminRegClosurePreview();
-
+      updateAdminClosureStatusPreview();
       document.getElementById('adm-set-reg-prefix').value = siteSettings.regPrefix !== undefined ? siteSettings.regPrefix : 'REG-';
       document.getElementById('adm-set-reg-digits').value = Math.min(10, Math.max(3, parseInt(siteSettings.regDigits, 10) || 6));
       updateRegFormatPreview();
-
-      document.getElementById('adm-set-footer-org').value = siteSettings.footerOrgName || DEFAULT_SITE_SETTINGS.footerOrgName;
-      document.getElementById('adm-set-footer-tagline').value = siteSettings.footerTagline || DEFAULT_SITE_SETTINGS.footerTagline;
+      document.getElementById('adm-set-footer-org').value = siteSettings.footerOrgName !== undefined ? siteSettings.footerOrgName : DEFAULT_SITE_SETTINGS.footerOrgName;
+      document.getElementById('adm-set-footer-tagline').value = siteSettings.footerTagline !== undefined ? siteSettings.footerTagline : DEFAULT_SITE_SETTINGS.footerTagline;
       document.getElementById('adm-set-footer-contact').value = siteSettings.footerContactInfo || '';
-      document.getElementById('adm-set-footer-copyright').value = siteSettings.footerCopyright || DEFAULT_SITE_SETTINGS.footerCopyright;
+      document.getElementById('adm-set-footer-copyright').value = siteSettings.footerCopyright !== undefined ? siteSettings.footerCopyright : DEFAULT_SITE_SETTINGS.footerCopyright;
 
       const hPrev = document.getElementById('adm-header-logo-preview');
       hPrev.innerHTML = siteSettings.headerLogoUrl ? `<img src="${siteSettings.headerLogoUrl}" class="w-full h-full object-cover" />` : 'PKS';
@@ -4581,22 +4874,21 @@
       siteSettings.lat = document.getElementById('adm-set-lat').value.trim();
       siteSettings.lng = document.getElementById('adm-set-lng').value.trim();
       siteSettings.regClosedManual = document.getElementById('adm-set-reg-closed-manual').checked;
-      siteSettings.regCloseDeadlineIso = document.getElementById('adm-set-reg-close-deadline').value;
+      siteSettings.regCloseDeadlineIso = document.getElementById('adm-set-reg-deadline').value.trim();
       siteSettings.regClosedMessage = document.getElementById('adm-set-reg-closed-msg').value.trim() || DEFAULT_SITE_SETTINGS.regClosedMessage;
       siteSettings.regPrefix = document.getElementById('adm-set-reg-prefix').value.trim();
       siteSettings.regDigits = Math.min(10, Math.max(3, parseInt(document.getElementById('adm-set-reg-digits').value, 10) || 6));
-      siteSettings.footerOrgName = document.getElementById('adm-set-footer-org').value.trim() || DEFAULT_SITE_SETTINGS.footerOrgName;
+      siteSettings.footerOrgName = document.getElementById('adm-set-footer-org').value.trim();
       siteSettings.footerTagline = document.getElementById('adm-set-footer-tagline').value.trim();
       siteSettings.footerContactInfo = document.getElementById('adm-set-footer-contact').value.trim();
-      siteSettings.footerCopyright = document.getElementById('adm-set-footer-copyright').value.trim() || DEFAULT_SITE_SETTINGS.footerCopyright;
-
+      siteSettings.footerCopyright = document.getElementById('adm-set-footer-copyright').value.trim();
       saveState();
       renderBeranda();
       if (loggedCollector) renderCollectorWorkspace();
       if (getActiveGasUrl()) {
         const res = await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
         if (res && res.success) {
-          showToast('Pengaturan Beranda, Footer & Penutupan Pendaftaran tersimpan ke Google Sheet!');
+          showToast('Pengaturan Beranda, Status Pendaftaran & Footer tersimpan ke Google Sheet!');
           return;
         }
         showToast('Tersimpan lokal, namun gagal mengirim ke Google Sheet.');
@@ -4631,25 +4923,25 @@
       runWrap.innerHTML = rundown.map((r, idx) => {
         const curStyle = r.listStyle || 'auto';
         return `
-          <div class="p-3.5 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder space-y-2.5 text-xs">
+          <div class="p-3.5 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-extrabold text-pks-orange">Sesi #${idx + 1}</span>
               <div class="flex flex-wrap items-center gap-2">
-                <select data-run-style="${idx}" onchange="handleAdminRundownStyleChange(${idx}, this.value)" class="px-2.5 py-1 rounded-lg border border-pks-warmBorder bg-white font-bold text-pks-maroon">
+                <select data-run-style="${idx}" class="px-2.5 py-1 rounded-lg border border-pks-warmBorder bg-white text-[11px] font-bold text-pks-maroon">
                   <option value="auto" ${curStyle === 'auto' ? 'selected' : ''}>Format: Otomatis</option>
                   <option value="number" ${curStyle === 'number' ? 'selected' : ''}>Numbering Angka (1, 2, 3)</option>
                   <option value="letter" ${curStyle === 'letter' ? 'selected' : ''}>Numbering Huruf (a, b, c)</option>
                   <option value="bullet" ${curStyle === 'bullet' ? 'selected' : ''}>Bullets (•)</option>
                 </select>
-                <button type="button" onclick="appendListItemToRundown(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-pks-warmBorder text-pks-maroon hover:bg-pks-cream font-bold">
+                <button type="button" onclick="appendRundownListItem(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-pks-warmBorder text-pks-maroon hover:bg-pks-cream font-bold">
                   + Tambah Item
                 </button>
-                <button type="button" onclick="removeAdminRundownItem(${idx})" class="px-2 py-1 text-red-600 font-bold">✕</button>
+                <button type="button" onclick="removeAdminRundownItem(${idx})" class="text-red-600 font-bold px-1.5">✕</button>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
               <input type="text" data-run-time="${idx}" value="${escapeHtmlText(r.time)}" placeholder="07.30 - 08.30" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-mono font-bold" />
-              <textarea rows="2" data-run-title="${idx}" placeholder="Nama agenda (tekan Enter untuk baris baru atau pilih format Angka / Huruf / Bullets)" class="sm:col-span-6 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-semibold">${escapeHtmlText(r.title)}</textarea>
+              <textarea rows="2" data-run-title="${idx}" placeholder="Nama agenda acara (pisahkan per baris atau awali 1., a., atau • untuk daftar)" class="sm:col-span-6 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold">${escapeHtmlText(r.title)}</textarea>
               <input type="text" data-run-pic="${idx}" value="${escapeHtmlText(r.pic)}" placeholder="PIC" class="sm:col-span-3 px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
             </div>
           </div>
@@ -4707,59 +4999,40 @@
       renderAdminInfoEditors();
     }
 
-    function handleAdminRundownStyleChange(idx, newStyle) {
-      const ta = document.querySelector(`[data-run-title="${idx}"]`);
-      if (!ta) return;
-      const val = ta.value.trim();
-      if (!val || newStyle === 'auto') return;
-
-      let heading = '';
-      let body = val;
-      const colonIdx = val.indexOf(':');
-      if (colonIdx > 0 && colonIdx < 60 && !/\n/.test(val.slice(0, colonIdx))) {
-        const after = val.slice(colonIdx + 1).trim();
-        if (after) {
-          heading = val.slice(0, colonIdx + 1).trim();
-          body = after;
-        }
-      }
-
-      let items = body.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (items.length === 1) {
-        const inlineParts = body
-          .split(/(?=(?:^|\s)(?:[a-zA-Z]|\d+)\.\s+)|;\s*/)
-          .map(s => s.trim())
-          .filter(Boolean);
-        if (inlineParts.length > 1) items = inlineParts;
-      }
-
-      const formattedLines = items.map((it, i) => {
-        const clean = it.replace(/^(?:[a-zA-Z0-9]+[\.\)]|[-•*])\s*/, '').trim();
-        if (newStyle === 'number') return `${i + 1}. ${clean}`;
-        if (newStyle === 'letter') return `${String.fromCharCode(97 + (i % 26))}. ${clean}`;
-        return `• ${clean}`;
-      });
-
-      ta.value = (heading ? `${heading}\n` : '') + formattedLines.join('\n');
-    }
-
-    function appendListItemToRundown(idx) {
+    function appendRundownListItem(idx) {
       const ta = document.querySelector(`[data-run-title="${idx}"]`);
       const styleSel = document.querySelector(`[data-run-style="${idx}"]`);
       if (!ta) return;
       const style = styleSel ? styleSel.value : 'auto';
-      const lines = ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      const itemLines = lines.filter(l => !l.endsWith(':'));
-      const nextIdx = itemLines.length;
+      const current = ta.value.trim();
+      const existingLines = current ? current.split(/\r?\n/).filter(Boolean) : [];
+      const itemIndex = existingLines.length;
 
       let prefix = '• ';
-      if (style === 'number' || (style === 'auto' && lines.some(l => /^\d+\./.test(l)))) {
-        prefix = `${nextIdx + 1}. `;
-      } else if (style === 'letter' || (style === 'auto' && lines.some(l => /^[a-zA-Z]\./.test(l)))) {
-        prefix = `${String.fromCharCode(97 + (nextIdx % 26))}. `;
+      if (style === 'number') {
+        prefix = `${itemIndex + 1}. `;
+      } else if (style === 'letter') {
+        prefix = `${String.fromCharCode(97 + (itemIndex % 26))}. `;
+      } else if (style === 'bullet') {
+        prefix = '• ';
+      } else {
+        if (/^[a-zA-Z]\.\s+/.test(existingLines[0] || '')) {
+          prefix = `${String.fromCharCode(97 + (itemIndex % 26))}. `;
+        } else if (/^\d+\.\s+/.test(existingLines[0] || '')) {
+          prefix = `${itemIndex + 1}. `;
+        } else {
+          prefix = `${itemIndex + 1}. `;
+        }
       }
 
-      ta.value = lines.length > 0 ? `${ta.value.trim()}\n${prefix}` : prefix;
+      if (current && itemIndex === 1 && !/^(?:[a-zA-Z]\.|\d+\.|[•\-])\s+/.test(existingLines[0])) {
+        const firstPrefix = style === 'letter' ? 'a. ' : style === 'bullet' ? '• ' : '1. ';
+        const secondPrefix = style === 'letter' ? 'b. ' : style === 'bullet' ? '• ' : '2. ';
+        ta.value = `${firstPrefix}${existingLines[0]}\n${secondPrefix}`;
+      } else {
+        ta.value = current ? `${current}\n${prefix}` : prefix;
+      }
+      ta.rows = Math.max(3, ta.value.split(/\r?\n/).length);
       ta.focus();
     }
 
@@ -4773,7 +5046,7 @@
         time: document.querySelector(`[data-run-time="${idx}"]`).value.trim(),
         title: document.querySelector(`[data-run-title="${idx}"]`).value.trim(),
         pic: document.querySelector(`[data-run-pic="${idx}"]`).value.trim(),
-        listStyle: document.querySelector(`[data-run-style="${idx}"]`)?.value || 'auto'
+        listStyle: (document.querySelector(`[data-run-style="${idx}"]`) || { value: 'auto' }).value
       }));
       saveState();
       renderBeranda();
@@ -4794,34 +5067,37 @@
       const komWrap = document.getElementById('adm-commissions-editor');
       komWrap.innerHTML = commissions.map((c, idx) => `
         <div class="p-4 rounded-2xl bg-pks-cream/60 border border-pks-warmBorder space-y-2.5 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <div class="sm:col-span-5">
               <label class="block font-bold text-pks-maroon mb-1">Nama Komisi #${idx + 1}</label>
-              <input type="text" data-kom-name="${idx}" value="${escapeHtmlText(c.name)}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold" />
+              <input type="text" data-kom-name="${idx}" value="${c.name}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold" />
             </div>
             <div class="sm:col-span-5">
               <label class="block font-bold text-pks-maroon mb-1">Ruangan Sidang Komisi</label>
-              <input type="text" data-kom-room="${idx}" value="${escapeHtmlText(c.room || '')}" placeholder="Contoh: Ruang Ballroom 1 / Merapi" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-semibold" />
+              <input type="text" data-kom-room="${idx}" value="${c.room || ''}" placeholder="Contoh: Ruang Merapi Lt. 2" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white font-bold text-pks-orange" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block font-bold text-pks-maroon mb-1">Kuota DPD</label>
-              <input type="number" min="1" max="50" data-kom-max="${idx}" value="${c.maxDelegates || 1}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white text-center font-extrabold" />
+              <label class="block font-bold text-pks-maroon mb-1">Kuota Default</label>
+              <input type="number" min="1" max="50" data-kom-max="${idx}" value="${c.maxDelegates}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white text-center font-extrabold" />
             </div>
             <div class="sm:col-span-12">
-              <label class="block font-bold text-pks-maroon mb-1">Ketentuan Unsur Utusan</label>
-              <input type="text" data-kom-desc="${idx}" value="${escapeHtmlText(c.description || '')}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
+              <label class="block font-bold text-pks-maroon mb-1">Ketentuan Unsur Utusan Komisi</label>
+              <input type="text" data-kom-desc="${idx}" value="${c.description}" class="w-full px-3 py-2 rounded-xl border border-pks-warmBorder bg-white" />
             </div>
           </div>
         </div>
       `).join('');
 
       const reqWrap = document.getElementById('adm-form-requirements-list');
-      reqWrap.innerHTML = FORM_FIELD_DEFINITIONS.map(f => `
-        <label class="p-3 rounded-xl bg-pks-cream/60 border border-pks-warmBorder flex items-center justify-between gap-2 text-xs cursor-pointer">
-          <span class="font-bold text-pks-maroon">${f.label}</span>
-          <input type="checkbox" data-req-cfg="${f.key}" ${isFieldReq(f.key) ? 'checked' : ''} class="w-4 h-4 accent-pks-orange" />
-        </label>
-      `).join('');
+      reqWrap.innerHTML = FORM_FIELD_DEFINITIONS.map(f => {
+        const checked = isFieldReq(f.key);
+        return `
+          <label class="p-3.5 rounded-2xl bg-pks-cream/70 border border-pks-warmBorder flex items-center justify-between gap-3 cursor-pointer text-xs">
+            <span class="font-bold text-pks-maroon">${f.label}</span>
+            <input type="checkbox" data-req-cfg="${f.key}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-pks-orange rounded" />
+          </label>
+        `;
+      }).join('');
     }
 
     async function saveAdminCommissions() {
