@@ -4735,7 +4735,11 @@
     function handleAdminKomisiFileUpload(e, idx, fileType) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      showToast(`Mengunggah ${file.name}...`);
+      if (!getActiveGasUrl()) {
+        showToast('URL Google Apps Script belum diatur. File tidak dapat diunggah ke Google Drive.');
+        return;
+      }
+      showToast(`Mengunggah ${file.name} ke Google Drive...`);
       const reader = new FileReader();
       reader.onload = async () => {
         const dataUrl = reader.result;
@@ -4746,18 +4750,27 @@
           fileName: file.name,
           fileDataUrl: dataUrl
         });
-        const finalUrl = (serverRes && serverRes.success && serverRes.url) ? serverRes.url : dataUrl;
+        if (!serverRes || !serverRes.success || !serverRes.url) {
+          showToast((serverRes && serverRes.message) || 'Gagal mengunggah file ke Google Drive. Pastikan Web App GAS sudah di-deploy versi terbaru.');
+          return;
+        }
+        const driveUrl = serverRes.url;
+        const previewDriveUrl = serverRes.previewUrl || driveUrl;
+        const downloadDriveUrl = serverRes.downloadUrl || driveUrl;
+
         if (fileType === 'presentation') {
-          commissions[idx].presentationUrl = finalUrl;
+          commissions[idx].presentationUrl = previewDriveUrl;
         } else if (fileType === 'pptx') {
-          commissions[idx].pptxUrl = finalUrl;
-          if (!commissions[idx].presentationUrl) commissions[idx].presentationUrl = finalUrl;
+          commissions[idx].pptxUrl = downloadDriveUrl;
+          if (!commissions[idx].presentationUrl || commissions[idx].presentationUrl.startsWith('data:')) {
+            commissions[idx].presentationUrl = previewDriveUrl;
+          }
         } else if (fileType === 'excel') {
-          commissions[idx].excelUrl = finalUrl;
+          commissions[idx].excelUrl = downloadDriveUrl;
         }
         saveState();
         renderAdminCommissionsAndFormEditor();
-        showToast(`File ${file.name} berhasil dilampirkan!`);
+        showToast(`Berhasil diunggah ke Google Drive! Tautan telah terisi otomatis.`);
       };
       reader.readAsDataURL(file);
     }
@@ -4765,7 +4778,11 @@
     function handleAdminAllExcelUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      showToast(`Mengunggah ${file.name}...`);
+      if (!getActiveGasUrl()) {
+        showToast('URL Google Apps Script belum diatur. File tidak dapat diunggah ke Google Drive.');
+        return;
+      }
+      showToast(`Mengunggah ${file.name} ke Google Drive...`);
       const reader = new FileReader();
       reader.onload = async () => {
         const dataUrl = reader.result;
@@ -4776,10 +4793,14 @@
           fileName: file.name,
           fileDataUrl: dataUrl
         });
-        siteSettings.materiAllExcelUrl = (serverRes && serverRes.success && serverRes.url) ? serverRes.url : dataUrl;
+        if (!serverRes || !serverRes.success || !serverRes.url) {
+          showToast((serverRes && serverRes.message) || 'Gagal mengunggah file ke Google Drive. Pastikan Web App GAS sudah di-deploy versi terbaru.');
+          return;
+        }
+        siteSettings.materiAllExcelUrl = serverRes.downloadUrl || serverRes.url;
         document.getElementById('adm-set-materi-all-excel').value = siteSettings.materiAllExcelUrl;
         saveState();
-        showToast(`File ${file.name} berhasil dilampirkan!`);
+        showToast(`Berhasil diunggah ke Google Drive! Tautan Excel Lengkap terisi otomatis.`);
       };
       reader.readAsDataURL(file);
     }
