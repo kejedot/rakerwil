@@ -1907,27 +1907,27 @@
       'DED',
       'DPD',
       'Bidang Kaderisasi Anggota Partai',
-	  'Bidang Relawan dan Saksi Wilayah',
-	  'Bidang Politik, Hukum dan Keamanan',
-	  'Bidang Ekonomi, Keuangan, dan Industri',
-	  'Bidang Pendidikan dan Kesehatan',
-	  'Bidang Energi, Lingkungan Hidup, dan Perubahan Iklim',
-	  'Bidang Pemenangan PEMILU dan PILKADA',
+      'Bidang Relawan dan Saksi Wilayah',
+      'Bidang Politik, Hukum dan Keamanan',
+      'Bidang Ekonomi, Keuangan, dan Industri',
+      'Bidang Pendidikan dan Kesehatan',
+      'Bidang Energi, Lingkungan Hidup, dan Perubahan Iklim',
+      'Bidang Pemenangan PEMILU dan PILKADA',
       'Bidang Ketenagakerjaan / Bidnaker',
-	  'Bidang Petani dan Nelayan',
+      'Bidang Petani dan Nelayan',
       'Bidang Pemberdayaan UMKM dan Ekonomi Kreatif',
       'Bidang Desa dan Koperasi',
-	  'Bidang  Pembinaan dan Pengembangan Olahraga',
+      'Bidang  Pembinaan dan Pengembangan Olahraga',
       'Bidang Komunikasi dan Digital',
       'Bidang Pembinaan Masyarakat Rentan dan Disabilitas',
-	  'Bidang Pembinaan Umat dan Kerukunan Beragama',
+      'Bidang Pembinaan Umat dan Kerukunan Beragama',
       'Bidang Kepanduan dan Bela Negara',
       'Bidang Seni dan Budaya',
       'Bidang Kepemudaan',
       'Bidang Perempuan dan Keluarga / Bipeka',
       'Bidang Pelatihan dan Pengembangan Kepemimpinan Partai',
       'Bidang Advokasi Partai',
-	  'Lainnya',
+      'Lainnya'
     ];
 
     const BIDANG_OPTIONS_WILAYAH = [
@@ -1935,20 +1935,20 @@
       'DSW',
       'DPW',
       'Bidang Kaderisasi Anggota Partai',
-	  'Bidang Relawan dan Saksi Wilayah',
-	  'Bidang Politik, Hukum dan Keamanan',
-	  'Bidang Ekonomi, Keuangan, dan Industri',
-	  'Bidang Pendidikan dan Kesehatan',
-	  'Bidang Energi, Lingkungan Hidup, dan Perubahan Iklim',
-	  'Bidang Pemenangan PEMILU dan PILKADA',
+      'Bidang Relawan dan Saksi Wilayah',
+      'Bidang Politik, Hukum dan Keamanan',
+      'Bidang Ekonomi, Keuangan, dan Industri',
+      'Bidang Pendidikan dan Kesehatan',
+      'Bidang Energi, Lingkungan Hidup, dan Perubahan Iklim',
+      'Bidang Pemenangan PEMILU dan PILKADA',
       'Bidang Ketenagakerjaan / Bidnaker',
-	  'Bidang Petani dan Nelayan',
+      'Bidang Petani dan Nelayan',
       'Bidang Pemberdayaan UMKM dan Ekonomi Kreatif',
       'Bidang Desa dan Koperasi',
-	  'Bidang  Pembinaan dan Pengembangan Olahraga',
+      'Bidang  Pembinaan dan Pengembangan Olahraga',
       'Bidang Komunikasi dan Digital',
       'Bidang Pembinaan Masyarakat Rentan dan Disabilitas',
-	  'Bidang Pembinaan Umat dan Kerukunan Beragama',
+      'Bidang Pembinaan Umat dan Kerukunan Beragama',
       'Bidang Kepanduan dan Bela Negara',
       'Bidang Seni dan Budaya',
       'Bidang Kepemudaan',
@@ -1959,7 +1959,7 @@
       'Fraksi PKS DPRD Provinsi / Pejabat Publik',
       'Undangan Khusus / Panitia Rakerwil'
     ];
-	
+
     function getBidangOptionsByLevel(level) {
       return String(level || '').toLowerCase() === 'wilayah'
         ? BIDANG_OPTIONS_WILAYAH
@@ -2334,9 +2334,56 @@
             requiredFieldsConfig
           })
         );
+        return true;
       } catch (e) {
         console.warn('Penyimpanan lokal penuh:', e);
+        try {
+          const lightSettings = { ...siteSettings, b3CustomBgUrl: '', headerLogoUrl: '', heroLogoUrl: '' };
+          const lightParticipants = participants.map(p => ({ ...p, photoDataUrl: p.photoUrl || '', pdfDataUrl: '' }));
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              siteSettings: lightSettings,
+              commissions,
+              announcements,
+              rundown,
+              collectors,
+              participants: lightParticipants,
+              requiredFieldsConfig
+            })
+          );
+        } catch (_) {}
+        return false;
       }
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim = 1000, quality = 0.82) {
+      return new Promise(resolve => {
+        if (!dataUrl || !String(dataUrl).startsWith('data:image/')) return resolve(dataUrl);
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const isPng = String(dataUrl).startsWith('data:image/png');
+          resolve(canvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
     }
 
     function getActiveGasUrl() {
@@ -2378,17 +2425,36 @@
           if (ev.venueAddress) siteSettings.venueAddress = ev.venueAddress;
           if (ev.lat) siteSettings.lat = ev.lat;
           if (ev.lng) siteSettings.lng = ev.lng;
-          if (ev.regClosedManual !== undefined) siteSettings.regClosedManual = String(ev.regClosedManual).toLowerCase() === 'true';
-          if (ev.regCloseDeadlineIso !== undefined) siteSettings.regCloseDeadlineIso = ev.regCloseDeadlineIso;
+          if (ev.regClosedManual !== undefined && ev.regClosedManual !== '') siteSettings.regClosedManual = String(ev.regClosedManual).toLowerCase() === 'true';
+          if (ev.regCloseDeadlineIso !== undefined && ev.regCloseDeadlineIso !== '') siteSettings.regCloseDeadlineIso = ev.regCloseDeadlineIso;
           if (ev.regClosedMessage) siteSettings.regClosedMessage = ev.regClosedMessage;
           if (ev.footerOrgName) siteSettings.footerOrgName = ev.footerOrgName;
           if (ev.footerTagline) siteSettings.footerTagline = ev.footerTagline;
-          if (ev.footerContactInfo !== undefined) siteSettings.footerContactInfo = ev.footerContactInfo;
+          if (ev.footerContactInfo !== undefined && ev.footerContactInfo !== '') siteSettings.footerContactInfo = ev.footerContactInfo;
           if (ev.footerCopyright) siteSettings.footerCopyright = ev.footerCopyright;
-          if (ev.showMateriCollector !== undefined) siteSettings.showMateriCollector = String(ev.showMateriCollector).toLowerCase() !== 'false';
-          if (ev.showMateriPanitia !== undefined) siteSettings.showMateriPanitia = String(ev.showMateriPanitia).toLowerCase() !== 'false';
+          if (ev.showMateriCollector !== undefined && ev.showMateriCollector !== '') siteSettings.showMateriCollector = String(ev.showMateriCollector).toLowerCase() !== 'false';
+          if (ev.showMateriPanitia !== undefined && ev.showMateriPanitia !== '') siteSettings.showMateriPanitia = String(ev.showMateriPanitia).toLowerCase() !== 'false';
           if (ev.materiVideoUrl) siteSettings.materiVideoUrl = ev.materiVideoUrl;
-          if (ev.materiAllExcelUrl !== undefined) siteSettings.materiAllExcelUrl = ev.materiAllExcelUrl;
+          if (ev.materiAllExcelUrl) siteSettings.materiAllExcelUrl = ev.materiAllExcelUrl;
+          if (ev.b3CustomBgUrl) siteSettings.b3CustomBgUrl = ev.b3CustomBgUrl;
+          if (ev.b3InfoX !== undefined && ev.b3InfoX !== '') siteSettings.b3InfoX = Number(ev.b3InfoX);
+          if (ev.b3InfoY !== undefined && ev.b3InfoY !== '') siteSettings.b3InfoY = Number(ev.b3InfoY);
+          if (ev.b3InfoW !== undefined && ev.b3InfoW !== '') siteSettings.b3InfoW = Number(ev.b3InfoW);
+          if (ev.b3NameFontSize !== undefined && ev.b3NameFontSize !== '') siteSettings.b3NameFontSize = Number(ev.b3NameFontSize);
+          if (ev.b3RoleFontSize !== undefined && ev.b3RoleFontSize !== '') siteSettings.b3RoleFontSize = Number(ev.b3RoleFontSize);
+          if (ev.b3InfoGlowEnabled !== undefined && ev.b3InfoGlowEnabled !== '') siteSettings.b3InfoGlowEnabled = String(ev.b3InfoGlowEnabled).toLowerCase() !== 'false';
+          if (ev.b3InfoGlowColor) siteSettings.b3InfoGlowColor = ev.b3InfoGlowColor;
+          if (ev.b3QrX !== undefined && ev.b3QrX !== '') siteSettings.b3QrX = Number(ev.b3QrX);
+          if (ev.b3QrY !== undefined && ev.b3QrY !== '') siteSettings.b3QrY = Number(ev.b3QrY);
+          if (ev.b3QrW !== undefined && ev.b3QrW !== '') siteSettings.b3QrW = Number(ev.b3QrW);
+          if (ev.b3QrStyle) siteSettings.b3QrStyle = ev.b3QrStyle;
+          if (ev.b3RegFontSize !== undefined && ev.b3RegFontSize !== '') siteSettings.b3RegFontSize = Number(ev.b3RegFontSize);
+          if (ev.b3QrGlowEnabled !== undefined && ev.b3QrGlowEnabled !== '') siteSettings.b3QrGlowEnabled = String(ev.b3QrGlowEnabled).toLowerCase() !== 'false';
+          if (ev.b3QrGlowColor) siteSettings.b3QrGlowColor = ev.b3QrGlowColor;
+          if (ev.b3BadgeVisible !== undefined && ev.b3BadgeVisible !== '') siteSettings.b3BadgeVisible = String(ev.b3BadgeVisible).toLowerCase() !== 'false';
+          if (ev.b3BadgeX !== undefined && ev.b3BadgeX !== '') siteSettings.b3BadgeX = Number(ev.b3BadgeX);
+          if (ev.b3BadgeY !== undefined && ev.b3BadgeY !== '') siteSettings.b3BadgeY = Number(ev.b3BadgeY);
+          if (ev.b3BadgeFontSize !== undefined && ev.b3BadgeFontSize !== '') siteSettings.b3BadgeFontSize = Number(ev.b3BadgeFontSize);
           if (ev.regPrefix) siteSettings.regPrefix = ev.regPrefix;
           if (ev.regDigits) siteSettings.regDigits = Number(ev.regDigits) || 6;
           if (ev.headerLogoUrl) siteSettings.headerLogoUrl = ev.headerLogoUrl;
@@ -2398,14 +2464,24 @@
           }
         }
         if (Array.isArray(data.commissions) && data.commissions.length) {
-          commissions = data.commissions.map(c => ({
-            ...c,
-            maxDelegates: Number(c.maxDelegates || 1),
-            slidesCount: Number(c.slidesCount || 0)
-          }));
+          const prevMap = {};
+          commissions.forEach(c => { prevMap[c.id] = c; });
+          commissions = data.commissions.map(c => {
+            const prev = prevMap[c.id] || {};
+            return {
+              ...prev,
+              ...c,
+              room: c.room || prev.room || '',
+              presentationUrl: c.presentationUrl || prev.presentationUrl || '',
+              pptxUrl: c.pptxUrl || prev.pptxUrl || '',
+              excelUrl: c.excelUrl || prev.excelUrl || '',
+              maxDelegates: Number(c.maxDelegates || prev.maxDelegates || 1),
+              slidesCount: Number(c.slidesCount || prev.slidesCount || 0)
+            };
+          });
         }
-        if (Array.isArray(data.announcements)) announcements = data.announcements;
-        if (Array.isArray(data.rundown)) rundown = data.rundown;
+        if (Array.isArray(data.announcements) && data.announcements.length) announcements = data.announcements;
+        if (Array.isArray(data.rundown) && data.rundown.length) rundown = data.rundown;
         if (Array.isArray(data.collectors) && data.collectors.length) {
           const passMap = {};
           collectors.forEach(c => { passMap[c.email.toLowerCase()] = c.passwordHash; });
@@ -2485,13 +2561,10 @@
       });
 
       if (page === 'beranda') renderBeranda();
-      if (page === 'pendaftaran') {
-        applyMateriSidangButtonsVisibility();
-        if (loggedCollector) renderCollectorWorkspace();
-      }
+      if (page === 'pendaftaran' && loggedCollector) renderCollectorWorkspace();
       if (page === 'panitia') {
-        applyMateriSidangButtonsVisibility();
         initPanitiaWorkspaceDropdowns();
+        applyMateriSidangButtonsVisibility();
         if (panitiaLoggedIn) renderPanitiaHistoryList();
       }
       updateGlobalLogoutButton();
@@ -2520,25 +2593,6 @@
         if (box) box.classList.toggle('hidden', activeHomePanel !== p);
         if (btn) btn.classList.toggle('border-pks-orange', activeHomePanel === p);
       });
-    }
-
-    function formatRundownTitleHtml(rawTitle, listStyle = 'auto') {
-      const text = String(rawTitle || '').trim();
-      if (!text) return '';
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length > 1) {
-        const itemsHtml = lines.map((line, i) => {
-          const clean = line.replace(/^([a-z0-9]+[\.\)]|[-•*])\s*/i, '');
-          const marker = listStyle === 'number'
-            ? `${i + 1}.`
-            : listStyle === 'letter'
-              ? `${String.fromCharCode(97 + (i % 26))}.`
-              : '•';
-          return `<li class="flex items-start gap-1.5"><span class="font-extrabold text-pks-orange shrink-0">${marker}</span><span>${escapeHtmlText(clean)}</span></li>`;
-        }).join('');
-        return `<ul class="space-y-1 text-xs sm:text-sm font-bold text-pks-maroon">${itemsHtml}</ul>`;
-      }
-      return `<p class="text-xs sm:text-sm font-extrabold text-pks-maroon">${escapeHtmlText(text)}</p>`;
     }
 
     function formatWibDeadlineDisplay(rawIso) {
@@ -2636,7 +2690,7 @@
       const annListEl = document.getElementById('beranda-announcements-list');
       if (annListEl) {
         annListEl.innerHTML = announcements.map(a => `
-          <div class="p-4 rounded-2xl bg-pks-cream/70 border border-pks-warmBorder space-y-1.5">
+          <div class="p-4 rounded-2xl bg-pks-cream/70 border border-pks-warmBorder space-y-1">
             <div class="flex items-center justify-between gap-2">
               <h4 class="text-sm font-extrabold text-pks-maroon">${escapeHtmlText(a.title)}</h4>
               <span class="text-[11px] font-bold text-pks-orange shrink-0">${escapeHtmlText(a.date)}</span>
@@ -2739,33 +2793,10 @@
       loggedCollector = null;
       collectorDraftSlots = {};
       collectorSharedPdf = { name: '', dataUrl: '' };
-      const eInp = document.getElementById('collector-email-input');
-      const pInp = document.getElementById('collector-password-input');
-      if (eInp) eInp.value = '';
-      if (pInp) {
-        pInp.value = '';
-        pInp.type = 'password';
-      }
       document.getElementById('collector-workspace').classList.add('hidden');
       document.getElementById('collector-login-card').classList.remove('hidden');
       updateGlobalLogoutButton();
       showToast('Anda telah keluar dari Pendaftaran Kolektif.');
-    }
-
-    function applyMateriSidangButtonsVisibility() {
-      const showCol = siteSettings.showMateriCollector !== false;
-      const colBtn = document.getElementById('ctab-materi');
-      if (colBtn) colBtn.classList.toggle('hidden', !showCol);
-      if (!showCol && !document.getElementById('collector-tab-materi')?.classList.contains('hidden')) {
-        switchCollectorTab('form');
-      }
-
-      const showPan = siteSettings.showMateriPanitia !== false;
-      const panBtn = document.getElementById('pan-mode-materi-btn');
-      if (panBtn) panBtn.classList.toggle('hidden', !showPan);
-      if (!showPan && !document.getElementById('panitia-materi-wrap')?.classList.contains('hidden')) {
-        switchPanitiaInputMode('single');
-      }
     }
 
     function switchCollectorTab(tabName) {
@@ -2786,9 +2817,33 @@
       if (tabName === 'materi') renderCollectorMateriSidangKomisi();
     }
 
+    function applyMateriSidangButtonsVisibility() {
+      const colBtn = document.getElementById('ctab-materi');
+      if (colBtn) {
+        const showCol = siteSettings.showMateriCollector !== false;
+        colBtn.classList.toggle('hidden', !showCol);
+        if (!showCol) {
+          const matTab = document.getElementById('collector-tab-materi');
+          if (matTab && !matTab.classList.contains('hidden')) {
+            switchCollectorTab('form');
+          }
+        }
+      }
+      const panBtn = document.getElementById('pan-mode-materi-btn');
+      if (panBtn) {
+        const showPan = siteSettings.showMateriPanitia !== false;
+        panBtn.classList.toggle('hidden', !showPan);
+        if (!showPan) {
+          const panMatWrap = document.getElementById('panitia-materi-wrap');
+          if (panMatWrap && !panMatWrap.classList.contains('hidden')) {
+            switchPanitiaInputMode('single');
+          }
+        }
+      }
+    }
+
     function renderCollectorWorkspace() {
       if (!loggedCollector) return;
-      applyMateriSidangButtonsVisibility();
       const freshCol = collectors.find(c => c.email.toLowerCase() === loggedCollector.email.toLowerCase()) || loggedCollector;
       loggedCollector = freshCol;
 
@@ -3237,8 +3292,11 @@
     }
 
     // =========================================================
-    // MATERI SIDANG KOMISI (KOORDINATOR)
+    // MATERI SIDANG KOMISI (KOORDINATOR & PANITIA PROYEKTOR)
     // =========================================================
+    let activeLocalSlides = [];
+    let activeLocalSlideIndex = 0;
+
     function convertYoutubeToEmbedUrl(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str) return 'https://www.youtube.com/embed/jfKfPfyJRdk';
@@ -3301,23 +3359,16 @@
       }).join('');
     }
 
-    let activeLocalSlides = [];
-    let activeLocalSlideIndex = 0;
-
     function normalizePresentationEmbedUrl(rawUrl) {
       const str = String(rawUrl || '').trim();
-      if (!str) return '';
-      if (str.startsWith('data:')) return str;
-      const driveMatch = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      if (!str || str.startsWith('data:')) return str;
+      const gSlide = str.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+      if (gSlide && gSlide[1]) {
+        return `https://docs.google.com/presentation/d/${gSlide[1]}/preview`;
       }
-      const slidesMatch = str.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
-      if (slidesMatch && slidesMatch[1]) {
-        return `https://docs.google.com/presentation/d/${slidesMatch[1]}/embed?start=false&loop=false&delayms=5000`;
-      }
-      if (/\.pptx?($|\?)/i.test(str) && /^https?:\/\//i.test(str)) {
-        return `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(str)}`;
+      const gDriveId = extractGoogleDriveFileId(str);
+      if (gDriveId) {
+        return `https://drive.google.com/file/d/${gDriveId}/preview`;
       }
       return str;
     }
@@ -3325,23 +3376,23 @@
     async function extractSlidesFromLocalPptxDataUrl(dataUrl) {
       if (typeof JSZip === 'undefined') return [];
       try {
-        const base64 = dataUrl.split(',')[1];
-        const zip = await JSZip.loadAsync(base64, { base64: true });
+        const base64Part = dataUrl.split(',')[1] || '';
+        const zip = await JSZip.loadAsync(base64Part, { base64: true });
         const slideFiles = Object.keys(zip.files)
           .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
           .sort((a, b) => {
-            const na = Number((a.match(/slide(\d+)\.xml/i) || [0, 0])[1]);
-            const nb = Number((b.match(/slide(\d+)\.xml/i) || [0, 0])[1]);
+            const na = Number((a.match(/slide(\d+)\.xml/i) || [])[1] || 0);
+            const nb = Number((b.match(/slide(\d+)\.xml/i) || [])[1] || 0);
             return na - nb;
           });
 
-        const slides = [];
         const parser = new DOMParser();
+        const slides = [];
         for (let i = 0; i < slideFiles.length; i++) {
-          const xmlText = await zip.files[slideFiles[i]].async('text');
+          const xmlText = await zip.files[slideFiles[i]].async('string');
           const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
           const paragraphs = Array.from(xmlDoc.getElementsByTagName('a:p'))
-            .map(p => Array.from(p.getElementsByTagName('a:t')).map(t => t.textContent).join('').trim())
+            .map(p => Array.from(p.getElementsByTagName('a:t')).map(t => t.textContent || '').join('').trim())
             .filter(Boolean);
           slides.push({
             number: i + 1,
@@ -4877,15 +4928,26 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        siteSettings.b3CustomBgUrl = reader.result;
+      reader.onload = async () => {
+        const compressed = await compressImageDataUrl(reader.result, 1100, 0.85);
+        siteSettings.b3CustomBgUrl = compressed;
         saveState();
         const st = document.getElementById('b3-bg-status');
         if (st) st.textContent = `Latar kustom: ${file.name}`;
         renderAdminB3BatchPreview();
-        showToast('Gambar latar kartu B3 berhasil diterapkan!');
+        await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+        showToast('Gambar latar kartu B3 berhasil disimpan & disinkronkan!');
       };
       reader.readAsDataURL(file);
+    }
+
+    async function clearB3CustomBg() {
+      siteSettings.b3CustomBgUrl = '';
+      saveState();
+      document.getElementById('b3-bg-status').textContent = 'Menggunakan desain latar bawaan PKS (Portrait)';
+      renderAdminB3BatchPreview();
+      await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+      showToast('Latar kartu B3 dikembalikan ke default.');
     }
 
     function clearB3CustomBg() {
@@ -4932,8 +4994,18 @@
         b3QrGlowEnabled: true, b3QrGlowColor: '#F26522',
         b3BadgeVisible: true, b3BadgeX: 25, b3BadgeY: 82, b3BadgeFontSize: 6
       });
+      saveState();
       initAdminB3PrintTab();
+      postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
       showToast('Posisi tata letak kartu B3 dikembalikan ke default.');
+    }
+
+    async function saveB3LayoutSettings() {
+      saveState();
+      const res = await postToGasServer({ action: 'update_settings', settings: siteSettings, requiredFieldsConfig });
+      showToast(res && res.success
+        ? 'Tata letak kartu B3 tersimpan permanen di perangkat & Google Sheet!'
+        : 'Tata letak kartu B3 tersimpan di perangkat.');
     }
 
     function saveB3LayoutSettings() {
