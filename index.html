@@ -3022,6 +3022,7 @@ function extractGoogleDriveFileId(rawUrl) {
           phone: d.phone.trim(),
           email: d.email.trim(),
           photoDataUrl: d.photoDataUrl || '',
+          pdfDataUrl: collectorSuratTugasDataUrl || '',
           pdfFileName: collectorSuratTugasName || '-',
           status: 'Ditinjau',
           statusPresensi: 'Belum Hadir',
@@ -3039,7 +3040,23 @@ function extractGoogleDriveFileId(rawUrl) {
       renderCollectorWorkspace();
       openParticipantCardPreviewModal(lastIndex, false);
       showToast(`${newEntries.length} utusan didaftarkan (Ditinjau). Nomor registrasi terbit setelah diverifikasi.`, 'success');
-      await postToGas({ action: 'register_participants', entries: newEntries });
+      try {
+        const res = await postToGas({ action: 'register_participants', entries: newEntries });
+        if (res && res.success && Array.isArray(res.data)) {
+          res.data.forEach((saved, i) => {
+            if (newEntries[i]) {
+              if (saved.photoUrl) newEntries[i].photoUrl = saved.photoUrl;
+              if (saved.pdfUrl) newEntries[i].pdfUrl = saved.pdfUrl;
+              delete newEntries[i].pdfDataUrl;
+            }
+          });
+          saveState();
+        } else if (res && !res.offline && res.message) {
+          showToast('Peringatan server Google Drive/Sheet: ' + res.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal mengunggah berkas ke Google Drive: ' + err.message, 'error');
+      }
     }
 
     // =========================================================================
@@ -3336,13 +3353,31 @@ function extractGoogleDriveFileId(rawUrl) {
       const p = appState.participants[index];
       if (!file || !p) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         p.photoDataUrl = reader.result;
         saveState();
         renderPanitiaInputHistory();
         renderPanitiaParticipants();
         renderPanitiaHistory();
-        showToast(`Foto ${p.name} berhasil diperbarui.`, 'success');
+        showToast(`Foto ${p.name} diperbarui. Mengunggah ke Google Drive...`, 'info');
+        try {
+          const res = await postToGas({
+            action: 'update_participant_photo',
+            regId: p.regId || '',
+            name: p.name,
+            unit: p.unit,
+            photoDataUrl: reader.result
+          });
+          if (res && res.success && res.photoUrl) {
+            p.photoUrl = res.photoUrl;
+            saveState();
+            showToast(`Foto ${p.name} tersimpan di Google Drive.`, 'success');
+          } else if (res && !res.offline && res.message) {
+            showToast('Gagal simpan foto ke Drive: ' + res.message, 'error');
+          }
+        } catch (err) {
+          showToast('Gagal mengunggah foto ke Google Drive: ' + err.message, 'error');
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -3450,6 +3485,7 @@ function extractGoogleDriveFileId(rawUrl) {
         phone: document.getElementById('pan-phone').value.trim(),
         email: document.getElementById('pan-email').value.trim(),
         photoDataUrl: panitiaDraftPhotoDataUrl || '',
+        pdfDataUrl: panitiaDraftPdfDataUrl || '',
         pdfFileName: panitiaDraftPdfName || '-',
         status: isVerified ? 'Terverifikasi' : 'Ditinjau',
         statusPresensi: 'Belum Hadir',
@@ -3481,7 +3517,19 @@ function extractGoogleDriveFileId(rawUrl) {
           : 'Data peserta disimpan (Ditinjau). Nomor registrasi terbit setelah diverifikasi.',
         'success'
       );
-      await postToGas({ action: 'register_participants', entries: [entry] });
+      try {
+        const res = await postToGas({ action: 'register_participants', entries: [entry] });
+        if (res && res.success && Array.isArray(res.data) && res.data[0]) {
+          if (res.data[0].photoUrl) entry.photoUrl = res.data[0].photoUrl;
+          if (res.data[0].pdfUrl) entry.pdfUrl = res.data[0].pdfUrl;
+          delete entry.pdfDataUrl;
+          saveState();
+        } else if (res && !res.offline && res.message) {
+          showToast('Peringatan server Google Drive/Sheet: ' + res.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal mengunggah berkas ke Google Drive: ' + err.message, 'error');
+      }
     }
 
     function downloadPanitiaExcelTemplate() {
