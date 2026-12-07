@@ -2550,6 +2550,13 @@ function extractGoogleDriveFileId(rawUrl) {
       appState.activeCollector = null;
       collectorSlotDrafts = {};
       collectorActivePreviewSlotKey = '';
+      const emailEl = document.getElementById('collector-login-email');
+      const passEl = document.getElementById('collector-login-password');
+      if (emailEl) emailEl.value = '';
+      if (passEl) {
+        passEl.value = '';
+        passEl.type = 'password';
+      }
       saveState();
       renderCollectorWorkspace();
       showToast('Anda telah keluar dari akun Koordinator.', 'info');
@@ -3204,6 +3211,13 @@ function extractGoogleDriveFileId(rawUrl) {
     function logoutPanitia() {
       stopPanitiaQrCameraScanner();
       appState.isPanitiaLoggedIn = false;
+      const userEl = document.getElementById('panitia-login-user');
+      const passEl = document.getElementById('panitia-login-pass');
+      if (userEl) userEl.value = '';
+      if (passEl) {
+        passEl.value = '';
+        passEl.type = 'password';
+      }
       saveState();
       renderPanitiaWorkspace();
       showToast('Anda keluar dari Panel Panitia.', 'info');
@@ -3841,8 +3855,16 @@ function extractGoogleDriveFileId(rawUrl) {
     }
     function handleAdminLogout() {
       appState.isAdminLoggedIn = false;
+      const userEl = document.getElementById('admin-login-user');
+      const passEl = document.getElementById('admin-login-pass');
+      if (userEl) userEl.value = '';
+      if (passEl) {
+        passEl.value = '';
+        passEl.type = 'password';
+      }
       saveState();
       updateAdminModalView();
+      showToast('Anda telah keluar dari Panel Administrator.', 'info');
     }
     function resetAllPortalData() {
       localStorage.removeItem(STORAGE_KEY);
