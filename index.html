@@ -42,18 +42,30 @@
       background: rgba(255, 252, 248, 0.94);
       backdrop-filter: blur(12px);
     }
-    .a3plus-sheet-page {
-      width: 329mm;
-      height: 483mm;
+    .print-sheet-page {
       background: #FFFFFF;
-      padding: 15mm 4.5mm;
       display: grid;
-      grid-template-columns: repeat(4, 80mm);
-      grid-template-rows: repeat(4, 105mm);
-      gap: 3mm 0mm;
       box-sizing: border-box;
       margin: 0 auto 16px auto;
       page-break-after: always;
+      justify-content: center;
+      align-content: center;
+    }
+    .print-sheet-page.sheet-b3plus {
+      width: 329mm;
+      height: 483mm;
+      padding: 15mm 4.5mm;
+      grid-template-columns: repeat(4, 80mm);
+      grid-template-rows: repeat(4, 105mm);
+      gap: 3mm 0mm;
+    }
+    .print-sheet-page.sheet-a4 {
+      width: 210mm;
+      height: 297mm;
+      padding: 40.5mm 22mm;
+      grid-template-columns: repeat(2, 80mm);
+      grid-template-rows: repeat(2, 105mm);
+      gap: 6mm 6mm;
     }
     .b3-card-unit {
       width: 80mm;
@@ -75,7 +87,7 @@
         position: absolute;
         left: 0;
         top: 0;
-        width: 329mm;
+        width: auto;
       }
       body.printing-single-card * {
         visibility: hidden;
@@ -993,7 +1005,7 @@
           <button type="button" data-admin-tab="3" onclick="switchAdminTab(3)" class="admin-tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold">3. Logo, Beranda &amp; Lokasi</button>
           <button type="button" data-admin-tab="4" onclick="switchAdminTab(4)" class="admin-tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold">4. Pengumuman &amp; Rundown</button>
           <button type="button" data-admin-tab="5" onclick="switchAdminTab(5)" class="admin-tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold">5. Komisi, Ruangan &amp; Form</button>
-          <button type="button" data-admin-tab="6" onclick="switchAdminTab(6)" class="admin-tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold">6. Cetak Kartu B3 (A3+)</button>
+          <button type="button" data-admin-tab="6" onclick="switchAdminTab(6)" class="admin-tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold">6. Cetak Kartu B3 (B3+ / A4)</button>
         </div>
 
         <div class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
@@ -1364,15 +1376,27 @@
 
           <!-- TAB 6: CETAK KARTU PORTRAIT B3 (80 x 105 MM) DI A3+ (329 x 483 MM) (GB8) -->
           <div id="admin-tab-panel-6" class="admin-tab-panel hidden space-y-5">
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-pks-warmBorder flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-pks-orange">KHUSUS ADMINISTRATOR • PORTRAIT 80 × 105 MM</span>
-                <h4 class="text-base sm:text-lg font-extrabold text-pks-darkMaroon">Cetak Kartu Peserta Portrait B3 (80 × 105 mm) di Kertas A3+ (329 × 483 mm)</h4>
-                <p class="text-xs text-pks-muted">Satu lembar A3+ memuat hingga <strong>16 kartu portrait B3 (4 kolom × 4 baris)</strong>. Kartu yang sudah dicetak otomatis ditandai.</p>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-pks-warmBorder space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-pks-orange">KHUSUS ADMINISTRATOR • PORTRAIT 80 × 105 MM</span>
+                  <h4 id="b3-paper-heading" class="text-base sm:text-lg font-extrabold text-pks-darkMaroon">Cetak Kartu Peserta Portrait B3 (80 × 105 mm) di Kertas B3+ / A3+ (329 × 483 mm)</h4>
+                  <p id="b3-paper-subdesc" class="text-xs text-pks-muted">Satu lembar B3+ / A3+ memuat hingga <strong>16 kartu portrait B3 (4 kolom × 4 baris)</strong>. Kartu yang sudah dicetak otomatis ditandai.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="downloadAdminB3PdfFile()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314]">Unduh File PDF <span class="b3-paper-short-label">B3+</span> (<span class="b3-count-label">0</span> Kartu)</button>
+                  <button type="button" onclick="printAdminB3BatchCards()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Print Langsung</button>
+                </div>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="downloadAdminB3PdfFile()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314]">Unduh File PDF A3+ (<span class="b3-count-label">0</span> Kartu)</button>
-                <button type="button" onclick="printAdminB3BatchCards()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Print Langsung</button>
+              <div class="pt-3 border-t border-pks-warmBorder flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-extrabold text-pks-darkMaroon">Ukuran Kertas Cetak:</span>
+                  <select id="b3-paper-size" onchange="handleB3PaperSizeChange(this.value)" class="px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-bold text-pks-darkMaroon">
+                    <option value="b3plus">Kertas B3+ / A3+ (329 × 483 mm) — 16 Kartu (4 × 4)</option>
+                    <option value="a4">Kertas A4 Portrait (210 × 297 mm) — 4 Kartu (2 × 2)</option>
+                  </select>
+                </div>
+                <span id="b3-paper-margin-info" class="text-[11px] font-semibold text-pks-muted">Tata letak otomatis: 4 kolom × 4 baris • Margin aman 4,5 mm / 15 mm</span>
               </div>
             </div>
 
@@ -1558,11 +1582,11 @@
               <div id="b3-participant-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto"></div>
             </div>
 
-            <!-- Pratinjau Lembar A3+ -->
+            <!-- Pratinjau Lembar Cetak -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-pks-warmBorder space-y-2.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold text-pks-darkMaroon">Pratinjau Lembar Cetak A3+ (329 × 483 mm) — <span id="b3-pages-summary">0 Halaman A3+ (0 Kartu)</span></span>
-                <span class="text-pks-muted">16 Kartu Portrait B3 (4 × 4) per halaman A3+ siap simpan PDF / cetak.</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-extrabold text-pks-darkMaroon"><span id="b3-preview-paper-title">Pratinjau Lembar Cetak B3+ / A3+ (329 × 483 mm)</span> — <span id="b3-pages-summary">0 Halaman B3+ (0 Kartu)</span></span>
+                <span id="b3-preview-paper-note" class="text-pks-muted">16 Kartu Portrait B3 (4 × 4) per halaman siap simpan PDF / cetak.</span>
               </div>
               <div class="overflow-x-auto bg-stone-100 p-4 rounded-2xl max-h-[420px] overflow-y-auto">
                 <div id="b3-batch-print-stage"></div>
@@ -1924,6 +1948,7 @@ const ANONYMOUS_ANIMALS = [
         materiVideoUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
         materiAllExcelUrl: '',
         b3CustomBgUrl: '',
+        b3PaperSize: 'b3plus',
         b3InfoX: 4,
         b3InfoY: 60,
         b3InfoW: 62,
@@ -4634,9 +4659,69 @@ const ANONYMOUS_ANIMALS = [
       showToast('Pengaturan kelengkapan isian formulir disimpan.', 'success');
     }
 
-    // --- ADMIN TAB 6: CETAK KARTU PORTRAIT B3 (80 x 105 MM) DI A3+ (329 x 483 MM) (GB8) ---
+    // --- ADMIN TAB 6: CETAK KARTU PORTRAIT B3 (80 x 105 MM) DI B3+ (A3+) & A4 ---
+    const B3_PAPER_PRESETS = {
+      b3plus: {
+        key: 'b3plus',
+        cssClass: 'sheet-b3plus',
+        shortLabel: 'B3+',
+        fullLabel: 'B3+ / A3+ (329 × 483 mm)',
+        fileTag: 'B3Plus',
+        widthMm: 329,
+        heightMm: 483,
+        cols: 4,
+        rows: 4,
+        perPage: 16,
+        marginNote: 'Tata letak otomatis: 4 kolom × 4 baris • Margin aman 4,5 mm / 15 mm'
+      },
+      a4: {
+        key: 'a4',
+        cssClass: 'sheet-a4',
+        shortLabel: 'A4',
+        fullLabel: 'A4 Portrait (210 × 297 mm)',
+        fileTag: 'A4',
+        widthMm: 210,
+        heightMm: 297,
+        cols: 2,
+        rows: 2,
+        perPage: 4,
+        marginNote: 'Tata letak otomatis: 2 kolom × 2 baris • Margin aman 22 mm / 40,5 mm (cocok printer A4 standar)'
+      }
+    };
+
+    function getActiveB3PaperSpec() {
+      const key = (appState.settings && appState.settings.b3PaperSize) || 'b3plus';
+      return B3_PAPER_PRESETS[key] || B3_PAPER_PRESETS.b3plus;
+    }
+
+    function updateB3PaperLabelsUi() {
+      const spec = getActiveB3PaperSpec();
+      const sel = document.getElementById('b3-paper-size');
+      if (sel) sel.value = spec.key;
+      const heading = document.getElementById('b3-paper-heading');
+      if (heading) heading.textContent = `Cetak Kartu Peserta Portrait B3 (80 × 105 mm) di Kertas ${spec.fullLabel}`;
+      const subdesc = document.getElementById('b3-paper-subdesc');
+      if (subdesc) subdesc.innerHTML = `Satu lembar ${escapeHtml(spec.shortLabel)} memuat hingga <strong>${spec.perPage} kartu portrait B3 (${spec.cols} kolom × ${spec.rows} baris)</strong>. Kartu yang sudah dicetak otomatis ditandai.`;
+      const marginInfo = document.getElementById('b3-paper-margin-info');
+      if (marginInfo) marginInfo.textContent = spec.marginNote;
+      const previewTitle = document.getElementById('b3-preview-paper-title');
+      if (previewTitle) previewTitle.textContent = `Pratinjau Lembar Cetak ${spec.fullLabel}`;
+      const previewNote = document.getElementById('b3-preview-paper-note');
+      if (previewNote) previewNote.textContent = `${spec.perPage} Kartu Portrait B3 (${spec.cols} × ${spec.rows}) per halaman ${spec.shortLabel} siap simpan PDF / cetak.`;
+      document.querySelectorAll('.b3-paper-short-label').forEach(el => { el.textContent = spec.shortLabel; });
+    }
+
+    function handleB3PaperSizeChange(val) {
+      appState.settings.b3PaperSize = B3_PAPER_PRESETS[val] ? val : 'b3plus';
+      saveState();
+      updateB3PaperLabelsUi();
+      renderAdminB3BatchPreview();
+    }
+
     function initAdminB3PrintTab() {
       const s = appState.settings;
+      if (!B3_PAPER_PRESETS[s.b3PaperSize]) s.b3PaperSize = 'b3plus';
+      updateB3PaperLabelsUi();
       document.getElementById('b3-info-x').value = s.b3InfoX ?? 4;
       document.getElementById('b3-info-y').value = s.b3InfoY ?? 60;
       document.getElementById('b3-info-w').value = s.b3InfoW ?? 62;
@@ -4845,13 +4930,14 @@ const ANONYMOUS_ANIMALS = [
         return selectedB3RegIds.has(keyId);
       });
       document.querySelectorAll('.b3-count-label').forEach(el => { el.textContent = chosen.length; });
+      const spec = getActiveB3PaperSpec();
       const pages = [];
-      for (let i = 0; i < chosen.length; i += 16) pages.push(chosen.slice(i, i + 16));
-      document.getElementById('b3-pages-summary').textContent = `${pages.length} Halaman A3+ (${chosen.length} Kartu)`;
+      for (let i = 0; i < chosen.length; i += spec.perPage) pages.push(chosen.slice(i, i + spec.perPage));
+      document.getElementById('b3-pages-summary').textContent = `${pages.length} Halaman ${spec.shortLabel} (${chosen.length} Kartu)`;
 
       const stage = document.getElementById('b3-batch-print-stage');
       stage.innerHTML = pages.map(pageCards => `
-        <div class="a3plus-sheet-page shadow-lg">
+        <div class="print-sheet-page ${spec.cssClass} shadow-lg">
           ${pageCards.map(p => `<div class="b3-card-unit">${buildSingleB3CardHtml(p)}</div>`).join('')}
         </div>
       `).join('');
@@ -4896,26 +4982,35 @@ const ANONYMOUS_ANIMALS = [
     async function downloadAdminB3PdfFile() {
       const idsList = [...selectedB3RegIds];
       if (!idsList.length) return showToast('Pilih minimal 1 peserta untuk dicetak.', 'error');
-      const pageEls = document.querySelectorAll('#b3-batch-print-stage .a3plus-sheet-page');
+      const pageEls = document.querySelectorAll('#b3-batch-print-stage .print-sheet-page');
       if (!pageEls.length || typeof html2canvas === 'undefined' || !window.jspdf) {
         return showToast('Library PDF belum siap.', 'error');
       }
-      showToast('Menyiapkan file PDF A3+...', 'info');
+      const spec = getActiveB3PaperSpec();
+      showToast(`Menyiapkan file PDF ${spec.shortLabel}...`, 'info');
       const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [329, 483] });
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [spec.widthMm, spec.heightMm] });
       for (let i = 0; i < pageEls.length; i++) {
-        if (i > 0) pdf.addPage([329, 483], 'portrait');
+        if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], 'portrait');
         const canvas = await html2canvas(pageEls[i], { scale: 2, useCORS: true });
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 329, 483);
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, spec.widthMm, spec.heightMm);
       }
-      pdf.save(`Kartu_Peserta_Rakerwil_A3Plus_${Date.now()}.pdf`);
+      pdf.save(`Kartu_Peserta_Rakerwil_${spec.fileTag}_${Date.now()}.pdf`);
       await markChosenB3CardsAsPrinted(idsList);
-      showToast('File PDF A3+ berhasil diunduh & kartu ditandai Sudah Dicetak.', 'success');
+      showToast(`File PDF ${spec.shortLabel} berhasil diunduh & kartu ditandai Sudah Dicetak.`, 'success');
     }
 
     async function printAdminB3BatchCards() {
       const idsList = [...selectedB3RegIds];
       if (!idsList.length) return showToast('Pilih minimal 1 peserta untuk dicetak.', 'error');
+      const spec = getActiveB3PaperSpec();
+      let dynStyle = document.getElementById('dynamic-b3-print-page-style');
+      if (!dynStyle) {
+        dynStyle = document.createElement('style');
+        dynStyle.id = 'dynamic-b3-print-page-style';
+        document.head.appendChild(dynStyle);
+      }
+      dynStyle.textContent = `@media print { @page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0; } body.printing-b3-batch #b3-batch-print-stage { width: ${spec.widthMm}mm; } }`;
       document.body.classList.add('printing-b3-batch');
       window.print();
       setTimeout(() => document.body.classList.remove('printing-b3-batch'), 600);
