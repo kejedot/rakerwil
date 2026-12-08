@@ -4979,20 +4979,56 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
+    const drivePhotoBase64Cache = {};
+
+    async function inlineDrivePhotosForPrintStage(stageEl) {
+      const gasUrl = getGasUrl();
+      if (!stageEl || !gasUrl) return;
+      const imgs = Array.from(stageEl.querySelectorAll('img'));
+      const tasks = imgs.map(async (img) => {
+        const src = img.getAttribute('src') || '';
+        if (!src || src.startsWith('data:')) return;
+        const driveId = extractGoogleDriveFileId(src);
+        if (!driveId) return;
+        if (drivePhotoBase64Cache[driveId]) {
+          img.src = drivePhotoBase64Cache[driveId];
+          return;
+        }
+        try {
+          const u = new URL(gasUrl);
+          u.searchParams.set('action', 'get_photo_base64');
+          u.searchParams.set('id', driveId);
+          const res = await fetch(u.toString(), { method: 'GET' });
+          const data = await res.json();
+          if (data && data.success && data.dataUrl) {
+            drivePhotoBase64Cache[driveId] = data.dataUrl;
+            img.src = data.dataUrl;
+          }
+        } catch (e) {
+          console.warn('Gagal memuat Base64 foto Drive:', driveId, e);
+        }
+      });
+      await Promise.all(tasks);
+      // Tunggu semua gambar selesai decode sebelum dirender html2canvas
+      await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })));
+    }
+
     async function downloadAdminB3PdfFile() {
       const idsList = [...selectedB3RegIds];
       if (!idsList.length) return showToast('Pilih minimal 1 peserta untuk dicetak.', 'error');
+      const stageEl = document.getElementById('b3-batch-print-stage');
       const pageEls = document.querySelectorAll('#b3-batch-print-stage .print-sheet-page');
       if (!pageEls.length || typeof html2canvas === 'undefined' || !window.jspdf) {
         return showToast('Library PDF belum siap.', 'error');
       }
       const spec = getActiveB3PaperSpec();
-      showToast(`Menyiapkan file PDF ${spec.shortLabel}...`, 'info');
+      showToast(`Memuat foto peserta & menyiapkan PDF ${spec.shortLabel}...`, 'info');
+      await inlineDrivePhotosForPrintStage(stageEl);
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [spec.widthMm, spec.heightMm] });
       for (let i = 0; i < pageEls.length; i++) {
         if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], 'portrait');
-        const canvas = await html2canvas(pageEls[i], { scale: 2, useCORS: true });
+        const canvas = await html2canvas(pageEls[i], { scale: 2, useCORS: true, allowTaint: true });
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, spec.widthMm, spec.heightMm);
       }
       pdf.save(`Kartu_Peserta_Rakerwil_${spec.fileTag}_${Date.now()}.pdf`);
@@ -5010,6 +5046,8 @@ const ANONYMOUS_ANIMALS = [
         dynStyle.id = 'dynamic-b3-print-page-style';
         document.head.appendChild(dynStyle);
       }
+      const stageEl = document.getElementById('b3-batch-print-stage');
+      await inlineDrivePhotosForPrintStage(stageEl);
       dynStyle.textContent = `@media print { @page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0; } body.printing-b3-batch #b3-batch-print-stage { width: ${spec.widthMm}mm; } }`;
       document.body.classList.add('printing-b3-batch');
       window.print();
