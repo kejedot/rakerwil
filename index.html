@@ -1544,7 +1544,16 @@
     const STORAGE_KEY = 'rakerwil_pks_jateng_2026_state_v5';
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwq8_R88fNRKFrNQwssgS_IejJJon5DCClmCZ9rglOnw_cmT_rItibD7IQg90Yv5VE8ZA/exec';
 
-function extractGoogleDriveFileId(rawUrl) {
+const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150"><rect width="120" height="150" rx="16" fill="#FFF3EB"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#59160C" font-family="Inter,sans-serif" font-size="18" font-weight="800">FOTO</text></svg>');
+
+    function getParticipantPhotoSrc(p) {
+      if (!p) return '';
+      const raw = String(p.photoDataUrl || p.photoUrl || '').trim();
+      if (!raw) return '';
+      return resolveParticipantPhotoUrl(raw);
+    }
+
+    function extractGoogleDriveFileId(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str || str.startsWith('data:')) return '';
       const byPath = str.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
@@ -2302,8 +2311,9 @@ function extractGoogleDriveFileId(rawUrl) {
 
     function buildParticipantCardPreviewHtml(p, qrContainerId = '') {
       const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
-      const photoBlock = p.photoDataUrl
-        ? `<img src="${p.photoDataUrl}" alt="Foto Peserta" class="w-14 h-16 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
+      const resolvedPhotoSrc = getParticipantPhotoSrc(p);
+      const photoBlock = resolvedPhotoSrc
+        ? `<img src="${resolvedPhotoSrc}" alt="Foto Peserta" onerror="handleParticipantImageError(this)" class="w-14 h-16 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
         : `<div class="w-14 h-16 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-[10px] font-extrabold text-amber-900 shrink-0 text-center px-1">FOTO</div>`;
 
       if (!isVerified) {
@@ -2351,8 +2361,8 @@ function extractGoogleDriveFileId(rawUrl) {
 
           <div class="p-5 space-y-4">
             <div class="flex items-start gap-4 border-b border-pks-warmBorder pb-4">
-              ${p.photoDataUrl
-                ? `<img src="${p.photoDataUrl}" alt="Foto Peserta" class="w-20 h-24 rounded-2xl object-cover border border-[#E5CEBC] shrink-0" />`
+              ${resolvedPhotoSrc
+                ? `<img src="${resolvedPhotoSrc}" alt="Foto Peserta" onerror="handleParticipantImageError(this)" class="w-20 h-24 rounded-2xl object-cover border border-[#E5CEBC] shrink-0" />`
                 : `<div class="w-20 h-24 rounded-2xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-xs font-extrabold text-pks-maroon shrink-0">FOTO</div>`}
               <div class="space-y-1 min-w-0">
                 <p class="font-mono font-extrabold text-pks-orange text-xs">${escapeHtml(p.regId)}</p>
@@ -2912,7 +2922,7 @@ function extractGoogleDriveFileId(rawUrl) {
         ? unitParticipantsWithIdx.map(({ p, idx }) => `
           <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
-              ${p.photoDataUrl ? `<img src="${p.photoDataUrl}" alt="Foto" class="w-10 h-10 rounded-xl object-cover border border-[#E5CEBC]" />` : ''}
+              ${getParticipantPhotoSrc(p) ? `<img src="${getParticipantPhotoSrc(p)}" alt="Foto" onerror="handleParticipantImageError(this)" class="w-10 h-10 rounded-xl object-cover border border-[#E5CEBC]" />` : ''}
               <div>
                 <p class="text-sm font-bold text-pks-darkMaroon">${escapeHtml(p.name)} <span class="text-xs font-semibold text-pks-muted">• ${escapeHtml(p.commissionName)}</span></p>
                 <p class="text-xs text-pks-muted">No. Reg: ${p.status === 'Terverifikasi' && p.regId ? `<strong class="text-pks-darkMaroon font-mono">${escapeHtml(p.regId)}</strong>` : '<span class="text-amber-800 font-semibold">Menunggu Verifikasi (Terbit setelah diverifikasi)</span>'}</p>
@@ -3392,8 +3402,9 @@ function extractGoogleDriveFileId(rawUrl) {
       box.innerHTML = items.length
         ? items.map(({ p, idx }) => {
           const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
-          const avatarHtml = p.photoDataUrl
-            ? `<img src="${p.photoDataUrl}" alt="Foto" class="w-11 h-11 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
+          const panPhotoSrc = getParticipantPhotoSrc(p);
+          const avatarHtml = panPhotoSrc
+            ? `<img src="${panPhotoSrc}" alt="Foto" onerror="handleParticipantImageError(this)" class="w-11 h-11 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
             : `<div class="w-11 h-11 rounded-xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-[10px] font-extrabold text-pks-maroon shrink-0">FOTO</div>`;
           return `
             <div class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-3">
@@ -4025,8 +4036,9 @@ function extractGoogleDriveFileId(rawUrl) {
       box.innerHTML = list.length
         ? list.map(({ p, idx }) => {
           const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
-          const photoThumb = p.photoDataUrl
-            ? `<img src="${p.photoDataUrl}" alt="Foto" class="w-12 h-12 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
+          const admPhotoSrc = getParticipantPhotoSrc(p);
+          const photoThumb = admPhotoSrc
+            ? `<img src="${admPhotoSrc}" alt="Foto" onerror="handleParticipantImageError(this)" class="w-12 h-12 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
             : `<div class="w-12 h-12 rounded-xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-[10px] font-extrabold text-pks-maroon shrink-0">FOTO</div>`;
 
           const statusPill = isVerified
