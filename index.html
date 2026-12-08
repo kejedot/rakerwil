@@ -3584,17 +3584,32 @@ const ANONYMOUS_ANIMALS = [
       reader.readAsDataURL(file);
     }
 
+    let activeDetailModalParticipantIndex = null;
+
     function replacePanitiaParticipantPhoto(index, e) {
       const file = e.target.files && e.target.files[0];
       const p = appState.participants[index];
       if (!file || !p) return;
       const reader = new FileReader();
       reader.onload = async () => {
+        const oldDriveId = extractGoogleDriveFileId(p.photoUrl || '');
+        if (oldDriveId && typeof drivePhotoBase64Cache !== 'undefined') {
+          delete drivePhotoBase64Cache[oldDriveId];
+        }
         p.photoDataUrl = reader.result;
         saveState();
         renderPanitiaInputHistory();
         renderPanitiaParticipants();
         renderPanitiaHistory();
+        renderAdminParticipants();
+        renderCollectorWorkspace();
+        renderB3InteractiveStage();
+        renderAdminB3BatchPreview();
+        const detailModal = document.getElementById('participant-detail-modal');
+        if (detailModal && !detailModal.classList.contains('hidden') && activeDetailModalParticipantIndex === index) {
+          openParticipantDetailModal(index);
+        }
+        if (e.target) e.target.value = '';
         showToast(`Foto ${p.name} diperbarui. Mengunggah ke Google Drive...`, 'info');
         try {
           const res = await postToGas({
@@ -3649,7 +3664,7 @@ const ANONYMOUS_ANIMALS = [
                 <button type="button" onclick="openParticipantCardPreviewModal(${idx}, true)" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Pratinjau Kartu</button>
                 ${!isVerified ? `<button type="button" onclick="verifyParticipantByIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Verifikasi</button>` : ''}
                 <label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">
-                  Ganti Foto
+                  ${(p.photoDataUrl || p.photoUrl) ? 'Ganti Foto' : 'Upload Foto'}
                   <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${idx}, event)" class="hidden" />
                 </label>
               </div>
@@ -3897,19 +3912,30 @@ const ANONYMOUS_ANIMALS = [
         });
 
       box.innerHTML = filtered.length
-        ? filtered.map(({ p, idx }) => `
+        ? filtered.map(({ p, idx }) => {
+          const pPhotoSrc = getParticipantPhotoSrc(p);
+          const hasUploadedPhoto = Boolean(p.photoDataUrl || p.photoUrl);
+          return `
           <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-sm font-bold text-pks-darkMaroon">${escapeHtml(p.name)} <span class="text-xs font-normal text-pks-muted">(${escapeHtml(p.unit)})</span></p>
-              <p class="text-xs text-pks-muted">${escapeHtml(p.commissionName)} • ${escapeHtml(p.bidang)} • ${p.status === 'Terverifikasi' && p.regId ? `<strong class="text-pks-darkMaroon font-mono">${escapeHtml(p.regId)}</strong>` : '<span class="text-amber-800 font-semibold">Menunggu Verifikasi (Belum ada No. Reg)</span>'}</p>
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${pPhotoSrc}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-11 h-11 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-pks-darkMaroon truncate">${escapeHtml(p.name)} <span class="text-xs font-normal text-pks-muted">(${escapeHtml(p.unit)})</span></p>
+                <p class="text-xs text-pks-muted truncate">${escapeHtml(p.commissionName)} • ${escapeHtml(p.bidang)} • ${p.status === 'Terverifikasi' && p.regId ? `<strong class="text-pks-darkMaroon font-mono">${escapeHtml(p.regId)}</strong>` : '<span class="text-amber-800 font-semibold">Menunggu Verifikasi (Belum ada No. Reg)</span>'}</p>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openParticipantCardPreviewModal(${idx}, true)" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Pratinjau Kartu</button>
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">
+                ${hasUploadedPhoto ? 'Ganti Foto' : 'Upload Foto'}
+                <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${idx}, event)" class="hidden" />
+              </label>
               <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(p.status)}</span>
               ${p.status !== 'Terverifikasi' ? `<button type="button" onclick="verifyParticipantByIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Verifikasi</button>` : ''}
             </div>
           </div>
-        `).join('')
+        `;
+        }).join('')
         : `<p class="text-xs text-pks-muted">Tidak ada peserta sesuai filter.</p>`;
     }
 
@@ -3997,18 +4023,29 @@ const ANONYMOUS_ANIMALS = [
       const countEl = document.getElementById('panitia-history-count');
       if (countEl) countEl.textContent = `${items.length} Peserta`;
       box.innerHTML = items.length
-        ? items.map(({ p, idx }) => `
+        ? items.map(({ p, idx }) => {
+          const pPhotoSrc = getParticipantPhotoSrc(p);
+          const hasUploadedPhoto = Boolean(p.photoDataUrl || p.photoUrl);
+          return `
           <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="text-sm font-bold text-pks-darkMaroon">${escapeHtml(p.name)}</p>
-              <p class="text-xs text-pks-muted">${escapeHtml(p.unit)} • ${escapeHtml(p.commissionName)} • ${p.status === 'Terverifikasi' && p.regId ? `<strong class="font-mono">${escapeHtml(p.regId)}</strong>` : 'Belum ada No. Reg'}</p>
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${pPhotoSrc}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-10 h-10 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-pks-darkMaroon truncate">${escapeHtml(p.name)}</p>
+                <p class="text-xs text-pks-muted truncate">${escapeHtml(p.unit)} • ${escapeHtml(p.commissionName)} • ${p.status === 'Terverifikasi' && p.regId ? `<strong class="font-mono">${escapeHtml(p.regId)}</strong>` : 'Belum ada No. Reg'}</p>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="openParticipantCardPreviewModal(${idx}, true)" class="px-3 py-1 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon">Pratinjau</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openParticipantCardPreviewModal(${idx}, true)" class="px-3 py-1 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Pratinjau</button>
+              <label class="cursor-pointer px-3 py-1 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">
+                ${hasUploadedPhoto ? 'Ganti Foto' : 'Upload Foto'}
+                <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${idx}, event)" class="hidden" />
+              </label>
               <span class="px-3 py-1 rounded-full text-xs font-bold ${p.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(p.status)}</span>
             </div>
           </div>
-        `).join('')
+        `;
+        }).join('')
         : `<p class="text-xs text-pks-muted">Belum ada riwayat input oleh panitia.</p>`;
     }
 
@@ -4200,12 +4237,28 @@ const ANONYMOUS_ANIMALS = [
     function openParticipantDetailModal(index) {
       const p = appState.participants[index];
       if (!p) return;
+      activeDetailModalParticipantIndex = index;
       const modal = document.getElementById('participant-detail-modal');
       const body = document.getElementById('participant-detail-modal-body');
       const footer = document.getElementById('participant-detail-modal-footer');
       const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
+      const detailPhotoSrc = getParticipantPhotoSrc(p);
+      const hasUploadedPhoto = Boolean(p.photoDataUrl || p.photoUrl);
 
       body.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${detailPhotoSrc}" alt="Foto Peserta" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-14 h-16 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />
+            <div class="min-w-0">
+              <p class="font-extrabold text-pks-darkMaroon truncate">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-pks-muted">${hasUploadedPhoto ? 'Foto resmi sudah terunggah' : 'Belum upload foto resmi (tampil avatar default)'}</p>
+            </div>
+          </div>
+          <label class="cursor-pointer shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition">
+            ${hasUploadedPhoto ? 'Ganti Foto' : 'Upload Foto'}
+            <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${index}, event)" class="hidden" />
+          </label>
+        </div>
         <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder space-y-1.5">
           <p><b>Nama Lengkap:</b> ${escapeHtml(p.name)}</p>
           <p><b>Status Verifikasi:</b> ${escapeHtml(p.status)}</p>
@@ -4228,6 +4281,7 @@ const ANONYMOUS_ANIMALS = [
     }
 
     function closeParticipantDetailModal() {
+      activeDetailModalParticipantIndex = null;
       document.getElementById('participant-detail-modal').classList.add('hidden');
     }
 
@@ -4284,7 +4338,11 @@ const ANONYMOUS_ANIMALS = [
                   <p class="text-xs text-pks-muted truncate">${escapeHtml(p.unit)} • ${escapeHtml(p.commissionName)}</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC]">
+                  ${(p.photoDataUrl || p.photoUrl) ? 'Ganti Foto' : 'Upload Foto'}
+                  <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${idx}, event)" class="hidden" />
+                </label>
                 ${!isVerified ? `<button type="button" onclick="verifyParticipantByIndex(${idx})" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Verifikasi</button>` : ''}
                 <button type="button" onclick="openParticipantDetailModal(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC]">Tinjau Detail</button>
               </div>
