@@ -1416,58 +1416,128 @@
                   </div>
                 </div>
 
-                <!-- 1. Kotak Data Peserta -->
+                <!-- 1. Foto Peserta -->
                 <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
                   <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-pks-darkMaroon">1. Kotak Data Peserta (Foto, Nama, Jabatan/Bidang &amp; DPD/Unit)</span>
-                    <span id="b3-info-pos-label" class="font-mono text-[11px] text-pks-orange font-bold">X: 4% • Y: 60% • L: 62%</span>
+                    <span class="font-extrabold text-pks-darkMaroon">1. Foto Peserta</span>
+                    <span id="b3-photo-pos-label" class="font-mono text-[11px] text-pks-orange font-bold">X: 4% • Y: 58% • L: 18%</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2.5">
                     <div>
                       <label class="block text-[11px] font-semibold mb-1">Posisi Kiri X (%)</label>
-                      <input id="b3-info-x" type="range" min="0" max="65" onchange="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                      <input id="b3-photo-x" type="range" min="0" max="85" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
                     </div>
                     <div>
                       <label class="block text-[11px] font-semibold mb-1">Posisi Atas Y (%)</label>
-                      <input id="b3-info-y" type="range" min="0" max="78" onchange="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                      <input id="b3-photo-y" type="range" min="0" max="85" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
                     </div>
                     <div>
-                      <label class="block text-[11px] font-semibold mb-1">Lebar Kotak (%)</label>
-                      <input id="b3-info-w" type="range" min="30" max="90" onchange="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-3 gap-2.5">
-                    <div>
-                      <label class="block text-[11px] font-semibold mb-1">Font Nama (pt)</label>
-                      <input id="b3-name-font-size" type="number" step="0.5" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
-                    </div>
-                    <div>
-                      <label class="block text-[11px] font-semibold mb-1">Font Bidang/Jabatan (pt)</label>
-                      <input id="b3-role-font-size" type="number" step="0.5" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
-                    </div>
-                    <div>
-                      <label class="block text-[11px] font-semibold mb-1">Font Asal DPD/Unit (pt)</label>
-                      <input id="b3-unit-font-size" type="number" step="0.5" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
+                      <label class="block text-[11px] font-semibold mb-1">Ukuran Lebar (%)</label>
+                      <input id="b3-photo-w" type="range" min="10" max="45" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
                     </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-4">
                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                      <input id="b3-info-border-visible" type="checkbox" onchange="updateB3LayoutFromInputs()" class="accent-pks-orange" />
-                      <span class="font-bold">Garis Kotak</span>
+                      <input id="b3-photo-border-visible" type="checkbox" onchange="updateB3LayoutFromInputs()" class="accent-pks-orange" />
+                      <span class="font-bold">Garis Foto</span>
                     </label>
-                    <input id="b3-info-border-color" type="color" onchange="updateB3LayoutFromInputs()" class="w-7 h-6 rounded border border-[#E5CEBC]" />
+                    <input id="b3-photo-border-color" type="color" onchange="updateB3LayoutFromInputs()" class="w-7 h-6 rounded border border-[#E5CEBC]" />
                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                      <input id="b3-info-glow-enabled" type="checkbox" onchange="updateB3LayoutFromInputs()" class="accent-pks-orange" />
-                      <span class="font-bold">Glow Kotak</span>
+                      <input id="b3-photo-glow-enabled" type="checkbox" onchange="updateB3LayoutFromInputs()" class="accent-pks-orange" />
+                      <span class="font-bold">Glow Foto</span>
                     </label>
-                    <input id="b3-info-glow-color" type="color" onchange="updateB3LayoutFromInputs()" class="w-7 h-6 rounded border border-[#E5CEBC]" />
+                    <input id="b3-photo-glow-color" type="color" onchange="updateB3LayoutFromInputs()" class="w-7 h-6 rounded border border-[#E5CEBC]" />
+                  </div>
+                </div>
+
+                <!-- 2. Nama Peserta -->
+                <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-pks-darkMaroon">2. Nama Peserta</span>
+                    <span id="b3-name-pos-label" class="font-mono text-[11px] text-pks-orange font-bold">X: 24% • Y: 59% • L: 41%</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Kiri X (%)</label>
+                      <input id="b3-name-x" type="range" min="0" max="85" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Atas Y (%)</label>
+                      <input id="b3-name-y" type="range" min="0" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Lebar Area (%)</label>
+                      <input id="b3-name-w" type="range" min="15" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Ukuran Font Nama (pt)</label>
+                      <input id="b3-name-font-size" type="number" step="0.5" min="3" max="18" oninput="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Jabatan & Bidang -->
+                <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-pks-darkMaroon">3. Jabatan &amp; Bidang</span>
+                    <span id="b3-role-pos-label" class="font-mono text-[11px] text-pks-orange font-bold">X: 24% • Y: 67% • L: 41%</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Kiri X (%)</label>
+                      <input id="b3-role-x" type="range" min="0" max="85" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Atas Y (%)</label>
+                      <input id="b3-role-y" type="range" min="0" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Lebar Area (%)</label>
+                      <input id="b3-role-w" type="range" min="15" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Ukuran Font Jabatan/Bidang (pt)</label>
+                      <input id="b3-role-font-size" type="number" step="0.5" min="3" max="16" oninput="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. DPD / Unit -->
+                <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-pks-darkMaroon">4. DPD / Unit</span>
+                    <span id="b3-unit-pos-label" class="font-mono text-[11px] text-pks-orange font-bold">X: 24% • Y: 72% • L: 41%</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Kiri X (%)</label>
+                      <input id="b3-unit-x" type="range" min="0" max="85" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Atas Y (%)</label>
+                      <input id="b3-unit-y" type="range" min="0" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Lebar Area (%)</label>
+                      <input id="b3-unit-w" type="range" min="15" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Ukuran Font DPD/Unit (pt)</label>
+                      <input id="b3-unit-font-size" type="number" step="0.5" min="3" max="16" oninput="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
+                    </div>
                   </div>
                 </div>
 
                 <!-- 2. Kotak QR Code & Nomor Registrasi -->
                 <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
                   <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-pks-darkMaroon">2. Kotak QR Code &amp; Nomor Registrasi</span>
+                    <span class="font-extrabold text-pks-darkMaroon">5. Kotak QR Code &amp; Nomor Registrasi</span>
                     <span id="b3-qr-pos-label" class="font-mono text-[11px] text-pks-orange font-bold">X: 67% • Y: 60% • L: 29%</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2.5">
@@ -1516,7 +1586,7 @@
                 <!-- 3. Tulisan / Badge PESERTA -->
                 <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
                   <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-pks-darkMaroon">3. Tulisan / Badge "PESERTA" (Terpisah)</span>
+                    <span class="font-extrabold text-pks-darkMaroon">6. Tulisan / Badge "PESERTA" (Terpisah)</span>
                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
                       <input id="b3-badge-visible" type="checkbox" onchange="updateB3LayoutFromInputs()" class="accent-pks-orange" />
                       <span class="font-bold text-pks-darkMaroon">Tampilkan (View)</span>
@@ -1546,7 +1616,7 @@
 
               <!-- Kanvas Interaktif Geser Langsung -->
               <div class="lg:col-span-5 bg-white rounded-2xl p-4 border border-pks-warmBorder flex flex-col items-center space-y-2.5">
-                <p class="text-xs font-extrabold text-pks-darkMaroon">Kanvas Atur Letak (Geser Langsung Kotak Data, QR &amp; Badge)</p>
+                <p class="text-xs font-extrabold text-pks-darkMaroon">Kanvas Atur Letak (Geser Langsung Foto, Nama, Jabatan, DPD, QR &amp; Badge)</p>
                 <div id="b3-interactive-stage" class="relative w-64 h-[336px] rounded-xl overflow-hidden border border-[#D6C3B3] shadow-md select-none touch-none"></div>
                 <p class="text-[11px] text-pks-muted text-center">Klik &amp; seret elemen langsung di atas kanvas. (Proporsi 80 × 105 mm)</p>
               </div>
@@ -1949,16 +2019,25 @@ const ANONYMOUS_ANIMALS = [
         materiAllExcelUrl: '',
         b3CustomBgUrl: '',
         b3PaperSize: 'b3plus',
-        b3InfoX: 4,
-        b3InfoY: 60,
-        b3InfoW: 62,
+        b3PhotoX: 4,
+        b3PhotoY: 58,
+        b3PhotoW: 18,
+        b3PhotoBorderVisible: true,
+        b3PhotoBorderColor: '#F26522',
+        b3PhotoGlowEnabled: true,
+        b3PhotoGlowColor: '#F26522',
+        b3NameX: 24,
+        b3NameY: 59,
+        b3NameW: 41,
         b3NameFontSize: 6.5,
+        b3RoleX: 24,
+        b3RoleY: 67,
+        b3RoleW: 41,
         b3RoleFontSize: 5.2,
+        b3UnitX: 24,
+        b3UnitY: 72,
+        b3UnitW: 41,
         b3UnitFontSize: 4.8,
-        b3InfoBorderVisible: true,
-        b3InfoBorderColor: '#F26522',
-        b3InfoGlowEnabled: true,
-        b3InfoGlowColor: '#F26522',
         b3QrX: 67,
         b3QrY: 60,
         b3QrW: 29,
@@ -2035,12 +2114,13 @@ const ANONYMOUS_ANIMALS = [
     function buildSingleB3CardHtml(p, isInteractive = false) {
       const s = appState.settings;
       const roleLine = [p.jabatan, p.bidang].map(v => String(v || '').trim()).filter(v => v && v !== '-').join(' • ');
-      const infoBorder = s.b3InfoBorderVisible !== false ? `1px solid ${s.b3InfoBorderColor || '#F26522'}` : 'none';
-      const infoGlow = s.b3InfoGlowEnabled !== false ? `0 0 8px ${s.b3InfoGlowColor || '#F26522'}66` : 'none';
+      const photoBorder = s.b3PhotoBorderVisible !== false ? `1px solid ${s.b3PhotoBorderColor || '#F26522'}` : 'none';
+      const photoGlow = s.b3PhotoGlowEnabled !== false ? `0 0 8px ${s.b3PhotoGlowColor || '#F26522'}66` : 'none';
       const qrBorder = s.b3QrBorderVisible !== false ? `1px solid ${s.b3QrBorderColor || '#F26522'}` : 'none';
       const qrGlow = s.b3QrGlowEnabled !== false ? `0 0 8px ${s.b3QrGlowColor || '#F26522'}66` : 'none';
       const qrCodeVal = p.regId || 'DRAFT';
       const dragCls = isInteractive ? 'cursor-move hover:ring-2 hover:ring-pks-orange transition-shadow' : '';
+      const textDragCls = isInteractive ? 'cursor-move hover:ring-1 hover:ring-dashed hover:ring-pks-orange rounded px-0.5 transition-shadow' : '';
 
       const bgHtml = s.b3CustomBgUrl
         ? `<img src="${s.b3CustomBgUrl}" alt="Latar B3" style="width:100%;height:100%;object-fit:cover;" />`
@@ -2053,72 +2133,66 @@ const ANONYMOUS_ANIMALS = [
            </div>`;
 
       const resolvedPhoto = getParticipantPhotoSrc(p);
-      const photoHtml = `<img src="${resolvedPhoto}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" style="width:28%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid #E5CEBC;flex-shrink:0;pointer-events:none;" />`;
 
       return `
         <div class="absolute inset-0 pointer-events-none">${bgHtml}</div>
-        <div ${isInteractive ? 'data-b3-drag="info"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3InfoX ?? 4}%;top:${s.b3InfoY ?? 60}%;width:${s.b3InfoW ?? 62}%;background:rgba(255,255,255,0.96);border:${infoBorder};box-shadow:${infoGlow};border-radius:6px;padding:4px 5px;display:flex;align-items:center;gap:5px;box-sizing:border-box;">
-          ${photoHtml}
-          <div style="min-width:0;flex:1;pointer-events:none;">
-            <p style="font-size:${s.b3NameFontSize || 6.5}pt;font-weight:800;color:#59160C;line-height:1.15;word-break:break-word;">${escapeHtml(p.name)}</p>
-            <p style="font-size:${s.b3RoleFontSize || 5.2}pt;font-weight:700;color:#7C230D;line-height:1.15;margin-top:2px;">${escapeHtml(roleLine)}</p>
-            <p style="font-size:${s.b3UnitFontSize || 4.8}pt;color:#6E584F;line-height:1.15;margin-top:2px;">${escapeHtml(p.unit)}</p>
-          </div>
+        <div ${isInteractive ? 'data-b3-drag="photo" title="Geser Foto"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3PhotoX ?? 4}%;top:${s.b3PhotoY ?? 58}%;width:${s.b3PhotoW ?? 18}%;aspect-ratio:3/4;border:${photoBorder};box-shadow:${photoGlow};border-radius:6px;overflow:hidden;background:#FFF3EB;box-sizing:border-box;">
+          <img src="${resolvedPhoto}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;" />
         </div>
-        <div ${isInteractive ? 'data-b3-drag="qr"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3QrX ?? 67}%;top:${s.b3QrY ?? 60}%;width:${s.b3QrW ?? 29}%;background:#FFFFFF;border:${qrBorder};box-shadow:${qrGlow};border-radius:6px;padding:4px;text-align:center;box-sizing:border-box;">
+        <div ${isInteractive ? 'data-b3-drag="name" title="Geser Nama"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3NameX ?? 24}%;top:${s.b3NameY ?? 59}%;width:${s.b3NameW ?? 41}%;box-sizing:border-box;">
+          <p style="font-size:${s.b3NameFontSize || 6.5}pt;font-weight:800;color:#59160C;line-height:1.15;word-break:break-word;margin:0;pointer-events:none;">${escapeHtml(p.name)}</p>
+        </div>
+        <div ${isInteractive ? 'data-b3-drag="role" title="Geser Jabatan & Bidang"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3RoleX ?? 24}%;top:${s.b3RoleY ?? 67}%;width:${s.b3RoleW ?? 41}%;box-sizing:border-box;">
+          <p style="font-size:${s.b3RoleFontSize || 5.2}pt;font-weight:700;color:#7C230D;line-height:1.15;word-break:break-word;margin:0;pointer-events:none;">${escapeHtml(roleLine)}</p>
+        </div>
+        <div ${isInteractive ? 'data-b3-drag="unit" title="Geser DPD / Unit"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3UnitX ?? 24}%;top:${s.b3UnitY ?? 72}%;width:${s.b3UnitW ?? 41}%;box-sizing:border-box;">
+          <p style="font-size:${s.b3UnitFontSize || 4.8}pt;color:#6E584F;line-height:1.15;word-break:break-word;margin:0;pointer-events:none;">${escapeHtml(p.unit)}</p>
+        </div>
+        <div ${isInteractive ? 'data-b3-drag="qr" title="Geser QR Code"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3QrX ?? 67}%;top:${s.b3QrY ?? 60}%;width:${s.b3QrW ?? 29}%;background:#FFFFFF;border:${qrBorder};box-shadow:${qrGlow};border-radius:6px;padding:4px;text-align:center;box-sizing:border-box;">
           <div class="b3-qr-target pointer-events-none" data-qr-payload="${escapeHtml((s.b3QrStyle || 'fast-6digit').startsWith('fast-6digit') ? qrCodeVal : `${qrCodeVal}|${p.name}|${p.unit}|${p.commissionName}`)}" data-qr-style="${escapeHtml(s.b3QrStyle || 'fast-6digit')}" style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box;background:#FFFFFF;"></div>
           <p style="font-family:monospace;font-size:${s.b3RegFontSize || 8.5}pt;font-weight:800;color:#59160C;margin-top:2px;pointer-events:none;">${escapeHtml(qrCodeVal)}</p>
         </div>
         ${s.b3BadgeVisible !== false
-          ? `<div ${isInteractive ? 'data-b3-drag="badge"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3BadgeX ?? 25}%;top:${s.b3BadgeY ?? 82}%;background:#59160C;color:#FBB03B;font-size:${s.b3BadgeFontSize || 6}pt;font-weight:800;letter-spacing:0.15em;padding:2px 8px;border-radius:999px;white-space:nowrap;">PESERTA</div>`
+          ? `<div ${isInteractive ? 'data-b3-drag="badge" title="Geser Badge PESERTA"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3BadgeX ?? 25}%;top:${s.b3BadgeY ?? 82}%;background:#59160C;color:#FBB03B;font-size:${s.b3BadgeFontSize || 6}pt;font-weight:800;letter-spacing:0.15em;padding:2px 8px;border-radius:999px;white-space:nowrap;">PESERTA</div>`
           : ''}
       `;
     }
 
     function attachB3StageDragHandlers(stage) {
       if (!stage) return;
+      const dragConfigMap = {
+        photo: { xKey: 'b3PhotoX', yKey: 'b3PhotoY', xId: 'b3-photo-x', yId: 'b3-photo-y', maxX: 85, maxY: 85, defX: 4, defY: 58 },
+        name:  { xKey: 'b3NameX',  yKey: 'b3NameY',  xId: 'b3-name-x',  yId: 'b3-name-y',  maxX: 85, maxY: 92, defX: 24, defY: 59 },
+        role:  { xKey: 'b3RoleX',  yKey: 'b3RoleY',  xId: 'b3-role-x',  yId: 'b3-role-y',  maxX: 85, maxY: 92, defX: 24, defY: 67 },
+        unit:  { xKey: 'b3UnitX',  yKey: 'b3UnitY',  xId: 'b3-unit-x',  yId: 'b3-unit-y',  maxX: 85, maxY: 92, defX: 24, defY: 72 },
+        qr:    { xKey: 'b3QrX',    yKey: 'b3QrY',    xId: 'b3-qr-x',    yId: 'b3-qr-y',    maxX: 78, maxY: 78, defX: 67, defY: 60 },
+        badge: { xKey: 'b3BadgeX', yKey: 'b3BadgeY', xId: 'b3-badge-x', yId: 'b3-badge-y', maxX: 85, maxY: 92, defX: 25, defY: 82 }
+      };
+
       stage.querySelectorAll('[data-b3-drag]').forEach(el => {
         const startDrag = (clientX, clientY) => {
           const targetKey = el.getAttribute('data-b3-drag');
+          const cfg = dragConfigMap[targetKey];
+          if (!cfg) return;
           const rect = stage.getBoundingClientRect();
           const s = appState.settings;
-          const startLeftPct = targetKey === 'info' ? (s.b3InfoX ?? 4) : targetKey === 'qr' ? (s.b3QrX ?? 67) : (s.b3BadgeX ?? 25);
-          const startTopPct = targetKey === 'info' ? (s.b3InfoY ?? 60) : targetKey === 'qr' ? (s.b3QrY ?? 60) : (s.b3BadgeY ?? 82);
+          const startLeftPct = s[cfg.xKey] ?? cfg.defX;
+          const startTopPct = s[cfg.yKey] ?? cfg.defY;
 
           const onMove = (moveX, moveY) => {
             const dxPct = ((moveX - clientX) / rect.width) * 100;
             const dyPct = ((moveY - clientY) / rect.height) * 100;
-            const nextX = Math.round(Math.max(0, Math.min(85, startLeftPct + dxPct)));
-            const nextY = Math.round(Math.max(0, Math.min(92, startTopPct + dyPct)));
+            const nextX = Math.round(Math.max(0, Math.min(cfg.maxX, startLeftPct + dxPct)));
+            const nextY = Math.round(Math.max(0, Math.min(cfg.maxY, startTopPct + dyPct)));
 
-            if (targetKey === 'info') {
-              s.b3InfoX = Math.min(65, nextX);
-              s.b3InfoY = Math.min(78, nextY);
-              const ix = document.getElementById('b3-info-x');
-              const iy = document.getElementById('b3-info-y');
-              if (ix) ix.value = s.b3InfoX;
-              if (iy) iy.value = s.b3InfoY;
-              el.style.left = s.b3InfoX + '%';
-              el.style.top = s.b3InfoY + '%';
-            } else if (targetKey === 'qr') {
-              s.b3QrX = Math.min(78, nextX);
-              s.b3QrY = Math.min(78, nextY);
-              const qx = document.getElementById('b3-qr-x');
-              const qy = document.getElementById('b3-qr-y');
-              if (qx) qx.value = s.b3QrX;
-              if (qy) qy.value = s.b3QrY;
-              el.style.left = s.b3QrX + '%';
-              el.style.top = s.b3QrY + '%';
-            } else if (targetKey === 'badge') {
-              s.b3BadgeX = nextX;
-              s.b3BadgeY = nextY;
-              const bx = document.getElementById('b3-badge-x');
-              const by = document.getElementById('b3-badge-y');
-              if (bx) bx.value = s.b3BadgeX;
-              if (by) by.value = s.b3BadgeY;
-              el.style.left = s.b3BadgeX + '%';
-              el.style.top = s.b3BadgeY + '%';
-            }
+            s[cfg.xKey] = nextX;
+            s[cfg.yKey] = nextY;
+            const ix = document.getElementById(cfg.xId);
+            const iy = document.getElementById(cfg.yId);
+            if (ix) ix.value = nextX;
+            if (iy) iy.value = nextY;
+            el.style.left = nextX + '%';
+            el.style.top = nextY + '%';
             updateB3PosLabels();
           };
 
@@ -4722,16 +4796,28 @@ const ANONYMOUS_ANIMALS = [
       const s = appState.settings;
       if (!B3_PAPER_PRESETS[s.b3PaperSize]) s.b3PaperSize = 'b3plus';
       updateB3PaperLabelsUi();
-      document.getElementById('b3-info-x').value = s.b3InfoX ?? 4;
-      document.getElementById('b3-info-y').value = s.b3InfoY ?? 60;
-      document.getElementById('b3-info-w').value = s.b3InfoW ?? 62;
+      document.getElementById('b3-photo-x').value = s.b3PhotoX ?? 4;
+      document.getElementById('b3-photo-y').value = s.b3PhotoY ?? 58;
+      document.getElementById('b3-photo-w').value = s.b3PhotoW ?? 18;
+      document.getElementById('b3-photo-border-visible').checked = s.b3PhotoBorderVisible !== false;
+      document.getElementById('b3-photo-border-color').value = s.b3PhotoBorderColor || '#F26522';
+      document.getElementById('b3-photo-glow-enabled').checked = s.b3PhotoGlowEnabled !== false;
+      document.getElementById('b3-photo-glow-color').value = s.b3PhotoGlowColor || '#F26522';
+
+      document.getElementById('b3-name-x').value = s.b3NameX ?? 24;
+      document.getElementById('b3-name-y').value = s.b3NameY ?? 59;
+      document.getElementById('b3-name-w').value = s.b3NameW ?? 41;
       document.getElementById('b3-name-font-size').value = s.b3NameFontSize ?? 6.5;
+
+      document.getElementById('b3-role-x').value = s.b3RoleX ?? 24;
+      document.getElementById('b3-role-y').value = s.b3RoleY ?? 67;
+      document.getElementById('b3-role-w').value = s.b3RoleW ?? 41;
       document.getElementById('b3-role-font-size').value = s.b3RoleFontSize ?? 5.2;
+
+      document.getElementById('b3-unit-x').value = s.b3UnitX ?? 24;
+      document.getElementById('b3-unit-y').value = s.b3UnitY ?? 72;
+      document.getElementById('b3-unit-w').value = s.b3UnitW ?? 41;
       document.getElementById('b3-unit-font-size').value = s.b3UnitFontSize ?? 4.8;
-      document.getElementById('b3-info-border-visible').checked = s.b3InfoBorderVisible !== false;
-      document.getElementById('b3-info-border-color').value = s.b3InfoBorderColor || '#F26522';
-      document.getElementById('b3-info-glow-enabled').checked = s.b3InfoGlowEnabled !== false;
-      document.getElementById('b3-info-glow-color').value = s.b3InfoGlowColor || '#F26522';
 
       document.getElementById('b3-qr-x').value = s.b3QrX ?? 67;
       document.getElementById('b3-qr-y').value = s.b3QrY ?? 60;
@@ -4768,9 +4854,15 @@ const ANONYMOUS_ANIMALS = [
 
     function updateB3PosLabels() {
       const s = appState.settings;
-      const infoLbl = document.getElementById('b3-info-pos-label');
+      const photoLbl = document.getElementById('b3-photo-pos-label');
+      const nameLbl = document.getElementById('b3-name-pos-label');
+      const roleLbl = document.getElementById('b3-role-pos-label');
+      const unitLbl = document.getElementById('b3-unit-pos-label');
       const qrLbl = document.getElementById('b3-qr-pos-label');
-      if (infoLbl) infoLbl.textContent = `X: ${s.b3InfoX ?? 4}% • Y: ${s.b3InfoY ?? 60}% • L: ${s.b3InfoW ?? 62}%`;
+      if (photoLbl) photoLbl.textContent = `X: ${s.b3PhotoX ?? 4}% • Y: ${s.b3PhotoY ?? 58}% • L: ${s.b3PhotoW ?? 18}%`;
+      if (nameLbl) nameLbl.textContent = `X: ${s.b3NameX ?? 24}% • Y: ${s.b3NameY ?? 59}% • L: ${s.b3NameW ?? 41}%`;
+      if (roleLbl) roleLbl.textContent = `X: ${s.b3RoleX ?? 24}% • Y: ${s.b3RoleY ?? 67}% • L: ${s.b3RoleW ?? 41}%`;
+      if (unitLbl) unitLbl.textContent = `X: ${s.b3UnitX ?? 24}% • Y: ${s.b3UnitY ?? 72}% • L: ${s.b3UnitW ?? 41}%`;
       if (qrLbl) qrLbl.textContent = `X: ${s.b3QrX ?? 67}% • Y: ${s.b3QrY ?? 60}% • L: ${s.b3QrW ?? 29}%`;
     }
 
@@ -4796,10 +4888,12 @@ const ANONYMOUS_ANIMALS = [
 
     function resetB3LayoutDefaults() {
       const s = appState.settings;
-      s.b3InfoX = 4; s.b3InfoY = 60; s.b3InfoW = 62;
-      s.b3NameFontSize = 6.5; s.b3RoleFontSize = 5.2; s.b3UnitFontSize = 4.8;
-      s.b3InfoBorderVisible = true; s.b3InfoBorderColor = '#F26522';
-      s.b3InfoGlowEnabled = true; s.b3InfoGlowColor = '#F26522';
+      s.b3PhotoX = 4; s.b3PhotoY = 58; s.b3PhotoW = 18;
+      s.b3PhotoBorderVisible = true; s.b3PhotoBorderColor = '#F26522';
+      s.b3PhotoGlowEnabled = true; s.b3PhotoGlowColor = '#F26522';
+      s.b3NameX = 24; s.b3NameY = 59; s.b3NameW = 41; s.b3NameFontSize = 6.5;
+      s.b3RoleX = 24; s.b3RoleY = 67; s.b3RoleW = 41; s.b3RoleFontSize = 5.2;
+      s.b3UnitX = 24; s.b3UnitY = 72; s.b3UnitW = 41; s.b3UnitFontSize = 4.8;
       s.b3QrX = 67; s.b3QrY = 60; s.b3QrW = 29;
       s.b3QrStyle = 'fast-6digit'; s.b3RegFontSize = 8.5;
       s.b3QrBorderVisible = true; s.b3QrBorderColor = '#F26522';
@@ -4817,16 +4911,28 @@ const ANONYMOUS_ANIMALS = [
 
     function updateB3LayoutFromInputs() {
       const s = appState.settings;
-      s.b3InfoX = Number(document.getElementById('b3-info-x')?.value ?? s.b3InfoX ?? 4);
-      s.b3InfoY = Number(document.getElementById('b3-info-y')?.value ?? s.b3InfoY ?? 60);
-      s.b3InfoW = Number(document.getElementById('b3-info-w')?.value ?? s.b3InfoW ?? 62);
+      s.b3PhotoX = Number(document.getElementById('b3-photo-x')?.value ?? s.b3PhotoX ?? 4);
+      s.b3PhotoY = Number(document.getElementById('b3-photo-y')?.value ?? s.b3PhotoY ?? 58);
+      s.b3PhotoW = Number(document.getElementById('b3-photo-w')?.value ?? s.b3PhotoW ?? 18);
+      s.b3PhotoBorderVisible = Boolean(document.getElementById('b3-photo-border-visible')?.checked);
+      s.b3PhotoBorderColor = document.getElementById('b3-photo-border-color')?.value || '#F26522';
+      s.b3PhotoGlowEnabled = Boolean(document.getElementById('b3-photo-glow-enabled')?.checked);
+      s.b3PhotoGlowColor = document.getElementById('b3-photo-glow-color')?.value || '#F26522';
+
+      s.b3NameX = Number(document.getElementById('b3-name-x')?.value ?? s.b3NameX ?? 24);
+      s.b3NameY = Number(document.getElementById('b3-name-y')?.value ?? s.b3NameY ?? 59);
+      s.b3NameW = Number(document.getElementById('b3-name-w')?.value ?? s.b3NameW ?? 41);
       s.b3NameFontSize = Number(document.getElementById('b3-name-font-size')?.value) || 6.5;
+
+      s.b3RoleX = Number(document.getElementById('b3-role-x')?.value ?? s.b3RoleX ?? 24);
+      s.b3RoleY = Number(document.getElementById('b3-role-y')?.value ?? s.b3RoleY ?? 67);
+      s.b3RoleW = Number(document.getElementById('b3-role-w')?.value ?? s.b3RoleW ?? 41);
       s.b3RoleFontSize = Number(document.getElementById('b3-role-font-size')?.value) || 5.2;
+
+      s.b3UnitX = Number(document.getElementById('b3-unit-x')?.value ?? s.b3UnitX ?? 24);
+      s.b3UnitY = Number(document.getElementById('b3-unit-y')?.value ?? s.b3UnitY ?? 72);
+      s.b3UnitW = Number(document.getElementById('b3-unit-w')?.value ?? s.b3UnitW ?? 41);
       s.b3UnitFontSize = Number(document.getElementById('b3-unit-font-size')?.value) || 4.8;
-      s.b3InfoBorderVisible = Boolean(document.getElementById('b3-info-border-visible')?.checked);
-      s.b3InfoBorderColor = document.getElementById('b3-info-border-color')?.value || '#F26522';
-      s.b3InfoGlowEnabled = Boolean(document.getElementById('b3-info-glow-enabled')?.checked);
-      s.b3InfoGlowColor = document.getElementById('b3-info-glow-color')?.value || '#F26522';
 
       s.b3QrX = Number(document.getElementById('b3-qr-x')?.value ?? s.b3QrX ?? 67);
       s.b3QrY = Number(document.getElementById('b3-qr-y')?.value ?? s.b3QrY ?? 60);
