@@ -1198,6 +1198,43 @@
                 </div>
               </div>
 
+              <!-- Pengaturan Foto Default Peserta Tanpa Upload Foto -->
+              <div class="pt-3 border-t border-pks-warmBorder space-y-2.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-pks-darkMaroon">Foto Default Peserta (Jika Tidak Upload Foto)</p>
+                    <p class="text-[11px] text-pks-muted">Pilih tampilan foto pengganti otomatis untuk peserta yang belum mengunggah foto resmi.</p>
+                  </div>
+                  <span id="avatar-mode-preview-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#FFF3EB] text-pks-orange">Aktif: Anonymous Animal</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label id="avatar-opt-animal" class="p-3 rounded-2xl border border-pks-warmBorder bg-[#FFFDFB] hover:bg-[#FFF5EC] flex items-center gap-3 cursor-pointer transition">
+                    <input type="radio" name="set-default-avatar-mode" value="animal" onchange="handleAvatarModePreviewChange(this.value)" class="accent-pks-orange shrink-0" />
+                    <img id="preview-avatar-animal" alt="Anonymous Animal" class="w-10 h-12 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />
+                    <div class="min-w-0">
+                      <p class="font-bold text-pks-darkMaroon leading-tight">Anonymous Animal</p>
+                      <p class="text-[10px] text-pks-muted mt-0.5">Ilustrasi hewan lucu otomatis</p>
+                    </div>
+                  </label>
+                  <label id="avatar-opt-profile" class="p-3 rounded-2xl border border-pks-warmBorder bg-[#FFFDFB] hover:bg-[#FFF5EC] flex items-center gap-3 cursor-pointer transition">
+                    <input type="radio" name="set-default-avatar-mode" value="profile" onchange="handleAvatarModePreviewChange(this.value)" class="accent-pks-orange shrink-0" />
+                    <img id="preview-avatar-profile" alt="Anonymous Photo Profile" class="w-10 h-12 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />
+                    <div class="min-w-0">
+                      <p class="font-bold text-pks-darkMaroon leading-tight">Anonymous Photo Profile</p>
+                      <p class="text-[10px] text-pks-muted mt-0.5">Siluet profil anonim standar</p>
+                    </div>
+                  </label>
+                  <label id="avatar-opt-initials" class="p-3 rounded-2xl border border-pks-warmBorder bg-[#FFFDFB] hover:bg-[#FFF5EC] flex items-center gap-3 cursor-pointer transition">
+                    <input type="radio" name="set-default-avatar-mode" value="initials" onchange="handleAvatarModePreviewChange(this.value)" class="accent-pks-orange shrink-0" />
+                    <img id="preview-avatar-initials" alt="Inisial Nama" class="w-10 h-12 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />
+                    <div class="min-w-0">
+                      <p class="font-bold text-pks-darkMaroon leading-tight">Default Inisial Nama</p>
+                      <p class="text-[10px] text-pks-muted mt-0.5">Inisial huruf dari nama peserta</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
               <!-- Pengaturan Isi Footer Portal -->
               <div class="pt-3 border-t border-pks-warmBorder space-y-2.5 text-xs">
                 <p class="font-extrabold text-pks-darkMaroon">Pengaturan Isi Footer Portal</p>
@@ -1544,13 +1581,98 @@
     const STORAGE_KEY = 'rakerwil_pks_jateng_2026_state_v5';
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwq8_R88fNRKFrNQwssgS_IejJJon5DCClmCZ9rglOnw_cmT_rItibD7IQg90Yv5VE8ZA/exec';
 
-const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150"><rect width="120" height="150" rx="16" fill="#FFF3EB"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#59160C" font-family="Inter,sans-serif" font-size="18" font-weight="800">FOTO</text></svg>');
+const ANONYMOUS_ANIMALS = [
+      { name: 'Rubah', bg: '#FFE8D6', accent: '#E85D04', svg: '<polygon points="28,34 44,58 24,62" fill="#E85D04"/><polygon points="92,34 76,58 96,62" fill="#E85D04"/><circle cx="60" cy="74" r="34" fill="#F48C06"/><polygon points="34,74 60,108 86,74" fill="#FFF3E0"/><circle cx="48" cy="68" r="4" fill="#2B1B17"/><circle cx="72" cy="68" r="4" fill="#2B1B17"/><polygon points="55,82 65,82 60,88" fill="#2B1B17"/>' },
+      { name: 'Panda', bg: '#E2ECE9', accent: '#2D6A4F', svg: '<circle cx="34" cy="44" r="13" fill="#222"/><circle cx="86" cy="44" r="13" fill="#222"/><circle cx="60" cy="74" r="34" fill="#FFFFFF" stroke="#D8E2DC" stroke-width="2"/><ellipse cx="46" cy="70" rx="9" ry="11" transform="rotate(-15 46 70)" fill="#222"/><ellipse cx="74" cy="70" rx="9" ry="11" transform="rotate(15 74 70)" fill="#222"/><circle cx="47" cy="69" r="3" fill="#FFF"/><circle cx="73" cy="69" r="3" fill="#FFF"/><ellipse cx="60" cy="83" rx="6" ry="4" fill="#222"/>' },
+      { name: 'Burung Hantu', bg: '#EDE7F6', accent: '#5E35B1', svg: '<polygon points="30,42 46,52 34,64" fill="#5E35B1"/><polygon points="90,42 74,52 86,64" fill="#5E35B1"/><circle cx="60" cy="76" r="34" fill="#7E57C2"/><circle cx="46" cy="70" r="12" fill="#FFF"/><circle cx="74" cy="70" r="12" fill="#FFF"/><circle cx="46" cy="70" r="5" fill="#2B1B17"/><circle cx="74" cy="70" r="5" fill="#2B1B17"/><polygon points="54,78 66,78 60,89" fill="#FFB703"/>' },
+      { name: 'Koala', bg: '#E3F2FD', accent: '#1E88E5', svg: '<circle cx="28" cy="62" r="17" fill="#90A4AE"/><circle cx="92" cy="62" r="17" fill="#90A4AE"/><circle cx="28" cy="62" r="9" fill="#CFD8DC"/><circle cx="92" cy="62" r="9" fill="#CFD8DC"/><circle cx="60" cy="74" r="32" fill="#B0BEC5"/><circle cx="46" cy="68" r="4" fill="#263238"/><circle cx="74" cy="68" r="4" fill="#263238"/><ellipse cx="60" cy="79" rx="7" ry="10" fill="#37474F"/>' },
+      { name: 'Kucing', bg: '#FFF0F3', accent: '#D81B60', svg: '<polygon points="30,36 50,54 28,66" fill="#F06292"/><polygon points="90,36 70,54 92,66" fill="#F06292"/><circle cx="60" cy="76" r="33" fill="#F48FB1"/><circle cx="47" cy="72" r="4" fill="#2B1B17"/><circle cx="73" cy="72" r="4" fill="#2B1B17"/><polygon points="56,80 64,80 60,85" fill="#880E4F"/><path d="M52 89 Q60 94 68 89" stroke="#880E4F" stroke-width="2.5" fill="none" stroke-linecap="round"/>' },
+      { name: 'Beruang', bg: '#EFEBE9', accent: '#6D4C41', svg: '<circle cx="34" cy="46" r="13" fill="#795548"/><circle cx="86" cy="46" r="13" fill="#795548"/><circle cx="34" cy="46" r="6" fill="#D7CCC8"/><circle cx="86" cy="46" r="6" fill="#D7CCC8"/><circle cx="60" cy="76" r="34" fill="#8D6E63"/><ellipse cx="60" cy="84" rx="14" ry="11" fill="#D7CCC8"/><circle cx="46" cy="68" r="4" fill="#2B1B17"/><circle cx="74" cy="68" r="4" fill="#2B1B17"/><ellipse cx="60" cy="80" rx="5.5" ry="4" fill="#3E2723"/>' },
+      { name: 'Kelinci', bg: '#E8F5E9', accent: '#2E7D32', svg: '<ellipse cx="44" cy="38" rx="9" ry="24" fill="#A5D6A7"/><ellipse cx="76" cy="38" rx="9" ry="24" fill="#A5D6A7"/><ellipse cx="44" cy="40" rx="4.5" ry="15" fill="#F8BBD0"/><ellipse cx="76" cy="40" rx="4.5" ry="15" fill="#F8BBD0"/><circle cx="60" cy="80" r="31" fill="#C8E6C9"/><circle cx="48" cy="75" r="4" fill="#1B5E20"/><circle cx="72" cy="75" r="4" fill="#1B5E20"/><polygon points="56,83 64,83 60,88" fill="#E91E63"/>' },
+      { name: 'Penguin', bg: '#E0F7FA', accent: '#00838F', svg: '<circle cx="60" cy="76" r="34" fill="#263238"/><ellipse cx="60" cy="82" rx="24" ry="24" fill="#FFFFFF"/><circle cx="48" cy="70" r="4" fill="#263238"/><circle cx="72" cy="70" r="4" fill="#263238"/><polygon points="52,78 68,78 60,90" fill="#FB8C00"/>' }
+    ];
+
+    function getAnonymousAnimalAvatar(seedText) {
+      const str = String(seedText || 'Peserta').trim();
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      const animal = ANONYMOUS_ANIMALS[Math.abs(hash) % ANONYMOUS_ANIMALS.length];
+      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150"><rect width="120" height="150" rx="16" fill="${animal.bg}"/>${animal.svg}<rect x="14" y="122" width="92" height="18" rx="9" fill="${animal.accent}" opacity="0.16"/><text x="60" y="134" text-anchor="middle" fill="${animal.accent}" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="800">${animal.name.toUpperCase()}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgMarkup);
+    }
+
+    function getAnonymousProfileAvatar(seedText) {
+      const palettes = [
+        { bg: '#F3ECE7', fg: '#7A4B3A' },
+        { bg: '#EFE8E3', fg: '#59160C' },
+        { bg: '#ECEFF1', fg: '#546E7A' },
+        { bg: '#FFF3EB', fg: '#C24D12' }
+      ];
+      const str = String(seedText || 'Peserta').trim();
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      const pal = palettes[Math.abs(hash) % palettes.length];
+      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150"><rect width="120" height="150" rx="16" fill="${pal.bg}"/><circle cx="60" cy="54" r="24" fill="${pal.fg}" opacity="0.85"/><path d="M20 138 C20 104 38 88 60 88 C82 88 100 104 100 138 Z" fill="${pal.fg}" opacity="0.85"/></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgMarkup);
+    }
+
+    function extractParticipantInitials(rawName) {
+      const withoutComma = String(rawName || '').split(',')[0].trim();
+      const titles = new Set(['h', 'hj', 'dr', 'drs', 'dra', 'ir', 'prof', 'kh', 'ust', 'ustz', 'ustadz', 'ustadzah', 'bpk', 'ibu']);
+      const words = withoutComma
+        .split(/\s+/)
+        .map(w => w.replace(/[^a-zA-Z]/g, ''))
+        .filter(Boolean);
+      const filtered = words.filter(w => !titles.has(w.toLowerCase()));
+      const useWords = filtered.length ? filtered : words;
+      if (!useWords.length) return 'PS';
+      if (useWords.length === 1) return useWords[0].slice(0, 2).toUpperCase();
+      return (useWords[0][0] + useWords[useWords.length - 1][0]).toUpperCase();
+    }
+
+    function getInitialsAvatar(nameText) {
+      const palettes = [
+        { bg: '#59160C', fg: '#FDF8F3' },
+        { bg: '#7C230D', fg: '#FFF3EB' },
+        { bg: '#D95314', fg: '#FFFFFF' },
+        { bg: '#3D0E07', fg: '#FBB03B' },
+        { bg: '#8A260E', fg: '#FFE8D6' }
+      ];
+      const str = String(nameText || 'Peserta').trim();
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      const pal = palettes[Math.abs(hash) % palettes.length];
+      const initials = extractParticipantInitials(str);
+      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150"><rect width="120" height="150" rx="16" fill="${pal.bg}"/><circle cx="60" cy="75" r="42" fill="#FFFFFF" opacity="0.12"/><text x="60" y="88" text-anchor="middle" fill="${pal.fg}" font-family="Inter,Arial,sans-serif" font-size="40" font-weight="800" letter-spacing="2">${initials}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgMarkup);
+    }
+
+    function getDefaultParticipantAvatar(pOrName, modeOverride) {
+      const mode = modeOverride || (typeof appState !== 'undefined' && appState.settings && appState.settings.defaultAvatarMode) || 'animal';
+      const seed = typeof pOrName === 'string'
+        ? pOrName
+        : ((pOrName && (pOrName.name || pOrName.regId || pOrName.internalId || pOrName.unit)) || 'Peserta');
+      if (mode === 'profile') return getAnonymousProfileAvatar(seed);
+      if (mode === 'initials') return getInitialsAvatar(seed);
+      return getAnonymousAnimalAvatar(seed);
+    }
+
+    const DEFAULT_PHOTO_PLACEHOLDER = getAnonymousAnimalAvatar('Peserta');
 
     function getParticipantPhotoSrc(p) {
-      if (!p) return '';
+      if (!p) return getDefaultParticipantAvatar('Peserta');
       const raw = String(p.photoDataUrl || p.photoUrl || '').trim();
-      if (!raw) return '';
-      return resolveParticipantPhotoUrl(raw);
+      if (!raw) return getDefaultParticipantAvatar(p);
+      return resolveParticipantPhotoUrl(raw, p);
     }
 
     function extractGoogleDriveFileId(rawUrl) {
@@ -1565,16 +1687,16 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
       return '';
     }
 
-    function resolveParticipantPhotoUrl(rawUrl) {
+    function resolveParticipantPhotoUrl(rawUrl, fallbackParticipant) {
       const str = String(rawUrl || '').trim();
-      if (!str) return DEFAULT_PHOTO_PLACEHOLDER;
+      if (!str) return getDefaultParticipantAvatar(fallbackParticipant || 'Peserta');
       if (str.startsWith('data:')) return str;
       const driveId = extractGoogleDriveFileId(str);
       if (driveId) {
         return `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`;
       }
       if (/^https?:\/\//i.test(str)) return str;
-      return DEFAULT_PHOTO_PLACEHOLDER;
+      return getDefaultParticipantAvatar(fallbackParticipant || 'Peserta');
     }
 
     function handleParticipantImageError(imgEl) {
@@ -1593,7 +1715,7 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
         return;
       }
       imgEl.onerror = null;
-      imgEl.src = DEFAULT_PHOTO_PLACEHOLDER;
+      imgEl.src = getDefaultParticipantAvatar(imgEl.dataset.fallbackSeed || imgEl.getAttribute('alt') || 'Peserta');
     }
 
     function formatRoleSummary(p) {
@@ -1794,6 +1916,7 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
         regDigits: 6,
         headerLogoUrl: '',
         heroLogoUrl: '',
+        defaultAvatarMode: 'animal',
         showMateriInKolektif: false,
         showMateriInPanitia: false,
         materiVideoUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
@@ -1902,15 +2025,9 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
              </div>
            </div>`;
 
-      const rawPhoto = p.photoDataUrl || p.photoUrl || '';
-      let resolvedPhoto = rawPhoto;
-      if (rawPhoto && !rawPhoto.startsWith('data:') && typeof extractGoogleDriveFileId === 'function') {
-        const gId = extractGoogleDriveFileId(rawPhoto);
-        if (gId) resolvedPhoto = `https://drive.google.com/thumbnail?id=${gId}&sz=w600`;
-      }
-      const photoHtml = resolvedPhoto
-        ? `<img src="${resolvedPhoto}" alt="Foto" crossorigin="anonymous" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="width:28%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid #E5CEBC;flex-shrink:0;pointer-events:none;" /><div style="display:none;width:28%;aspect-ratio:3/4;background:#59160C;color:#FBB03B;border-radius:4px;align-items:center;justify-content:center;font-size:4pt;font-weight:800;text-align:center;flex-shrink:0;pointer-events:none;line-height:1.1;padding:2px;">FOTO<br/>PESERTA</div>`
-        : `<div style="width:28%;aspect-ratio:3/4;background:#59160C;color:#FBB03B;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:4pt;font-weight:800;text-align:center;flex-shrink:0;pointer-events:none;line-height:1.1;padding:2px;">FOTO<br/>PESERTA</div>`;
+      const resolvedPhoto = getParticipantPhotoSrc(p);
+      const fallbackAvatar = getDefaultParticipantAvatar(p);
+      const photoHtml = `<img src="${resolvedPhoto}" alt="Foto" crossorigin="anonymous" onerror="this.onerror=null;this.src='${fallbackAvatar}';" style="width:28%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid #E5CEBC;flex-shrink:0;pointer-events:none;" />`;
 
       return `
         <div class="absolute inset-0 pointer-events-none">${bgHtml}</div>
@@ -2313,7 +2430,7 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
       const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
       const resolvedPhotoSrc = getParticipantPhotoSrc(p);
       const photoBlock = resolvedPhotoSrc
-        ? `<img src="${resolvedPhotoSrc}" alt="Foto Peserta" onerror="handleParticipantImageError(this)" class="w-14 h-16 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
+        ? `<img src="${resolvedPhotoSrc}" alt="Foto Peserta" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-14 h-16 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
         : `<div class="w-14 h-16 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-[10px] font-extrabold text-amber-900 shrink-0 text-center px-1">FOTO</div>`;
 
       if (!isVerified) {
@@ -2362,7 +2479,7 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
           <div class="p-5 space-y-4">
             <div class="flex items-start gap-4 border-b border-pks-warmBorder pb-4">
               ${resolvedPhotoSrc
-                ? `<img src="${resolvedPhotoSrc}" alt="Foto Peserta" onerror="handleParticipantImageError(this)" class="w-20 h-24 rounded-2xl object-cover border border-[#E5CEBC] shrink-0" />`
+                ? `<img src="${resolvedPhotoSrc}" alt="Foto Peserta" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-20 h-24 rounded-2xl object-cover border border-[#E5CEBC] shrink-0" />`
                 : `<div class="w-20 h-24 rounded-2xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-xs font-extrabold text-pks-maroon shrink-0">FOTO</div>`}
               <div class="space-y-1 min-w-0">
                 <p class="font-mono font-extrabold text-pks-orange text-xs">${escapeHtml(p.regId)}</p>
@@ -2922,7 +3039,7 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
         ? unitParticipantsWithIdx.map(({ p, idx }) => `
           <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
-              ${getParticipantPhotoSrc(p) ? `<img src="${getParticipantPhotoSrc(p)}" alt="Foto" onerror="handleParticipantImageError(this)" class="w-10 h-10 rounded-xl object-cover border border-[#E5CEBC]" />` : ''}
+              ${getParticipantPhotoSrc(p) ? `<img src="${getParticipantPhotoSrc(p)}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-10 h-10 rounded-xl object-cover border border-[#E5CEBC]" />` : ''}
               <div>
                 <p class="text-sm font-bold text-pks-darkMaroon">${escapeHtml(p.name)} <span class="text-xs font-semibold text-pks-muted">• ${escapeHtml(p.commissionName)}</span></p>
                 <p class="text-xs text-pks-muted">No. Reg: ${p.status === 'Terverifikasi' && p.regId ? `<strong class="text-pks-darkMaroon font-mono">${escapeHtml(p.regId)}</strong>` : '<span class="text-amber-800 font-semibold">Menunggu Verifikasi (Terbit setelah diverifikasi)</span>'}</p>
@@ -3404,7 +3521,7 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
           const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
           const panPhotoSrc = getParticipantPhotoSrc(p);
           const avatarHtml = panPhotoSrc
-            ? `<img src="${panPhotoSrc}" alt="Foto" onerror="handleParticipantImageError(this)" class="w-11 h-11 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
+            ? `<img src="${panPhotoSrc}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-11 h-11 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
             : `<div class="w-11 h-11 rounded-xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-[10px] font-extrabold text-pks-maroon shrink-0">FOTO</div>`;
           return `
             <div class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-3">
@@ -4038,7 +4155,7 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
           const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
           const admPhotoSrc = getParticipantPhotoSrc(p);
           const photoThumb = admPhotoSrc
-            ? `<img src="${admPhotoSrc}" alt="Foto" onerror="handleParticipantImageError(this)" class="w-12 h-12 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
+            ? `<img src="${admPhotoSrc}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-12 h-12 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
             : `<div class="w-12 h-12 rounded-xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-[10px] font-extrabold text-pks-maroon shrink-0">FOTO</div>`;
 
           const statusPill = isVerified
@@ -4203,8 +4320,45 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
           pill.textContent = 'Status: Pendaftaran Dibuka';
         }
       }
+      const activeAvatarMode = s.defaultAvatarMode || 'animal';
+      const radioEl = document.querySelector(`input[name="set-default-avatar-mode"][value="${activeAvatarMode}"]`);
+      if (radioEl) radioEl.checked = true;
+      const pvAnimal = document.getElementById('preview-avatar-animal');
+      const pvProfile = document.getElementById('preview-avatar-profile');
+      const pvInitials = document.getElementById('preview-avatar-initials');
+      if (pvAnimal) pvAnimal.src = getAnonymousAnimalAvatar('Hadi Santoso');
+      if (pvProfile) pvProfile.src = getAnonymousProfileAvatar('Hadi Santoso');
+      if (pvInitials) pvInitials.src = getInitialsAvatar('Hadi Santoso');
+      updateAvatarModeSelectionUi(activeAvatarMode);
+
       updateRegFormatPreviewBadge();
       applyBrandingAndMateriVisibility();
+    }
+
+    function updateAvatarModeSelectionUi(mode) {
+      const labels = {
+        animal: 'Anonymous Animal',
+        profile: 'Anonymous Photo Profile',
+        initials: 'Default Inisial Nama'
+      };
+      const badge = document.getElementById('avatar-mode-preview-badge');
+      if (badge) badge.textContent = `Aktif: ${labels[mode] || labels.animal}`;
+      ['animal', 'profile', 'initials'].forEach(key => {
+        const card = document.getElementById(`avatar-opt-${key}`);
+        if (!card) return;
+        const active = key === mode;
+        card.classList.toggle('border-pks-orange', active);
+        card.classList.toggle('bg-[#FFF7F0]', active);
+        card.classList.toggle('ring-1', active);
+        card.classList.toggle('ring-pks-orange/30', active);
+        card.classList.toggle('border-pks-warmBorder', !active);
+        card.classList.toggle('bg-[#FFFDFB]', !active);
+      });
+    }
+
+    function handleAvatarModePreviewChange(mode) {
+      appState.settings.defaultAvatarMode = mode || 'animal';
+      updateAvatarModeSelectionUi(appState.settings.defaultAvatarMode);
     }
 
     function handleAdminLogoUpload(key, e) {
@@ -4266,10 +4420,17 @@ const DEFAULT_PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeUR
       s.footerTagline = document.getElementById('set-footer-tagline').value.trim();
       s.footerContactInfo = document.getElementById('set-footer-contact').value.trim();
       s.footerCopyright = document.getElementById('set-footer-copyright').value.trim();
+      const selectedAvatarRadio = document.querySelector('input[name="set-default-avatar-mode"]:checked');
+      s.defaultAvatarMode = selectedAvatarRadio ? selectedAvatarRadio.value : (s.defaultAvatarMode || 'animal');
       saveState();
       renderBeranda();
+      renderCollectorWorkspace();
+      renderPanitiaWorkspace();
+      renderAdminParticipants();
+      renderB3InteractiveStage();
+      renderAdminB3BatchPreview();
       initAdminBerandaSettingsTab();
-      showToast('Pengaturan Beranda, Lokasi & Format Nomor Registrasi disimpan.', 'success');
+      showToast('Pengaturan Beranda, Lokasi, Format No. Reg & Foto Default disimpan.', 'success');
       postToGas({ action: 'update_settings', settings: s });
     }
 
