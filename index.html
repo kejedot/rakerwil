@@ -1464,8 +1464,10 @@
                     <div>
                       <label class="block text-[11px] font-semibold mb-1">Bentuk / Type QR Code</label>
                       <select id="b3-qr-style" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC] bg-white">
-                        <option value="square">Kotak Klasik (Standar)</option>
-                        <option value="pks-maroon">Maroon PKS (QR)</option>
+                        <option value="fast-6digit">6 Digit Cepat (Renggang • Hitam Putih — Rekomendasi)</option>
+                        <option value="fast-6digit-maroon">6 Digit Cepat (Renggang • Maroon PKS)</option>
+                        <option value="square">Kotak Klasik (Data Lengkap • Hitam Putih)</option>
+                        <option value="pks-maroon">Maroon PKS (Data Lengkap)</option>
                       </select>
                     </div>
                     <div>
@@ -1935,7 +1937,7 @@ const ANONYMOUS_ANIMALS = [
         b3QrX: 67,
         b3QrY: 60,
         b3QrW: 29,
-        b3QrStyle: 'square',
+        b3QrStyle: 'fast-6digit',
         b3RegFontSize: 8.5,
         b3QrBorderVisible: true,
         b3QrBorderColor: '#F26522',
@@ -2026,8 +2028,7 @@ const ANONYMOUS_ANIMALS = [
            </div>`;
 
       const resolvedPhoto = getParticipantPhotoSrc(p);
-      const fallbackAvatar = getDefaultParticipantAvatar(p);
-      const photoHtml = `<img src="${resolvedPhoto}" alt="Foto" crossorigin="anonymous" onerror="this.onerror=null;this.src='${fallbackAvatar}';" style="width:28%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid #E5CEBC;flex-shrink:0;pointer-events:none;" />`;
+      const photoHtml = `<img src="${resolvedPhoto}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" style="width:28%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid #E5CEBC;flex-shrink:0;pointer-events:none;" />`;
 
       return `
         <div class="absolute inset-0 pointer-events-none">${bgHtml}</div>
@@ -2040,7 +2041,7 @@ const ANONYMOUS_ANIMALS = [
           </div>
         </div>
         <div ${isInteractive ? 'data-b3-drag="qr"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3QrX ?? 67}%;top:${s.b3QrY ?? 60}%;width:${s.b3QrW ?? 29}%;background:#FFFFFF;border:${qrBorder};box-shadow:${qrGlow};border-radius:6px;padding:4px;text-align:center;box-sizing:border-box;">
-          <div class="b3-qr-target pointer-events-none" data-qr-payload="${escapeHtml(`${qrCodeVal}|${p.name}|${p.unit}|${p.commissionName}`)}" data-qr-style="${escapeHtml(s.b3QrStyle || 'square')}" style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;"></div>
+          <div class="b3-qr-target pointer-events-none" data-qr-payload="${escapeHtml((s.b3QrStyle || 'fast-6digit').startsWith('fast-6digit') ? qrCodeVal : `${qrCodeVal}|${p.name}|${p.unit}|${p.commissionName}`)}" data-qr-style="${escapeHtml(s.b3QrStyle || 'fast-6digit')}" style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box;background:#FFFFFF;"></div>
           <p style="font-family:monospace;font-size:${s.b3RegFontSize || 8.5}pt;font-weight:800;color:#59160C;margin-top:2px;pointer-events:none;">${escapeHtml(qrCodeVal)}</p>
         </div>
         ${s.b3BadgeVisible !== false
@@ -2153,8 +2154,9 @@ const ANONYMOUS_ANIMALS = [
             text: payload,
             width: size,
             height: size,
-            colorDark: styleType === 'pks-maroon' ? '#59160C' : '#000000',
-            colorLight: '#FFFFFF'
+            colorDark: (styleType === 'pks-maroon' || styleType === 'fast-6digit-maroon') ? '#59160C' : '#000000',
+            colorLight: '#FFFFFF',
+            correctLevel: (typeof QRCode !== 'undefined' && QRCode.CorrectLevel) ? QRCode.CorrectLevel.M : undefined
           });
         });
       }
@@ -2530,10 +2532,14 @@ const ANONYMOUS_ANIMALS = [
       if (isVerified && typeof QRCode !== 'undefined') {
         const qrEl = document.getElementById('modal-preview-qr-box');
         if (qrEl) {
+          const qrStyleModal = appState.settings.b3QrStyle || 'fast-6digit';
           new QRCode(qrEl, {
-            text: `${p.regId}|${p.name}|${p.unit}|${p.commissionName}`,
+            text: qrStyleModal.startsWith('fast-6digit') ? String(p.regId) : `${p.regId}|${p.name}|${p.unit}|${p.commissionName}`,
             width: 112,
-            height: 112
+            height: 112,
+            colorDark: (qrStyleModal === 'pks-maroon' || qrStyleModal === 'fast-6digit-maroon') ? '#59160C' : '#000000',
+            colorLight: '#FFFFFF',
+            correctLevel: (typeof QRCode !== 'undefined' && QRCode.CorrectLevel) ? QRCode.CorrectLevel.M : undefined
           });
         }
       }
@@ -3231,10 +3237,14 @@ const ANONYMOUS_ANIMALS = [
       if (isVerified && typeof QRCode !== 'undefined') {
         const qrBox = document.getElementById('participant-qr-box');
         if (qrBox) {
+          const qrStyleSingle = appState.settings.b3QrStyle || 'fast-6digit';
           new QRCode(qrBox, {
-            text: `${p.regId}|${p.name}|${p.unit}|${p.commissionName}`,
+            text: qrStyleSingle.startsWith('fast-6digit') ? String(p.regId) : `${p.regId}|${p.name}|${p.unit}|${p.commissionName}`,
             width: 112,
-            height: 112
+            height: 112,
+            colorDark: (qrStyleSingle === 'pks-maroon' || qrStyleSingle === 'fast-6digit-maroon') ? '#59160C' : '#000000',
+            colorLight: '#FFFFFF',
+            correctLevel: (typeof QRCode !== 'undefined' && QRCode.CorrectLevel) ? QRCode.CorrectLevel.M : undefined
           });
         }
       }
@@ -4706,7 +4716,7 @@ const ANONYMOUS_ANIMALS = [
       s.b3InfoBorderVisible = true; s.b3InfoBorderColor = '#F26522';
       s.b3InfoGlowEnabled = true; s.b3InfoGlowColor = '#F26522';
       s.b3QrX = 67; s.b3QrY = 60; s.b3QrW = 29;
-      s.b3QrStyle = 'square'; s.b3RegFontSize = 8.5;
+      s.b3QrStyle = 'fast-6digit'; s.b3RegFontSize = 8.5;
       s.b3QrBorderVisible = true; s.b3QrBorderColor = '#F26522';
       s.b3QrGlowEnabled = true; s.b3QrGlowColor = '#F26522';
       s.b3BadgeVisible = true; s.b3BadgeX = 25; s.b3BadgeY = 82; s.b3BadgeFontSize = 6;
@@ -4856,8 +4866,9 @@ const ANONYMOUS_ANIMALS = [
             text: payload,
             width: size,
             height: size,
-            colorDark: styleType === 'pks-maroon' ? '#59160C' : '#000000',
-            colorLight: '#FFFFFF'
+            colorDark: (styleType === 'pks-maroon' || styleType === 'fast-6digit-maroon') ? '#59160C' : '#000000',
+            colorLight: '#FFFFFF',
+            correctLevel: (typeof QRCode !== 'undefined' && QRCode.CorrectLevel) ? QRCode.CorrectLevel.M : undefined
           });
         });
       }
