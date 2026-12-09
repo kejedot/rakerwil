@@ -51,7 +51,7 @@
       justify-content: center;
       align-content: center;
     }
-    .print-sheet-page.sheet-b3plus {
+    .print-sheet-page.sheet-b3plus-portrait {
       width: 329mm;
       height: 483mm;
       padding: 15mm 4.5mm;
@@ -59,7 +59,15 @@
       grid-template-rows: repeat(4, 105mm);
       gap: 3mm 0mm;
     }
-    .print-sheet-page.sheet-a4 {
+    .print-sheet-page.sheet-b3plus-landscape {
+      width: 483mm;
+      height: 329mm;
+      padding: 4mm 33.5mm;
+      grid-template-columns: repeat(5, 80mm);
+      grid-template-rows: repeat(3, 105mm);
+      gap: 3mm 4mm;
+    }
+    .print-sheet-page.sheet-a4-portrait {
       width: 210mm;
       height: 297mm;
       padding: 40.5mm 22mm;
@@ -67,14 +75,34 @@
       grid-template-rows: repeat(2, 105mm);
       gap: 6mm 6mm;
     }
+    .print-sheet-page.sheet-a4-landscape {
+      width: 297mm;
+      height: 210mm;
+      padding: 52.5mm 23.5mm;
+      grid-template-columns: repeat(3, 80mm);
+      grid-template-rows: repeat(1, 105mm);
+      gap: 0mm 5mm;
+    }
     .b3-card-unit {
       width: 80mm;
       height: 105mm;
       position: relative;
       overflow: hidden;
-      border: 0.2mm dashed #D6C3B3;
+      border: none;
       box-sizing: border-box;
     }
+    .b3-crop-mark {
+      position: absolute;
+      width: 4mm;
+      height: 4mm;
+      pointer-events: none;
+      z-index: 30;
+      box-sizing: border-box;
+    }
+    .b3-crop-tl { top: 0; left: 0; border-top: 0.35mm solid #333333; border-left: 0.35mm solid #333333; }
+    .b3-crop-tr { top: 0; right: 0; border-top: 0.35mm solid #333333; border-right: 0.35mm solid #333333; }
+    .b3-crop-bl { bottom: 0; left: 0; border-bottom: 0.35mm solid #333333; border-left: 0.35mm solid #333333; }
+    .b3-crop-br { bottom: 0; right: 0; border-bottom: 0.35mm solid #333333; border-right: 0.35mm solid #333333; }
     @media print {
       body.printing-b3-batch * {
         visibility: hidden;
@@ -1389,14 +1417,23 @@
                 </div>
               </div>
               <div class="pt-3 border-t border-pks-warmBorder flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-extrabold text-pks-darkMaroon">Ukuran Kertas Cetak:</span>
-                  <select id="b3-paper-size" onchange="handleB3PaperSizeChange(this.value)" class="px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-bold text-pks-darkMaroon">
-                    <option value="b3plus">Kertas B3+ / A3+ (329 × 483 mm) — 16 Kartu (4 × 4)</option>
-                    <option value="a4">Kertas A4 Portrait (210 × 297 mm) — 4 Kartu (2 × 2)</option>
-                  </select>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-pks-darkMaroon">Ukuran Kertas:</span>
+                    <select id="b3-paper-size" onchange="handleB3PaperSizeChange(this.value)" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-bold text-pks-darkMaroon">
+                      <option value="b3plus">Kertas B3+ / A3+ (329 × 483 mm)</option>
+                      <option value="a4">Kertas A4 (210 × 297 mm)</option>
+                    </select>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-pks-darkMaroon">Orientasi:</span>
+                    <select id="b3-paper-orientation" onchange="handleB3PaperOrientationChange(this.value)" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-bold text-pks-darkMaroon">
+                      <option value="portrait">Portrait (Tegak)</option>
+                      <option value="landscape">Landscape (Mendatar)</option>
+                    </select>
+                  </div>
                 </div>
-                <span id="b3-paper-margin-info" class="text-[11px] font-semibold text-pks-muted">Tata letak otomatis: 4 kolom × 4 baris • Margin aman 4,5 mm / 15 mm</span>
+                <span id="b3-paper-margin-info" class="text-[11px] font-semibold text-pks-muted">Tata letak otomatis: 4 kolom × 4 baris • Margin aman 4,5 mm / 15 mm • Garis potong 4 pojok</span>
               </div>
             </div>
 
@@ -1475,6 +1512,15 @@
                       <label class="block text-[11px] font-semibold mb-1">Ukuran Font Nama (pt)</label>
                       <input id="b3-name-font-size" type="number" step="0.5" min="3" max="18" oninput="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
                     </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Perataan (Alignment)</label>
+                      <select id="b3-name-align" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC] bg-white">
+                        <option value="left">Rata Kiri (Left)</option>
+                        <option value="center">Rata Tengah (Center)</option>
+                        <option value="right">Rata Kanan (Right)</option>
+                        <option value="justify">Rata Kiri-Kanan (Justify)</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
@@ -1503,6 +1549,15 @@
                       <label class="block text-[11px] font-semibold mb-1">Ukuran Font Jabatan/Bidang (pt)</label>
                       <input id="b3-role-font-size" type="number" step="0.5" min="3" max="16" oninput="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
                     </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Perataan (Alignment)</label>
+                      <select id="b3-role-align" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC] bg-white">
+                        <option value="left">Rata Kiri (Left)</option>
+                        <option value="center">Rata Tengah (Center)</option>
+                        <option value="right">Rata Kanan (Right)</option>
+                        <option value="justify">Rata Kiri-Kanan (Justify)</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
@@ -1530,6 +1585,15 @@
                     <div>
                       <label class="block text-[11px] font-semibold mb-1">Ukuran Font DPD/Unit (pt)</label>
                       <input id="b3-unit-font-size" type="number" step="0.5" min="3" max="16" oninput="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Perataan (Alignment)</label>
+                      <select id="b3-unit-align" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC] bg-white">
+                        <option value="left">Rata Kiri (Left)</option>
+                        <option value="center">Rata Tengah (Center)</option>
+                        <option value="right">Rata Kanan (Right)</option>
+                        <option value="justify">Rata Kiri-Kanan (Justify)</option>
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -2019,6 +2083,7 @@ const ANONYMOUS_ANIMALS = [
         materiAllExcelUrl: '',
         b3CustomBgUrl: '',
         b3PaperSize: 'b3plus',
+        b3PaperOrientation: 'portrait',
         b3PhotoX: 4,
         b3PhotoY: 58,
         b3PhotoW: 18,
@@ -2030,14 +2095,17 @@ const ANONYMOUS_ANIMALS = [
         b3NameY: 59,
         b3NameW: 41,
         b3NameFontSize: 6.5,
+        b3NameAlign: 'left',
         b3RoleX: 24,
         b3RoleY: 67,
         b3RoleW: 41,
         b3RoleFontSize: 5.2,
+        b3RoleAlign: 'left',
         b3UnitX: 24,
         b3UnitY: 72,
         b3UnitW: 41,
         b3UnitFontSize: 4.8,
+        b3UnitAlign: 'left',
         b3QrX: 67,
         b3QrY: 60,
         b3QrW: 29,
@@ -2111,6 +2179,34 @@ const ANONYMOUS_ANIMALS = [
       ]
     };
 
+    function resolveCardBgUrl(rawUrl) {
+      const str = String(rawUrl || '').trim();
+      if (!str) return '';
+      if (str.startsWith('data:')) return str;
+      const driveId = extractGoogleDriveFileId(str);
+      if (driveId) return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+      if (/^https?:\/\//i.test(str)) return str;
+      return '';
+    }
+
+    function handleCardBgImageError(imgEl) {
+      if (!imgEl) return;
+      const stage = Number(imgEl.dataset.bgFallbackStage || 0);
+      const currentSrc = imgEl.getAttribute('src') || '';
+      const driveId = extractGoogleDriveFileId(currentSrc);
+      if (driveId && stage === 0) {
+        imgEl.dataset.bgFallbackStage = '1';
+        imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}=w1600`;
+        return;
+      }
+      if (driveId && stage === 1) {
+        imgEl.dataset.bgFallbackStage = '2';
+        imgEl.src = `https://drive.google.com/uc?export=view&id=${driveId}`;
+        return;
+      }
+      imgEl.onerror = null;
+    }
+
     function buildSingleB3CardHtml(p, isInteractive = false) {
       const s = appState.settings;
       const roleLine = [p.jabatan, p.bidang].map(v => String(v || '').trim()).filter(v => v && v !== '-').join(' • ');
@@ -2122,8 +2218,9 @@ const ANONYMOUS_ANIMALS = [
       const dragCls = isInteractive ? 'cursor-move hover:ring-2 hover:ring-pks-orange transition-shadow' : '';
       const textDragCls = isInteractive ? 'cursor-move hover:ring-1 hover:ring-dashed hover:ring-pks-orange rounded px-0.5 transition-shadow' : '';
 
-      const bgHtml = s.b3CustomBgUrl
-        ? `<img src="${s.b3CustomBgUrl}" alt="Latar B3" style="width:100%;height:100%;object-fit:cover;" />`
+      const resolvedBgUrl = resolveCardBgUrl(s.b3CustomBgUrl);
+      const bgHtml = resolvedBgUrl
+        ? `<img src="${resolvedBgUrl}" alt="Latar B3" onerror="handleCardBgImageError(this)" style="width:100%;height:100%;object-fit:cover;" />`
         : `<div style="width:100%;height:100%;background:linear-gradient(180deg,#59160C 0%,#7C230D 33%,#FFFBF7 33%,#FFFBF7 100%);">
              <div style="padding:7% 6%;text-align:center;color:#fff;">
                <p style="font-size:4.2pt;font-weight:800;letter-spacing:0.12em;color:#FBB03B;">PARTAI KEADILAN SEJAHTERA</p>
@@ -2139,14 +2236,14 @@ const ANONYMOUS_ANIMALS = [
         <div ${isInteractive ? 'data-b3-drag="photo" title="Geser Foto"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3PhotoX ?? 4}%;top:${s.b3PhotoY ?? 58}%;width:${s.b3PhotoW ?? 18}%;aspect-ratio:3/4;border:${photoBorder};box-shadow:${photoGlow};border-radius:6px;overflow:hidden;background:#FFF3EB;box-sizing:border-box;">
           <img src="${resolvedPhoto}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;" />
         </div>
-        <div ${isInteractive ? 'data-b3-drag="name" title="Geser Nama"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3NameX ?? 24}%;top:${s.b3NameY ?? 59}%;width:${s.b3NameW ?? 41}%;box-sizing:border-box;">
-          <p style="font-size:${s.b3NameFontSize || 6.5}pt;font-weight:800;color:#59160C;line-height:1.15;word-break:break-word;margin:0;pointer-events:none;">${escapeHtml(p.name)}</p>
+        <div ${isInteractive ? 'data-b3-drag="name" title="Geser Nama"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3NameX ?? 24}%;top:${s.b3NameY ?? 59}%;width:${s.b3NameW ?? 41}%;text-align:${s.b3NameAlign || 'left'};box-sizing:border-box;">
+          <p style="font-size:${s.b3NameFontSize || 6.5}pt;font-weight:800;color:#59160C;line-height:1.15;word-break:break-word;margin:0;text-align:${s.b3NameAlign || 'left'};pointer-events:none;">${escapeHtml(p.name)}</p>
         </div>
-        <div ${isInteractive ? 'data-b3-drag="role" title="Geser Jabatan & Bidang"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3RoleX ?? 24}%;top:${s.b3RoleY ?? 67}%;width:${s.b3RoleW ?? 41}%;box-sizing:border-box;">
-          <p style="font-size:${s.b3RoleFontSize || 5.2}pt;font-weight:700;color:#7C230D;line-height:1.15;word-break:break-word;margin:0;pointer-events:none;">${escapeHtml(roleLine)}</p>
+        <div ${isInteractive ? 'data-b3-drag="role" title="Geser Jabatan & Bidang"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3RoleX ?? 24}%;top:${s.b3RoleY ?? 67}%;width:${s.b3RoleW ?? 41}%;text-align:${s.b3RoleAlign || 'left'};box-sizing:border-box;">
+          <p style="font-size:${s.b3RoleFontSize || 5.2}pt;font-weight:700;color:#7C230D;line-height:1.15;word-break:break-word;margin:0;text-align:${s.b3RoleAlign || 'left'};pointer-events:none;">${escapeHtml(roleLine)}</p>
         </div>
-        <div ${isInteractive ? 'data-b3-drag="unit" title="Geser DPD / Unit"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3UnitX ?? 24}%;top:${s.b3UnitY ?? 72}%;width:${s.b3UnitW ?? 41}%;box-sizing:border-box;">
-          <p style="font-size:${s.b3UnitFontSize || 4.8}pt;color:#6E584F;line-height:1.15;word-break:break-word;margin:0;pointer-events:none;">${escapeHtml(p.unit)}</p>
+        <div ${isInteractive ? 'data-b3-drag="unit" title="Geser DPD / Unit"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3UnitX ?? 24}%;top:${s.b3UnitY ?? 72}%;width:${s.b3UnitW ?? 41}%;text-align:${s.b3UnitAlign || 'left'};box-sizing:border-box;">
+          <p style="font-size:${s.b3UnitFontSize || 4.8}pt;color:#6E584F;line-height:1.15;word-break:break-word;margin:0;text-align:${s.b3UnitAlign || 'left'};pointer-events:none;">${escapeHtml(p.unit)}</p>
         </div>
         <div ${isInteractive ? 'data-b3-drag="qr" title="Geser QR Code"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3QrX ?? 67}%;top:${s.b3QrY ?? 60}%;width:${s.b3QrW ?? 29}%;background:#FFFFFF;border:${qrBorder};box-shadow:${qrGlow};border-radius:6px;padding:4px;text-align:center;box-sizing:border-box;">
           <div class="b3-qr-target pointer-events-none" data-qr-payload="${escapeHtml((s.b3QrStyle || 'fast-6digit').startsWith('fast-6digit') ? qrCodeVal : `${qrCodeVal}|${p.name}|${p.unit}|${p.commissionName}`)}" data-qr-style="${escapeHtml(s.b3QrStyle || 'fast-6digit')}" style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box;background:#FFFFFF;"></div>
@@ -2374,9 +2471,24 @@ const ANONYMOUS_ANIMALS = [
         const data = await res.json();
         if (data && data.success) {
           if (data.event) {
+            const allowEmptyKeys = new Set(['b3CustomBgUrl', 'headerLogoUrl', 'heroLogoUrl', 'regPrefix']);
+            const numericSettingKeys = new Set([
+              'regDigits', 'b3PhotoX', 'b3PhotoY', 'b3PhotoW',
+              'b3NameX', 'b3NameY', 'b3NameW', 'b3NameFontSize',
+              'b3RoleX', 'b3RoleY', 'b3RoleW', 'b3RoleFontSize',
+              'b3UnitX', 'b3UnitY', 'b3UnitW', 'b3UnitFontSize',
+              'b3QrX', 'b3QrY', 'b3QrW', 'b3RegFontSize',
+              'b3BadgeX', 'b3BadgeY', 'b3BadgeFontSize'
+            ]);
             const cleanEvent = {};
             Object.keys(data.event).forEach(k => {
-              if (data.event[k] !== '') cleanEvent[k] = data.event[k];
+              const rawVal = data.event[k];
+              if (rawVal === '' && !allowEmptyKeys.has(k)) return;
+              if (numericSettingKeys.has(k) && rawVal !== '' && !isNaN(Number(rawVal))) {
+                cleanEvent[k] = Number(rawVal);
+              } else {
+                cleanEvent[k] = rawVal;
+              }
             });
             appState.settings = { ...appState.settings, ...cleanEvent };
           }
@@ -4791,45 +4903,78 @@ const ANONYMOUS_ANIMALS = [
       showToast('Pengaturan kelengkapan isian formulir disimpan.', 'success');
     }
 
-    // --- ADMIN TAB 6: CETAK KARTU PORTRAIT B3 (80 x 105 MM) DI B3+ (A3+) & A4 ---
+    // --- ADMIN TAB 6: CETAK KARTU PORTRAIT B3 (80 x 105 MM) DI B3+ (A3+) & A4 (PORTRAIT / LANDSCAPE) ---
     const B3_PAPER_PRESETS = {
-      b3plus: {
-        key: 'b3plus',
-        cssClass: 'sheet-b3plus',
-        shortLabel: 'B3+',
-        fullLabel: 'B3+ / A3+ (329 × 483 mm)',
-        fileTag: 'B3Plus',
+      b3plus_portrait: {
+        sizeKey: 'b3plus',
+        orientation: 'portrait',
+        cssClass: 'sheet-b3plus-portrait',
+        shortLabel: 'B3+ Portrait',
+        fullLabel: 'B3+ / A3+ Portrait (329 × 483 mm)',
+        fileTag: 'B3Plus_Portrait',
         widthMm: 329,
         heightMm: 483,
         cols: 4,
         rows: 4,
         perPage: 16,
-        marginNote: 'Tata letak otomatis: 4 kolom × 4 baris • Margin aman 4,5 mm / 15 mm'
+        marginNote: 'Tata letak otomatis: 4 kolom × 4 baris • Margin aman 4,5 mm / 15 mm • Garis potong 4 pojok'
       },
-      a4: {
-        key: 'a4',
-        cssClass: 'sheet-a4',
-        shortLabel: 'A4',
+      b3plus_landscape: {
+        sizeKey: 'b3plus',
+        orientation: 'landscape',
+        cssClass: 'sheet-b3plus-landscape',
+        shortLabel: 'B3+ Landscape',
+        fullLabel: 'B3+ / A3+ Landscape (483 × 329 mm)',
+        fileTag: 'B3Plus_Landscape',
+        widthMm: 483,
+        heightMm: 329,
+        cols: 5,
+        rows: 3,
+        perPage: 15,
+        marginNote: 'Tata letak otomatis: 5 kolom × 3 baris • Margin aman 33,5 mm / 4 mm • Garis potong 4 pojok'
+      },
+      a4_portrait: {
+        sizeKey: 'a4',
+        orientation: 'portrait',
+        cssClass: 'sheet-a4-portrait',
+        shortLabel: 'A4 Portrait',
         fullLabel: 'A4 Portrait (210 × 297 mm)',
-        fileTag: 'A4',
+        fileTag: 'A4_Portrait',
         widthMm: 210,
         heightMm: 297,
         cols: 2,
         rows: 2,
         perPage: 4,
-        marginNote: 'Tata letak otomatis: 2 kolom × 2 baris • Margin aman 22 mm / 40,5 mm (cocok printer A4 standar)'
+        marginNote: 'Tata letak otomatis: 2 kolom × 2 baris • Margin aman 22 mm / 40,5 mm • Garis potong 4 pojok'
+      },
+      a4_landscape: {
+        sizeKey: 'a4',
+        orientation: 'landscape',
+        cssClass: 'sheet-a4-landscape',
+        shortLabel: 'A4 Landscape',
+        fullLabel: 'A4 Landscape (297 × 210 mm)',
+        fileTag: 'A4_Landscape',
+        widthMm: 297,
+        heightMm: 210,
+        cols: 3,
+        rows: 1,
+        perPage: 3,
+        marginNote: 'Tata letak otomatis: 3 kolom × 1 baris • Margin aman 23,5 mm / 52,5 mm • Garis potong 4 pojok'
       }
     };
 
     function getActiveB3PaperSpec() {
-      const key = (appState.settings && appState.settings.b3PaperSize) || 'b3plus';
-      return B3_PAPER_PRESETS[key] || B3_PAPER_PRESETS.b3plus;
+      const sizeKey = (appState.settings && appState.settings.b3PaperSize === 'a4') ? 'a4' : 'b3plus';
+      const orientKey = (appState.settings && appState.settings.b3PaperOrientation === 'landscape') ? 'landscape' : 'portrait';
+      return B3_PAPER_PRESETS[`${sizeKey}_${orientKey}`] || B3_PAPER_PRESETS.b3plus_portrait;
     }
 
     function updateB3PaperLabelsUi() {
       const spec = getActiveB3PaperSpec();
-      const sel = document.getElementById('b3-paper-size');
-      if (sel) sel.value = spec.key;
+      const selSize = document.getElementById('b3-paper-size');
+      if (selSize) selSize.value = spec.sizeKey;
+      const selOrient = document.getElementById('b3-paper-orientation');
+      if (selOrient) selOrient.value = spec.orientation;
       const heading = document.getElementById('b3-paper-heading');
       if (heading) heading.textContent = `Cetak Kartu Peserta Portrait B3 (80 × 105 mm) di Kertas ${spec.fullLabel}`;
       const subdesc = document.getElementById('b3-paper-subdesc');
@@ -4844,7 +4989,14 @@ const ANONYMOUS_ANIMALS = [
     }
 
     function handleB3PaperSizeChange(val) {
-      appState.settings.b3PaperSize = B3_PAPER_PRESETS[val] ? val : 'b3plus';
+      appState.settings.b3PaperSize = (val === 'a4') ? 'a4' : 'b3plus';
+      saveState();
+      updateB3PaperLabelsUi();
+      renderAdminB3BatchPreview();
+    }
+
+    function handleB3PaperOrientationChange(val) {
+      appState.settings.b3PaperOrientation = (val === 'landscape') ? 'landscape' : 'portrait';
       saveState();
       updateB3PaperLabelsUi();
       renderAdminB3BatchPreview();
@@ -4852,7 +5004,8 @@ const ANONYMOUS_ANIMALS = [
 
     function initAdminB3PrintTab() {
       const s = appState.settings;
-      if (!B3_PAPER_PRESETS[s.b3PaperSize]) s.b3PaperSize = 'b3plus';
+      if (s.b3PaperSize !== 'a4' && s.b3PaperSize !== 'b3plus') s.b3PaperSize = 'b3plus';
+      if (s.b3PaperOrientation !== 'landscape' && s.b3PaperOrientation !== 'portrait') s.b3PaperOrientation = 'portrait';
       updateB3PaperLabelsUi();
       document.getElementById('b3-photo-x').value = s.b3PhotoX ?? 4;
       document.getElementById('b3-photo-y').value = s.b3PhotoY ?? 58;
@@ -4866,16 +5019,19 @@ const ANONYMOUS_ANIMALS = [
       document.getElementById('b3-name-y').value = s.b3NameY ?? 59;
       document.getElementById('b3-name-w').value = s.b3NameW ?? 41;
       document.getElementById('b3-name-font-size').value = s.b3NameFontSize ?? 6.5;
+      document.getElementById('b3-name-align').value = s.b3NameAlign || 'left';
 
       document.getElementById('b3-role-x').value = s.b3RoleX ?? 24;
       document.getElementById('b3-role-y').value = s.b3RoleY ?? 67;
       document.getElementById('b3-role-w').value = s.b3RoleW ?? 41;
       document.getElementById('b3-role-font-size').value = s.b3RoleFontSize ?? 5.2;
+      document.getElementById('b3-role-align').value = s.b3RoleAlign || 'left';
 
       document.getElementById('b3-unit-x').value = s.b3UnitX ?? 24;
       document.getElementById('b3-unit-y').value = s.b3UnitY ?? 72;
       document.getElementById('b3-unit-w').value = s.b3UnitW ?? 41;
       document.getElementById('b3-unit-font-size').value = s.b3UnitFontSize ?? 4.8;
+      document.getElementById('b3-unit-align').value = s.b3UnitAlign || 'left';
 
       document.getElementById('b3-qr-x').value = s.b3QrX ?? 67;
       document.getElementById('b3-qr-y').value = s.b3QrY ?? 60;
@@ -4928,20 +5084,42 @@ const ANONYMOUS_ANIMALS = [
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        appState.settings.b3CustomBgUrl = reader.result;
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        appState.settings.b3CustomBgUrl = dataUrl;
         saveState();
         initAdminB3PrintTab();
-        showToast('Latar kustom kartu B3 berhasil diunggah.', 'success');
+        showToast('Latar kartu diunggah. Menyimpan ke Google Drive & Google Sheet...', 'info');
+        try {
+          const res = await postToGas({
+            action: 'update_settings',
+            settings: { b3CustomBgUrl: dataUrl }
+          });
+          if (res && res.success && res.savedSettings && res.savedSettings.b3CustomBgUrl) {
+            appState.settings.b3CustomBgUrl = res.savedSettings.b3CustomBgUrl;
+            saveState();
+            initAdminB3PrintTab();
+            showToast('Latar kartu B3 berhasil tersimpan di Google Drive & Google Sheet.', 'success');
+          } else if (res && !res.offline) {
+            showToast('Peringatan: latar hanya tersimpan lokal (' + (res.message || 'gagal simpan ke server') + ').', 'error');
+          }
+        } catch (err) {
+          showToast('Gagal menyimpan latar ke Google Sheet: ' + err.message, 'error');
+        }
       };
       reader.readAsDataURL(file);
     }
 
-    function clearB3CustomBg() {
+    async function clearB3CustomBg() {
       appState.settings.b3CustomBgUrl = '';
       saveState();
       initAdminB3PrintTab();
       showToast('Latar kartu dikembalikan ke bawaan PKS.', 'info');
+      try {
+        await postToGas({ action: 'update_settings', settings: { b3CustomBgUrl: '' } });
+      } catch (err) {
+        console.warn('Gagal menghapus latar di Google Sheet:', err);
+      }
     }
 
     function resetB3LayoutDefaults() {
@@ -4949,9 +5127,9 @@ const ANONYMOUS_ANIMALS = [
       s.b3PhotoX = 4; s.b3PhotoY = 58; s.b3PhotoW = 18;
       s.b3PhotoBorderVisible = true; s.b3PhotoBorderColor = '#F26522';
       s.b3PhotoGlowEnabled = true; s.b3PhotoGlowColor = '#F26522';
-      s.b3NameX = 24; s.b3NameY = 59; s.b3NameW = 41; s.b3NameFontSize = 6.5;
-      s.b3RoleX = 24; s.b3RoleY = 67; s.b3RoleW = 41; s.b3RoleFontSize = 5.2;
-      s.b3UnitX = 24; s.b3UnitY = 72; s.b3UnitW = 41; s.b3UnitFontSize = 4.8;
+      s.b3NameX = 24; s.b3NameY = 59; s.b3NameW = 41; s.b3NameFontSize = 6.5; s.b3NameAlign = 'left';
+      s.b3RoleX = 24; s.b3RoleY = 67; s.b3RoleW = 41; s.b3RoleFontSize = 5.2; s.b3RoleAlign = 'left';
+      s.b3UnitX = 24; s.b3UnitY = 72; s.b3UnitW = 41; s.b3UnitFontSize = 4.8; s.b3UnitAlign = 'left';
       s.b3QrX = 67; s.b3QrY = 60; s.b3QrW = 29;
       s.b3QrStyle = 'fast-6digit'; s.b3RegFontSize = 8.5;
       s.b3QrBorderVisible = true; s.b3QrBorderColor = '#F26522';
@@ -4962,9 +5140,25 @@ const ANONYMOUS_ANIMALS = [
       showToast('Tata letak kartu B3 direset ke default.', 'info');
     }
 
-    function saveB3LayoutSettings() {
+    async function saveB3LayoutSettings() {
       updateB3LayoutFromInputs();
-      showToast('Tata letak kartu B3 tersimpan.', 'success');
+      showToast('Menyimpan tata letak kartu B3 ke Google Sheet...', 'info');
+      try {
+        const res = await postToGas({ action: 'update_settings', settings: appState.settings });
+        if (res && res.success) {
+          if (res.savedSettings && res.savedSettings.b3CustomBgUrl) {
+            appState.settings.b3CustomBgUrl = res.savedSettings.b3CustomBgUrl;
+            saveState();
+          }
+          showToast('Tata letak & latar kartu B3 berhasil tersimpan di Google Sheet.', 'success');
+        } else if (res && res.offline) {
+          showToast('Tata letak kartu B3 tersimpan lokal (mode offline).', 'info');
+        } else {
+          showToast('Tersimpan lokal, namun gagal sinkron ke Google Sheet: ' + (res && res.message ? res.message : ''), 'error');
+        }
+      } catch (err) {
+        showToast('Tersimpan lokal, gagal sinkron ke Google Sheet: ' + err.message, 'error');
+      }
     }
 
     function updateB3LayoutFromInputs() {
@@ -4981,16 +5175,19 @@ const ANONYMOUS_ANIMALS = [
       s.b3NameY = Number(document.getElementById('b3-name-y')?.value ?? s.b3NameY ?? 59);
       s.b3NameW = Number(document.getElementById('b3-name-w')?.value ?? s.b3NameW ?? 41);
       s.b3NameFontSize = Number(document.getElementById('b3-name-font-size')?.value) || 6.5;
+      s.b3NameAlign = document.getElementById('b3-name-align')?.value || 'left';
 
       s.b3RoleX = Number(document.getElementById('b3-role-x')?.value ?? s.b3RoleX ?? 24);
       s.b3RoleY = Number(document.getElementById('b3-role-y')?.value ?? s.b3RoleY ?? 67);
       s.b3RoleW = Number(document.getElementById('b3-role-w')?.value ?? s.b3RoleW ?? 41);
       s.b3RoleFontSize = Number(document.getElementById('b3-role-font-size')?.value) || 5.2;
+      s.b3RoleAlign = document.getElementById('b3-role-align')?.value || 'left';
 
       s.b3UnitX = Number(document.getElementById('b3-unit-x')?.value ?? s.b3UnitX ?? 24);
       s.b3UnitY = Number(document.getElementById('b3-unit-y')?.value ?? s.b3UnitY ?? 72);
       s.b3UnitW = Number(document.getElementById('b3-unit-w')?.value ?? s.b3UnitW ?? 41);
       s.b3UnitFontSize = Number(document.getElementById('b3-unit-font-size')?.value) || 4.8;
+      s.b3UnitAlign = document.getElementById('b3-unit-align')?.value || 'left';
 
       s.b3QrX = Number(document.getElementById('b3-qr-x')?.value ?? s.b3QrX ?? 67);
       s.b3QrY = Number(document.getElementById('b3-qr-y')?.value ?? s.b3QrY ?? 60);
@@ -5100,9 +5297,10 @@ const ANONYMOUS_ANIMALS = [
       document.getElementById('b3-pages-summary').textContent = `${pages.length} Halaman ${spec.shortLabel} (${chosen.length} Kartu)`;
 
       const stage = document.getElementById('b3-batch-print-stage');
+      const cropMarksHtml = '<span class="b3-crop-mark b3-crop-tl"></span><span class="b3-crop-mark b3-crop-tr"></span><span class="b3-crop-mark b3-crop-bl"></span><span class="b3-crop-mark b3-crop-br"></span>';
       stage.innerHTML = pages.map(pageCards => `
         <div class="print-sheet-page ${spec.cssClass} shadow-lg">
-          ${pageCards.map(p => `<div class="b3-card-unit">${buildSingleB3CardHtml(p)}</div>`).join('')}
+          ${pageCards.map(p => `<div class="b3-card-unit">${buildSingleB3CardHtml(p)}${cropMarksHtml}</div>`).join('')}
         </div>
       `).join('');
 
@@ -5189,9 +5387,9 @@ const ANONYMOUS_ANIMALS = [
       showToast(`Memuat foto peserta & menyiapkan PDF ${spec.shortLabel}...`, 'info');
       await inlineDrivePhotosForPrintStage(stageEl);
       const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [spec.widthMm, spec.heightMm] });
+      const pdf = new jsPDF({ orientation: spec.orientation, unit: 'mm', format: [spec.widthMm, spec.heightMm] });
       for (let i = 0; i < pageEls.length; i++) {
-        if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], 'portrait');
+        if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation);
         const canvas = await html2canvas(pageEls[i], { scale: 2, useCORS: true, allowTaint: true });
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, spec.widthMm, spec.heightMm);
       }
