@@ -363,6 +363,15 @@
           <div class="rounded-2xl overflow-hidden border border-pks-warmBorder bg-[#FFFDFB]">
             <iframe id="beranda-map-iframe" title="Peta Lokasi Kegiatan" class="w-full h-[340px] sm:h-[380px] border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src=""></iframe>
           </div>
+          <div id="peta-extra-info-box" class="hidden rounded-2xl border border-pks-warmBorder bg-[#FFFDFB] p-4 sm:p-5 space-y-3">
+            <div id="peta-extra-image-wrap" class="hidden">
+              <img id="peta-extra-image" src="" alt="Gambar / Denah Lokasi" onerror="handleCardBgImageError(this)" class="w-full max-h-[460px] object-contain rounded-xl border border-pks-warmBorder bg-white" />
+            </div>
+            <div id="peta-extra-text-wrap" class="hidden space-y-1">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-pks-orange">Informasi Tambahan Lokasi</p>
+              <div id="peta-extra-text"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1186,6 +1195,29 @@
                 <div>
                   <label class="block font-bold mb-1">Longitude Peta</label>
                   <input id="set-venue-lng" type="text" class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
+                </div>
+                <div class="md:col-span-2 pt-2 border-t border-pks-warmBorder space-y-3">
+                  <p class="font-extrabold text-pks-darkMaroon">Konten Tambahan di Panel "Buka Peta" (Gambar &amp; Teks)</p>
+                  <div class="p-3.5 rounded-2xl border border-pks-warmBorder bg-[#FFFDFB] flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div id="adm-map-extra-thumb" class="w-16 h-12 rounded-xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-[10px] font-extrabold text-pks-maroon overflow-hidden shrink-0">DENAH</div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-pks-darkMaroon">Gambar Tambahan / Denah Lokasi (Opsional)</p>
+                        <p id="adm-map-extra-status" class="text-[11px] text-pks-muted truncate">Belum ada gambar tambahan</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-pks-orange text-white hover:bg-[#D95314]">
+                        Upload Gambar
+                        <input type="file" accept="image/*" onchange="handleMapExtraImageUpload(event)" class="hidden" />
+                      </label>
+                      <button type="button" onclick="clearMapExtraImage()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Hapus</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Teks / Keterangan Tambahan di Buka Peta (Opsional)</label>
+                    <textarea id="set-map-extra-text" rows="3" placeholder="Contoh: Informasi parkir, akses lift menuju ruang sidang, atau petunjuk arah gedung..." class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]"></textarea>
+                  </div>
                 </div>
               </div>
 
@@ -2065,6 +2097,8 @@ const ANONYMOUS_ANIMALS = [
         venueAddress: 'Jl. Ki Mangunsarkoro No.36, Karangkidul, Kec. Semarang Tengah, Kota Semarang, Jawa Tengah 50136',
         lat: '-6.9921201',
         lng: '110.4297064',
+        mapExtraImageUrl: '',
+        mapExtraText: '',
         regClosedManual: false,
         regCloseDeadlineIso: '2026-12-11T23:59',
         regClosedMessage: 'Pendaftaran delegasi kolektif Rakerwil PKS Jateng 2026 telah ditutup. Hubungi Kesekretariatan DPW PKS Jateng untuk informasi lebih lanjut.',
@@ -2471,7 +2505,7 @@ const ANONYMOUS_ANIMALS = [
         const data = await res.json();
         if (data && data.success) {
           if (data.event) {
-            const allowEmptyKeys = new Set(['b3CustomBgUrl', 'headerLogoUrl', 'heroLogoUrl', 'regPrefix']);
+            const allowEmptyKeys = new Set(['b3CustomBgUrl', 'headerLogoUrl', 'heroLogoUrl', 'regPrefix', 'mapExtraImageUrl', 'mapExtraText']);
             const numericSettingKeys = new Set([
               'regDigits', 'b3PhotoX', 'b3PhotoY', 'b3PhotoW',
               'b3NameX', 'b3NameY', 'b3NameW', 'b3NameFontSize',
@@ -2579,6 +2613,37 @@ const ANONYMOUS_ANIMALS = [
         if (iframeEl.getAttribute('src') !== nextSrc) {
           iframeEl.setAttribute('src', nextSrc);
         }
+      }
+
+      const extraBox = document.getElementById('peta-extra-info-box');
+      const extraImgWrap = document.getElementById('peta-extra-image-wrap');
+      const extraImg = document.getElementById('peta-extra-image');
+      const extraTxtWrap = document.getElementById('peta-extra-text-wrap');
+      const extraTxt = document.getElementById('peta-extra-text');
+
+      const resolvedExtraImg = resolveCardBgUrl(s.mapExtraImageUrl);
+      const trimmedExtraTxt = String(s.mapExtraText || '').trim();
+
+      if (extraImgWrap && extraImg) {
+        if (resolvedExtraImg) {
+          extraImg.src = resolvedExtraImg;
+          extraImgWrap.classList.remove('hidden');
+        } else {
+          extraImg.src = '';
+          extraImgWrap.classList.add('hidden');
+        }
+      }
+      if (extraTxtWrap && extraTxt) {
+        if (trimmedExtraTxt) {
+          extraTxt.innerHTML = formatRichLinesHtml(trimmedExtraTxt, 'auto');
+          extraTxtWrap.classList.remove('hidden');
+        } else {
+          extraTxt.innerHTML = '';
+          extraTxtWrap.classList.add('hidden');
+        }
+      }
+      if (extraBox) {
+        extraBox.classList.toggle('hidden', !resolvedExtraImg && !trimmedExtraTxt);
       }
     }
 
@@ -2816,7 +2881,7 @@ const ANONYMOUS_ANIMALS = [
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF3EB] text-pks-maroon">${countKom} Peserta</span>
             </div>
             <h4 class="text-sm font-extrabold text-pks-darkMaroon">${escapeHtml(k.name)}</h4>
-            <p class="text-xs text-pks-muted line-clamp-2">${escapeHtml(k.description || '')}</p>
+            <p class="text-xs text-pks-muted leading-relaxed break-words">${escapeHtml(k.description || '')}</p>
             <p class="text-[11px] font-semibold text-pks-maroon pt-1">📍 ${escapeHtml(k.room || 'Menyesuaikan')}</p>
           </div>
         `;
@@ -4579,6 +4644,9 @@ const ANONYMOUS_ANIMALS = [
       document.getElementById('set-venue-address').value = s.venueAddress || '';
       document.getElementById('set-venue-lat').value = s.lat || '';
       document.getElementById('set-venue-lng').value = s.lng || '';
+      const mapExtraTxtEl = document.getElementById('set-map-extra-text');
+      if (mapExtraTxtEl) mapExtraTxtEl.value = s.mapExtraText || '';
+      renderAdminMapExtraThumb();
       document.getElementById('set-reg-closed-manual').checked = Boolean(s.regClosedManual);
       document.getElementById('set-reg-deadline-iso').value = s.regCloseDeadlineIso || '';
       document.getElementById('set-reg-closed-msg').value = s.regClosedMessage || '';
@@ -4640,6 +4708,63 @@ const ANONYMOUS_ANIMALS = [
       updateAvatarModeSelectionUi(appState.settings.defaultAvatarMode);
     }
 
+    function renderAdminMapExtraThumb() {
+      const thumb = document.getElementById('adm-map-extra-thumb');
+      const statusEl = document.getElementById('adm-map-extra-status');
+      const resolved = resolveCardBgUrl(appState.settings.mapExtraImageUrl);
+      if (thumb) {
+        if (resolved) {
+          thumb.innerHTML = `<img src="${resolved}" alt="Denah" onerror="handleCardBgImageError(this)" class="w-full h-full object-cover" />`;
+        } else {
+          thumb.textContent = 'DENAH';
+        }
+      }
+      if (statusEl) {
+        statusEl.textContent = resolved ? 'Gambar tambahan aktif & tampil di Buka Peta' : 'Belum ada gambar tambahan';
+      }
+    }
+
+    function handleMapExtraImageUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        appState.settings.mapExtraImageUrl = dataUrl;
+        saveState();
+        renderAdminMapExtraThumb();
+        updateBerandaMapEmbed();
+        showToast('Gambar tambahan peta diunggah. Menyimpan ke Google Drive & Sheet...', 'info');
+        try {
+          const res = await postToGas({
+            action: 'update_settings',
+            settings: { mapExtraImageUrl: dataUrl }
+          });
+          if (res && res.success && res.savedSettings && res.savedSettings.mapExtraImageUrl) {
+            appState.settings.mapExtraImageUrl = res.savedSettings.mapExtraImageUrl;
+            saveState();
+            renderAdminMapExtraThumb();
+            updateBerandaMapEmbed();
+            showToast('Gambar tambahan peta tersimpan di Google Drive & Sheet.', 'success');
+          }
+        } catch (err) {
+          showToast('Tersimpan lokal, gagal simpan ke Google Sheet: ' + err.message, 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function clearMapExtraImage() {
+      appState.settings.mapExtraImageUrl = '';
+      saveState();
+      renderAdminMapExtraThumb();
+      updateBerandaMapEmbed();
+      showToast('Gambar tambahan pada Buka Peta dihapus.', 'info');
+      try {
+        await postToGas({ action: 'update_settings', settings: { mapExtraImageUrl: '' } });
+      } catch (err) {}
+    }
+
     function handleAdminLogoUpload(key, e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -4690,6 +4815,8 @@ const ANONYMOUS_ANIMALS = [
       s.venueAddress = document.getElementById('set-venue-address').value.trim();
       s.lat = document.getElementById('set-venue-lat').value.trim();
       s.lng = document.getElementById('set-venue-lng').value.trim();
+      const mapExtraTxtEl = document.getElementById('set-map-extra-text');
+      if (mapExtraTxtEl) s.mapExtraText = mapExtraTxtEl.value.trim();
       s.regClosedManual = document.getElementById('set-reg-closed-manual').checked;
       s.regCloseDeadlineIso = document.getElementById('set-reg-deadline-iso').value;
       s.regClosedMessage = document.getElementById('set-reg-closed-msg').value.trim();
