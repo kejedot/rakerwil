@@ -2529,7 +2529,45 @@ const ANONYMOUS_ANIMALS = [
           if (Array.isArray(data.commissions) && data.commissions.length) appState.commissions = data.commissions;
           if (Array.isArray(data.announcements) && data.announcements.length) appState.announcements = data.announcements;
           if (Array.isArray(data.rundown) && data.rundown.length) appState.rundown = data.rundown;
-          if (Array.isArray(data.collectors) && data.collectors.length) appState.collectors = data.collectors;
+          if (Array.isArray(data.collectors) && data.collectors.length) {
+            const prevCollectors = Array.isArray(appState.collectors) ? appState.collectors : [];
+            const defaultQuotas = {};
+            appState.commissions.forEach(k => {
+              defaultQuotas[k.id] = Number(k.maxDelegates ?? 1);
+            });
+            appState.collectors = data.collectors.map(remoteCol => {
+              const localMatch = prevCollectors.find(lc =>
+                (remoteCol.email && lc.email && String(lc.email).toLowerCase() === String(remoteCol.email).toLowerCase()) ||
+                (remoteCol.unit && lc.unit && String(lc.unit).toLowerCase() === String(remoteCol.unit).toLowerCase())
+              );
+              const mergedQuotas = {
+                ...defaultQuotas,
+                ...(localMatch && localMatch.commissionQuotas ? localMatch.commissionQuotas : {}),
+                ...(remoteCol.commissionQuotas && typeof remoteCol.commissionQuotas === 'object' ? remoteCol.commissionQuotas : {})
+              };
+              return {
+                ...(localMatch || {}),
+                ...remoteCol,
+                commissionQuotas: mergedQuotas
+              };
+            });
+          }
+          if (appState.activeCollector) {
+            const updatedActive = appState.collectors.find(c =>
+              (appState.activeCollector.email && c.email && String(c.email).toLowerCase() === String(appState.activeCollector.email).toLowerCase()) ||
+              (appState.activeCollector.unit && c.unit && String(c.unit).toLowerCase() === String(appState.activeCollector.unit).toLowerCase())
+            );
+            if (updatedActive) {
+              appState.activeCollector = {
+                ...appState.activeCollector,
+                ...updatedActive,
+                commissionQuotas: {
+                  ...(appState.activeCollector.commissionQuotas || {}),
+                  ...(updatedActive.commissionQuotas || {})
+                }
+              };
+            }
+          }
           if (Array.isArray(data.participants)) {
             appState.participants = data.participants.map((p, i) => ({
               ...p,
@@ -2542,6 +2580,9 @@ const ANONYMOUS_ANIMALS = [
           renderBeranda();
           renderCollectorWorkspace();
           renderPanitiaWorkspace();
+          if (appState.isAdminLoggedIn && appState.activeAdminTab === 2) {
+            renderAdminCollectors();
+          }
           if (notify) showToast('Data berhasil disinkronkan dengan Google Sheet.', 'success');
         }
       } catch (err) {
@@ -4543,38 +4584,109 @@ const ANONYMOUS_ANIMALS = [
     }
 
     // --- ADMIN TAB 2: AKUN & KUOTA PENDAFTAR (GB4) ---
-    function addAdminCollectorAccount(e) {
+    const openCollectorQuotaEditorSet = new Set();
+    const collectorQuotaSyncTimers = {};
+
+    function getCollectorEffectiveQuotas(c) {
+      const result = {};
+      appState.commissions.forEach(k => {
+        result[k.id] = Number((c && c.commissionQuotas && c.commissionQuotas[k.id]) ?? k.maxDelegates ?? 1);
+      });
+      return result;
+    }
+
+    async function addAdminCollectorAccount(e) {
       e.preventDefault();
       const unit = document.getElementById('new-col-unit').value.trim();
       const level = document.getElementById('new-col-level').value;
       const email = document.getElementById('new-col-email').value.trim();
       const pass = document.getElementById('new-col-pass').value.trim() || '123456';
-      appState.collectors.push({
+      const defaultQuotas = {};
+      appState.commissions.forEach(k => {
+        defaultQuotas[k.id] = Number(k.maxDelegates ?? 1);
+      });
+      const newCol = {
         unit,
         level,
         email,
         password: pass,
-        commissionQuotas: { 'kom-1': 3, 'kom-2': 1, 'kom-3': 2, 'kom-4': 2, 'kom-5': 2, 'kom-6': 2, 'kom-7': 1, 'kom-8': 2 }
-      });
+        commissionQuotas: defaultQuotas
+      };
+      appState.collectors.push(newCol);
       saveState();
       e.target.reset();
       document.getElementById('new-col-pass').value = '123456';
       renderAdminCollectors();
       showToast(`Akun koordinator ${unit} ditambahkan.`, 'success');
+      try {
+        await postToGas({ action: 'upsert_collector', ...newCol });
+      } catch (err) {
+        console.warn('Gagal simpan koordinator ke Google Sheet:', err);
+      }
     }
 
     function toggleCollectorQuotaBox(idx) {
+      if (openCollectorQuotaEditorSet.has(idx)) {
+        openCollectorQuotaEditorSet.delete(idx);
+      } else {
+        openCollectorQuotaEditorSet.add(idx);
+      }
       const el = document.getElementById(`col-quota-editor-${idx}`);
-      if (el) el.classList.toggle('hidden');
+      if (el) el.classList.toggle('hidden', !openCollectorQuotaEditorSet.has(idx));
+    }
+
+    function syncActiveCollectorFromList(updatedCol) {
+      if (!appState.activeCollector || !updatedCol) return;
+      const sameEmail = appState.activeCollector.email && updatedCol.email &&
+        String(appState.activeCollector.email).toLowerCase() === String(updatedCol.email).toLowerCase();
+      const sameUnit = appState.activeCollector.unit && updatedCol.unit &&
+        String(appState.activeCollector.unit).toLowerCase() === String(updatedCol.unit).toLowerCase();
+      if (sameEmail || sameUnit) {
+        appState.activeCollector = {
+          ...appState.activeCollector,
+          ...updatedCol,
+          commissionQuotas: { ...(updatedCol.commissionQuotas || {}) }
+        };
+      }
+    }
+
+    function syncCollectorQuotaToSheetNow(colIdx, showSuccessToast = true) {
+      const c = appState.collectors[colIdx];
+      if (!c) return;
+      const fullQuotas = getCollectorEffectiveQuotas(c);
+      c.commissionQuotas = fullQuotas;
+      syncActiveCollectorFromList(c);
+      saveState();
+      postToGas({
+        action: 'update_collector_quotas',
+        unit: c.unit,
+        level: c.level || 'Daerah',
+        email: c.email,
+        password: c.password || '123456',
+        commissionQuotas: fullQuotas
+      }).then(res => {
+        if (showSuccessToast && res && res.success) {
+          showToast(`Kuota ${c.unit} tersimpan & tersinkron ke Google Sheet.`, 'success');
+        }
+      }).catch(err => {
+        console.warn('Gagal sinkron kuota ke Google Sheet:', err);
+      });
     }
 
     function updateCollectorQuotaValue(colIdx, komId, val) {
       const c = appState.collectors[colIdx];
       if (!c) return;
-      if (!c.commissionQuotas) c.commissionQuotas = {};
+      c.commissionQuotas = getCollectorEffectiveQuotas(c);
       c.commissionQuotas[komId] = Math.max(0, Number(val) || 0);
+      syncActiveCollectorFromList(c);
       saveState();
       renderAdminCollectors();
+      renderCollectorWorkspace();
+
+      clearTimeout(collectorQuotaSyncTimers[colIdx]);
+      collectorQuotaSyncTimers[colIdx] = setTimeout(() => {
+        syncCollectorQuotaToSheetNow(colIdx, true);
+      }, 450);
     }
 
     function changeCollectorPasswordPrompt(colIdx) {
@@ -4583,8 +4695,10 @@ const ANONYMOUS_ANIMALS = [
       const nextPass = prompt(`Masukkan kata sandi baru untuk ${c.unit} (${c.email}):`, c.password || '123456');
       if (nextPass && nextPass.trim().length >= 4) {
         c.password = nextPass.trim();
+        syncActiveCollectorFromList(c);
         saveState();
         showToast(`Kata sandi ${c.unit} diperbarui.`, 'success');
+        postToGas({ action: 'update_collector_password', email: c.email, newPassword: c.password });
       }
     }
 
@@ -4593,8 +4707,10 @@ const ANONYMOUS_ANIMALS = [
       if (headingEl) headingEl.textContent = `Daftar Akun Pendaftar Kolektif (${appState.collectors.length})`;
 
       document.getElementById('admin-collectors-list').innerHTML = appState.collectors.map((c, idx) => {
-        const totalQuota = Object.values(c.commissionQuotas || {}).reduce((a, b) => a + Number(b || 0), 0);
-        const isWilayah = c.level === 'Wilayah';
+        const effectiveQuotas = getCollectorEffectiveQuotas(c);
+        const totalQuota = Object.values(effectiveQuotas).reduce((a, b) => a + Number(b || 0), 0);
+        const isWilayah = String(c.level || '').toLowerCase() === 'wilayah';
+        const isExpanded = openCollectorQuotaEditorSet.has(idx);
         return `
           <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -4608,23 +4724,31 @@ const ANONYMOUS_ANIMALS = [
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="toggleCollectorQuotaBox(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">
-                  Atur Kuota per Komisi
+                  ${isExpanded ? 'Tutup Pengaturan Kuota' : 'Atur Kuota per Komisi'}
                 </button>
                 <button type="button" onclick="changeCollectorPasswordPrompt(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">
                   Ganti Password
                 </button>
               </div>
             </div>
-            <div id="col-quota-editor-${idx}" class="hidden pt-3 border-t border-pks-warmBorder grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-              ${appState.commissions.map((k, kIdx) => {
-                const qVal = Number((c.commissionQuotas && c.commissionQuotas[k.id]) ?? k.maxDelegates ?? 1);
-                return `
-                  <div class="p-2.5 rounded-xl bg-[#FFFDFB] border border-pks-warmBorder">
-                    <label class="block font-bold text-pks-darkMaroon truncate">K${kIdx + 1}: ${escapeHtml(k.name)}</label>
-                    <input type="number" min="0" max="30" value="${qVal}" onchange="updateCollectorQuotaValue(${idx}, '${k.id}', this.value)" class="mt-1 w-full px-2.5 py-1 rounded-lg border border-[#E5CEBC] font-bold" />
-                  </div>
-                `;
-              }).join('')}
+            <div id="col-quota-editor-${idx}" class="${isExpanded ? '' : 'hidden'} pt-3 border-t border-pks-warmBorder space-y-3 text-xs">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                ${appState.commissions.map((k, kIdx) => {
+                  const qVal = effectiveQuotas[k.id];
+                  return `
+                    <div class="p-2.5 rounded-xl bg-[#FFFDFB] border border-pks-warmBorder">
+                      <label class="block font-bold text-pks-darkMaroon truncate">K${kIdx + 1}: ${escapeHtml(k.name)}</label>
+                      <input type="number" min="0" max="50" value="${qVal}" oninput="updateCollectorQuotaValue(${idx}, '${k.id}', this.value)" onchange="updateCollectorQuotaValue(${idx}, '${k.id}', this.value)" class="mt-1 w-full px-2.5 py-1 rounded-lg border border-[#E5CEBC] font-bold" />
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] text-pks-muted">Perubahan kuota otomatis tersimpan &amp; tersinkron ke Google Sheet.</span>
+                <button type="button" onclick="syncCollectorQuotaToSheetNow(${idx}, true)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314]">
+                  Simpan Kuota ${escapeHtml(c.unit)}
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -5001,11 +5125,18 @@ const ANONYMOUS_ANIMALS = [
       `).join('');
     }
 
-    function saveAdminCommissions() {
+    async function saveAdminCommissions() {
       saveState();
       renderBeranda();
       renderPanitiaMateriList();
+      renderAdminCollectors();
+      renderCollectorWorkspace();
       showToast('Komisi, Ruangan Sidang & Kuota Standar disimpan.', 'success');
+      try {
+        await postToGas({ action: 'update_commissions', commissions: appState.commissions });
+      } catch (err) {
+        console.warn('Gagal simpan komisi ke Google Sheet:', err);
+      }
     }
 
     function renderAdminFormRequirements() {
@@ -5551,6 +5682,11 @@ const ANONYMOUS_ANIMALS = [
       closeBerandaDetailPanel();
       startCountdownTimer();
       syncAllDataFromGoogleSheet(false);
+      setInterval(() => {
+        if (appState.activeCollector || appState.activePage === 'kolektif') {
+          syncAllDataFromGoogleSheet(false);
+        }
+      }, 15000);
     };
   </script>
 </body>
