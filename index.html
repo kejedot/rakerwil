@@ -1391,6 +1391,13 @@
                   </div>
                   <input id="chk-show-materi-panitia" type="checkbox" class="w-4 h-4 accent-pks-orange" />
                 </label>
+                <label class="md:col-span-2 p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
+                  <div>
+                    <p class="font-bold text-pks-darkMaroon">Tampilkan Jenjang Anggota di Kartu Peserta (View / Hidden)</p>
+                    <p class="text-[11px] text-pks-muted">Jika dicentang (View), jenjang anggota (mis. Anggota Ahli / Dewasa / Madya) ditampilkan pada Kartu Delegasi Resmi &amp; Pratinjau Kartu.</p>
+                  </div>
+                  <input id="chk-show-jenjang-in-card" type="checkbox" onchange="toggleShowJenjangInCard(this.checked)" class="w-4 h-4 accent-pks-orange" />
+                </label>
                 <div>
                   <label class="block font-bold mb-1">URL Video Pengantar YouTube</label>
                   <input id="set-materi-video" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
@@ -2000,8 +2007,16 @@ const ANONYMOUS_ANIMALS = [
       imgEl.src = getDefaultParticipantAvatar(imgEl.dataset.fallbackSeed || imgEl.getAttribute('alt') || 'Peserta');
     }
 
+    function isJenjangVisibleOnCard() {
+      const val = appState && appState.settings ? appState.settings.showJenjangInCard : true;
+      return val !== false && String(val).toLowerCase() !== 'false';
+    }
+
     function formatRoleSummary(p) {
-      const parts = [p.jabatan, p.bidang, p.jenjang]
+      const fields = isJenjangVisibleOnCard()
+        ? [p.jabatan, p.bidang, p.jenjang]
+        : [p.jabatan, p.bidang];
+      const parts = fields
         .map(v => String(v || '').trim())
         .filter(v => v && v !== '-');
       return parts.length ? parts.join(' - ') : '-';
@@ -2206,6 +2221,7 @@ const ANONYMOUS_ANIMALS = [
         defaultAvatarMode: 'animal',
         showMateriInKolektif: false,
         showMateriInPanitia: false,
+        showJenjangInCard: true,
         materiVideoUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
         materiAllExcelUrl: '',
         b3CustomBgUrl: '',
@@ -2926,7 +2942,8 @@ const ANONYMOUS_ANIMALS = [
       }
 
       const userLogs = appState.attendanceLogs.filter(l => l.regId === p.regId);
-      const roleSummary = [p.jabatan, p.bidang, p.jenjang].filter(Boolean).join(' - ');
+      const roleSummaryFields = isJenjangVisibleOnCard() ? [p.jabatan, p.bidang, p.jenjang] : [p.jabatan, p.bidang];
+      const roleSummary = roleSummaryFields.map(v => String(v || '').trim()).filter(v => v && v !== '-').join(' - ');
 
       return `
         <div id="printable-single-card-zone" class="rounded-3xl border border-[#E6CFC0] bg-white overflow-hidden shadow-lg">
@@ -5251,9 +5268,19 @@ const ANONYMOUS_ANIMALS = [
     }
 
     // --- ADMIN TAB 5: KOMISI, RUANGAN & FORM (GB7) ---
+    function toggleShowJenjangInCard(checked) {
+      appState.settings.showJenjangInCard = Boolean(checked);
+      saveState();
+      if (appState.activePage === 'kartu') renderParticipantCardLookup();
+      renderCollectorWorkspace();
+      renderPanitiaInputHistory();
+    }
+
     function initAdminCommissionsAndFormTab() {
       document.getElementById('chk-show-materi-kolektif').checked = Boolean(appState.settings.showMateriInKolektif);
       document.getElementById('chk-show-materi-panitia').checked = Boolean(appState.settings.showMateriInPanitia);
+      const chkJenjang = document.getElementById('chk-show-jenjang-in-card');
+      if (chkJenjang) chkJenjang.checked = isJenjangVisibleOnCard();
       document.getElementById('set-materi-video').value = appState.settings.materiVideoUrl || '';
       document.getElementById('set-materi-all-excel').value = appState.settings.materiAllExcelUrl || '';
       renderAdminCommissionsEditor();
@@ -5276,6 +5303,8 @@ const ANONYMOUS_ANIMALS = [
     function saveMateriVisibilitySettings() {
       appState.settings.showMateriInKolektif = document.getElementById('chk-show-materi-kolektif').checked;
       appState.settings.showMateriInPanitia = document.getElementById('chk-show-materi-panitia').checked;
+      const chkJenjang = document.getElementById('chk-show-jenjang-in-card');
+      if (chkJenjang) appState.settings.showJenjangInCard = chkJenjang.checked;
       appState.settings.materiVideoUrl = document.getElementById('set-materi-video').value.trim();
       const rawExcel = document.getElementById('set-materi-all-excel').value.trim();
       if (rawExcel && !rawExcel.startsWith('data:')) {
@@ -5284,7 +5313,9 @@ const ANONYMOUS_ANIMALS = [
       saveState();
       applyBrandingAndMateriVisibility();
       renderPanitiaMateriList();
-      showToast('Pengaturan tampilan tombol Materi Sidang Komisi & Media disimpan.', 'success');
+      if (appState.activePage === 'kartu') renderParticipantCardLookup();
+      showToast('Pengaturan tampilan & visibilitas kartu disimpan.', 'success');
+      postToGas({ action: 'update_settings', settings: { showJenjangInCard: appState.settings.showJenjangInCard } });
     }
 
     function renderAdminCommissionsEditor() {
