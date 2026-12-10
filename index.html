@@ -2659,11 +2659,11 @@ const ANONYMOUS_ANIMALS = [
             announcements: Array.isArray(parsed.announcements) ? parsed.announcements : appState.announcements,
             rundown: Array.isArray(parsed.rundown) ? parsed.rundown : appState.rundown
           };
-          appState.participants = appState.participants.map(p => (
-            p && String(p.jenjang || '').trim().toLowerCase() === 'anggota pelopor'
-              ? { ...p, jenjang: 'Anggota Ahli' }
-              : p
-          ));
+          appState.participants = appState.participants.map(p => {
+            if (!p || String(p.jenjang || '').trim().toLowerCase() !== 'anggota pelopor') return p;
+            const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
+            return { ...p, jenjang: isWilayahItem ? '' : 'Anggota Ahli' };
+          });
         }
       } catch (e) {
         console.warn('Gagal memuat state lokal:', e);
@@ -2786,7 +2786,11 @@ const ANONYMOUS_ANIMALS = [
           if (Array.isArray(data.participants)) {
             appState.participants = data.participants.map((p, i) => {
               const rawJenjang = String(p.jenjang || '').trim();
-              const cleanJenjang = rawJenjang.toLowerCase() === 'anggota pelopor' ? 'Anggota Ahli' : rawJenjang;
+              const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
+              let cleanJenjang = rawJenjang;
+              if (rawJenjang.toLowerCase() === 'anggota pelopor') {
+                cleanJenjang = isWilayahItem ? '' : 'Anggota Ahli';
+              }
               return {
                 ...p,
                 jenjang: cleanJenjang,
@@ -3722,7 +3726,7 @@ const ANONYMOUS_ANIMALS = [
           regId: '',
           name: d.name.trim(),
           gender: d.gender || 'Laki-laki',
-          jenjang: d.jenjang || 'Anggota Ahli',
+          jenjang: String(d.jenjang || '').trim() || ((col.level || 'Daerah') === 'Wilayah' ? '' : 'Anggota Ahli'),
           level: col.level || 'Daerah',
           unit: col.unit,
           commissionId: d.commissionId,
@@ -4245,7 +4249,7 @@ const ANONYMOUS_ANIMALS = [
         regId: isVerified ? generateOfficialRegId() : '',
         name: document.getElementById('pan-name').value.trim(),
         gender: document.getElementById('pan-gender').value || 'Laki-laki',
-        jenjang: document.getElementById('pan-jenjang').value || 'Anggota Ahli',
+        jenjang: String(document.getElementById('pan-jenjang').value || '').trim() || ((document.getElementById('pan-level').value || 'Daerah') === 'Wilayah' ? '' : 'Anggota Ahli'),
         level: document.getElementById('pan-level').value,
         unit: document.getElementById('pan-unit').value,
         commissionId: komObj.id,
@@ -4341,7 +4345,7 @@ const ANONYMOUS_ANIMALS = [
               regId: '',
               name,
               gender: String(r.Jenis_Kelamin || 'Laki-laki'),
-              jenjang: String(r.Jenjang_Anggota || 'Anggota Ahli'),
+              jenjang: String(r.Jenjang_Anggota || '').trim() || (String(r.Tingkat_Delegasi || 'Daerah').trim().toLowerCase() === 'wilayah' ? '' : 'Anggota Ahli'),
               level: String(r.Tingkat_Delegasi || 'Daerah'),
               unit: String(r.Asal_DPD_Unit || 'DPD Kota Semarang'),
               commissionId: komObj.id,
