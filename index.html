@@ -2615,6 +2615,10 @@ const ANONYMOUS_ANIMALS = [
           if (appState.isAdminLoggedIn && appState.activeAdminTab === 2) {
             renderAdminCollectors();
           }
+          if (appState.isAdminLoggedIn && appState.activeAdminTab === 4) {
+            renderAdminAnnouncements();
+            renderAdminRundown();
+          }
           if (notify) showToast('Data berhasil disinkronkan dengan Google Sheet.', 'success');
         }
       } catch (err) {
@@ -5044,7 +5048,7 @@ const ANONYMOUS_ANIMALS = [
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-extrabold text-pks-darkMaroon">Pengumuman #${idx + 1}</span>
             <div class="flex items-center gap-2">
-              <select onchange="appState.announcements[${idx}].listStyle=this.value; saveState();" class="px-2.5 py-1 rounded-lg border border-[#E5CEBC] bg-white font-semibold">
+              <select onchange="appState.announcements[${idx}].listStyle=this.value; saveState(); renderBeranda();" class="px-2.5 py-1 rounded-lg border border-[#E5CEBC] bg-white font-semibold">
                 <option value="auto" ${(a.listStyle || 'auto') === 'auto' ? 'selected' : ''}>Format: Otomatis</option>
                 <option value="number" ${a.listStyle === 'number' ? 'selected' : ''}>Numbering Angka (1, 2, 3)</option>
                 <option value="alpha" ${a.listStyle === 'alpha' ? 'selected' : ''}>Numbering Huruf (a, b, c)</option>
@@ -5054,10 +5058,10 @@ const ANONYMOUS_ANIMALS = [
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input type="text" value="${escapeHtml(a.title)}" onchange="appState.announcements[${idx}].title=this.value; saveState();" placeholder="Judul Pengumuman" class="sm:col-span-2 px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-semibold" />
-            <input type="text" value="${escapeHtml(a.date)}" onchange="appState.announcements[${idx}].date=this.value; saveState();" placeholder="Tanggal" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+            <input type="text" value="${escapeHtml(a.title)}" oninput="appState.announcements[${idx}].title=this.value; saveState(); renderBeranda();" onchange="appState.announcements[${idx}].title=this.value; saveState(); renderBeranda();" placeholder="Judul Pengumuman" class="sm:col-span-2 px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-semibold" />
+            <input type="text" value="${escapeHtml(a.date)}" oninput="appState.announcements[${idx}].date=this.value; saveState(); renderBeranda();" onchange="appState.announcements[${idx}].date=this.value; saveState(); renderBeranda();" placeholder="Tanggal" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
           </div>
-          <textarea rows="3" onchange="appState.announcements[${idx}].body=this.value; saveState();" placeholder="Isi pengumuman (pisahkan tiap poin dengan baris baru)" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">${escapeHtml(a.body)}</textarea>
+          <textarea rows="3" oninput="appState.announcements[${idx}].body=this.value; saveState(); renderBeranda();" onchange="appState.announcements[${idx}].body=this.value; saveState(); renderBeranda();" placeholder="Isi pengumuman (pisahkan tiap poin dengan baris baru)" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">${escapeHtml(a.body)}</textarea>
         </div>
       `).join('');
     }
@@ -5066,12 +5070,14 @@ const ANONYMOUS_ANIMALS = [
       appState.announcements.push({ id: 'ann-' + Date.now(), title: '', date: '20 Desember 2026', body: '', listStyle: 'auto' });
       saveState();
       renderAdminAnnouncements();
+      renderBeranda();
     }
 
     function removeAdminAnnouncement(idx) {
       appState.announcements.splice(idx, 1);
       saveState();
       renderAdminAnnouncements();
+      renderBeranda();
     }
 
     function renderAdminRundown() {
@@ -5080,7 +5086,7 @@ const ANONYMOUS_ANIMALS = [
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-extrabold text-pks-darkMaroon">Sesi #${idx + 1}</span>
             <div class="flex items-center gap-2">
-              <select onchange="appState.rundown[${idx}].listStyle=this.value; saveState();" class="px-2.5 py-1 rounded-lg border border-[#E5CEBC] bg-white font-semibold">
+              <select onchange="appState.rundown[${idx}].listStyle=this.value; saveState(); renderBeranda();" class="px-2.5 py-1 rounded-lg border border-[#E5CEBC] bg-white font-semibold">
                 <option value="auto" ${(r.listStyle || 'auto') === 'auto' ? 'selected' : ''}>Format: Otomatis</option>
                 <option value="number" ${r.listStyle === 'number' ? 'selected' : ''}>Numbering Angka (1, 2, 3)</option>
                 <option value="alpha" ${r.listStyle === 'alpha' ? 'selected' : ''}>Numbering Huruf (a, b, c)</option>
@@ -5090,10 +5096,10 @@ const ANONYMOUS_ANIMALS = [
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" value="${escapeHtml(r.time)}" onchange="appState.rundown[${idx}].time=this.value; saveState();" placeholder="Jam Sesi (mis. 08.00 - 09.00)" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-semibold" />
-            <input type="text" value="${escapeHtml(r.pic)}" onchange="appState.rundown[${idx}].pic=this.value; saveState();" placeholder="Penanggung Jawab (PIC)" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+            <input type="text" value="${escapeHtml(r.time)}" oninput="appState.rundown[${idx}].time=this.value; saveState(); renderBeranda();" onchange="appState.rundown[${idx}].time=this.value; saveState(); renderBeranda();" placeholder="Jam Sesi (mis. 08.00 - 09.00)" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-semibold" />
+            <input type="text" value="${escapeHtml(r.pic)}" oninput="appState.rundown[${idx}].pic=this.value; saveState(); renderBeranda();" onchange="appState.rundown[${idx}].pic=this.value; saveState(); renderBeranda();" placeholder="Penanggung Jawab (PIC)" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
           </div>
-          <textarea rows="3" onchange="appState.rundown[${idx}].title=this.value; saveState();" placeholder="Nama agenda / rincian sesi" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">${escapeHtml(r.title)}</textarea>
+          <textarea rows="3" oninput="appState.rundown[${idx}].title=this.value; saveState(); renderBeranda();" onchange="appState.rundown[${idx}].title=this.value; saveState(); renderBeranda();" placeholder="Nama agenda / rincian sesi" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">${escapeHtml(r.title)}</textarea>
         </div>
       `).join('');
     }
@@ -5102,18 +5108,36 @@ const ANONYMOUS_ANIMALS = [
       appState.rundown.push({ time: '13.00 - 14.00', title: '', pic: 'Panitia Acara', listStyle: 'auto' });
       saveState();
       renderAdminRundown();
+      renderBeranda();
     }
 
     function removeAdminRundown(idx) {
       appState.rundown.splice(idx, 1);
       saveState();
       renderAdminRundown();
+      renderBeranda();
     }
 
-    function saveAdminAnnouncementsAndRundown() {
+    async function saveAdminAnnouncementsAndRundown() {
       saveState();
       renderBeranda();
-      showToast('Pengumuman & Rundown berhasil disimpan.', 'success');
+      showToast('Menyimpan Pengumuman & Rundown ke Beranda dan Google Sheet...', 'info');
+      try {
+        const res = await postToGas({
+          action: 'update_announcements_and_rundown',
+          announcements: appState.announcements,
+          rundown: appState.rundown
+        });
+        if (res && res.success) {
+          showToast('Pengumuman & Rundown berhasil diperbarui di Beranda dan Google Sheet.', 'success');
+        } else if (res && res.offline) {
+          showToast('Pengumuman & Rundown berhasil diperbarui di Beranda (mode lokal).', 'success');
+        } else {
+          showToast('Beranda diperbarui, namun gagal sinkron ke Google Sheet: ' + (res && res.message ? res.message : ''), 'error');
+        }
+      } catch (err) {
+        showToast('Beranda diperbarui, gagal sinkron ke Google Sheet: ' + err.message, 'error');
+      }
     }
 
     // --- ADMIN TAB 5: KOMISI, RUANGAN & FORM (GB7) ---
