@@ -2659,6 +2659,11 @@ const ANONYMOUS_ANIMALS = [
             announcements: Array.isArray(parsed.announcements) ? parsed.announcements : appState.announcements,
             rundown: Array.isArray(parsed.rundown) ? parsed.rundown : appState.rundown
           };
+          appState.participants = appState.participants.map(p => (
+            p && String(p.jenjang || '').trim().toLowerCase() === 'anggota pelopor'
+              ? { ...p, jenjang: 'Anggota Ahli' }
+              : p
+          ));
         }
       } catch (e) {
         console.warn('Gagal memuat state lokal:', e);
@@ -2779,11 +2784,16 @@ const ANONYMOUS_ANIMALS = [
             }
           }
           if (Array.isArray(data.participants)) {
-            appState.participants = data.participants.map((p, i) => ({
-              ...p,
-              internalId: p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
-              regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
-            }));
+            appState.participants = data.participants.map((p, i) => {
+              const rawJenjang = String(p.jenjang || '').trim();
+              const cleanJenjang = rawJenjang.toLowerCase() === 'anggota pelopor' ? 'Anggota Ahli' : rawJenjang;
+              return {
+                ...p,
+                jenjang: cleanJenjang,
+                internalId: p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
+                regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
+              };
+            });
           }
           saveState();
           applyBrandingAndMateriVisibility();
@@ -3712,7 +3722,7 @@ const ANONYMOUS_ANIMALS = [
           regId: '',
           name: d.name.trim(),
           gender: d.gender || 'Laki-laki',
-          jenjang: d.jenjang || 'Anggota Pelopor',
+          jenjang: d.jenjang || 'Anggota Ahli',
           level: col.level || 'Daerah',
           unit: col.unit,
           commissionId: d.commissionId,
@@ -4235,7 +4245,7 @@ const ANONYMOUS_ANIMALS = [
         regId: isVerified ? generateOfficialRegId() : '',
         name: document.getElementById('pan-name').value.trim(),
         gender: document.getElementById('pan-gender').value || 'Laki-laki',
-        jenjang: document.getElementById('pan-jenjang').value || 'Anggota Pelopor',
+        jenjang: document.getElementById('pan-jenjang').value || 'Anggota Ahli',
         level: document.getElementById('pan-level').value,
         unit: document.getElementById('pan-unit').value,
         commissionId: komObj.id,
@@ -4299,7 +4309,7 @@ const ANONYMOUS_ANIMALS = [
       if (typeof XLSX === 'undefined') return;
       const rows = [
         ['Nama_Lengkap', 'Jenis_Kelamin', 'Jenjang_Anggota', 'Tingkat_Delegasi', 'Asal_DPD_Unit', 'Komisi', 'Bidang', 'Jabatan', 'No_HP', 'Email'],
-        ['Contoh Nama Peserta', 'Laki-laki', 'Anggota Pelopor', 'Daerah', 'DPD Kota Semarang', 'Komisi Struktur dan Kapital', 'DPD', 'Ketua DPD', '081234567890', 'contoh@pksjateng.id']
+        ['Contoh Nama Peserta', 'Laki-laki', 'Anggota Ahli', 'Daerah', 'DPD Kota Semarang', 'Komisi Struktur dan Kapital', 'DPD', 'Ketua DPD', '081234567890', 'contoh@pksjateng.id']
       ];
       const ws = XLSX.utils.aoa_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -4331,7 +4341,7 @@ const ANONYMOUS_ANIMALS = [
               regId: '',
               name,
               gender: String(r.Jenis_Kelamin || 'Laki-laki'),
-              jenjang: String(r.Jenjang_Anggota || 'Anggota Pelopor'),
+              jenjang: String(r.Jenjang_Anggota || 'Anggota Ahli'),
               level: String(r.Tingkat_Delegasi || 'Daerah'),
               unit: String(r.Asal_DPD_Unit || 'DPD Kota Semarang'),
               commissionId: komObj.id,
