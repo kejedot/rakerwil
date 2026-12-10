@@ -1429,12 +1429,29 @@
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-pks-warmBorder space-y-3">
-              <div>
-                <h4 class="text-sm font-extrabold text-pks-darkMaroon">Pengaturan Kelengkapan Isian Formulir Peserta</h4>
-                <p class="text-xs text-pks-muted">Tentukan kolom mana saja yang wajib diisi (*) dan mana yang opsional.</p>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-pks-warmBorder space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-sm font-extrabold text-pks-darkMaroon">Pengaturan Kelengkapan Isian Formulir Peserta</h4>
+                  <p class="text-xs text-pks-muted">Bedakan kolom mana saja yang wajib diisi (*) dan mana yang opsional khusus untuk <strong>Tingkat Daerah (DPD)</strong> maupun <strong>Tingkat Wilayah (DPW)</strong>.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-[#FFFDFB] border border-[#E5CEBC] p-1 text-xs font-bold">
+                  <button type="button" id="btn-req-level-daerah" onclick="switchFormReqLevelTab('Daerah')" class="px-3.5 py-1.5 rounded-lg bg-pks-orange text-white transition">Daerah (DPD)</button>
+                  <button type="button" id="btn-req-level-wilayah" onclick="switchFormReqLevelTab('Wilayah')" class="px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition">Wilayah (DPW)</button>
+                </div>
               </div>
-              <div id="admin-form-requirements" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+
+              <div id="admin-form-requirements-daerah-box" class="space-y-2">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-pks-orange">Kelengkapan Isian — Tingkat Daerah (DPD Kab/Kota)</p>
+                <div id="admin-form-requirements-daerah" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+              </div>
+
+              <div id="admin-form-requirements-wilayah-box" class="hidden space-y-2">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-purple-800">Kelengkapan Isian — Tingkat Wilayah (DPW / Undangan)</p>
+                <div id="admin-form-requirements-wilayah" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+              </div>
+
+              <div id="admin-form-requirements" class="hidden"></div>
               <div class="flex justify-end">
                 <button type="button" onclick="saveFormRequirements()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Simpan Pengaturan Isian Wajib</button>
               </div>
@@ -2195,6 +2212,30 @@ const ANONYMOUS_ANIMALS = [
         photo: true,
         suratTugas: true
       },
+      requiredFieldsByLevel: {
+        Daerah: {
+          name: true,
+          gender: true,
+          jenjang: true,
+          bidang: true,
+          jabatan: true,
+          phone: true,
+          email: true,
+          photo: true,
+          suratTugas: true
+        },
+        Wilayah: {
+          name: true,
+          gender: true,
+          jenjang: true,
+          bidang: true,
+          jabatan: true,
+          phone: true,
+          email: true,
+          photo: true,
+          suratTugas: false
+        }
+      },
       settings: {
         tagline: 'PKS MENDENGAR, BERGERAK, BERDAMPAK',
         title: 'Menuju Rakerwil PKS Jateng 2026',
@@ -2599,6 +2640,17 @@ const ANONYMOUS_ANIMALS = [
             ...parsed,
             settings: { ...appState.settings, ...(parsed.settings || {}) },
             requiredFieldsConfig: { ...appState.requiredFieldsConfig, ...(parsed.requiredFieldsConfig || {}) },
+            requiredFieldsByLevel: {
+              Daerah: {
+                ...appState.requiredFieldsByLevel.Daerah,
+                ...(parsed.requiredFieldsConfig || {}),
+                ...((parsed.requiredFieldsByLevel && parsed.requiredFieldsByLevel.Daerah) || {})
+              },
+              Wilayah: {
+                ...appState.requiredFieldsByLevel.Wilayah,
+                ...((parsed.requiredFieldsByLevel && parsed.requiredFieldsByLevel.Wilayah) || {})
+              }
+            },
             commissions: Array.isArray(parsed.commissions) && parsed.commissions.length ? parsed.commissions : appState.commissions,
             collectors: rawCollectors.map(normalizeCollectorQuotaState),
             activeCollector: parsed.activeCollector ? normalizeCollectorQuotaState(parsed.activeCollector) : null,
@@ -3613,8 +3665,43 @@ const ANONYMOUS_ANIMALS = [
       }
       const filledDrafts = filledEntries.map(([, d]) => d);
 
-      if (col.level !== 'Wilayah' && !collectorSuratTugasDataUrl) {
-        showToast('Harap unggah Surat Tugas Kolektif (PDF) untuk tingkat Daerah terlebih dahulu.', 'error');
+      const activeLevelKey = col.level === 'Wilayah' ? 'Wilayah' : 'Daerah';
+      const levelReq = getLevelRequiredFields(activeLevelKey);
+
+      for (const [slotKey, d] of filledEntries) {
+        const pLabel = d.name.trim();
+        if (levelReq.gender && !String(d.gender || '').trim()) {
+          showToast(`Jenis kelamin wajib diisi untuk peserta ${pLabel} (${activeLevelKey}).`, 'error');
+          return;
+        }
+        if (levelReq.jenjang && !String(d.jenjang || '').trim()) {
+          showToast(`Jenjang anggota wajib diisi untuk peserta ${pLabel} (${activeLevelKey}).`, 'error');
+          return;
+        }
+        if (levelReq.bidang && !String(d.bidang || '').trim()) {
+          showToast(`Bidang wajib diisi untuk peserta ${pLabel} (${activeLevelKey}).`, 'error');
+          return;
+        }
+        if (levelReq.jabatan && !String(d.jabatan || '').trim()) {
+          showToast(`Jabatan wajib diisi untuk peserta ${pLabel} (${activeLevelKey}).`, 'error');
+          return;
+        }
+        if (levelReq.phone && !String(d.phone || '').trim()) {
+          showToast(`Nomor HP / WhatsApp wajib diisi untuk peserta ${pLabel} (${activeLevelKey}).`, 'error');
+          return;
+        }
+        if (levelReq.email && !String(d.email || '').trim()) {
+          showToast(`Alamat email wajib diisi untuk peserta ${pLabel} (${activeLevelKey}).`, 'error');
+          return;
+        }
+        if (levelReq.photo && !String(d.photoDataUrl || '').trim()) {
+          showToast(`Foto resmi wajib diunggah untuk peserta ${pLabel} (${activeLevelKey}).`, 'error');
+          return;
+        }
+      }
+
+      if (levelReq.suratTugas && !collectorSuratTugasDataUrl) {
+        showToast(`Harap unggah Surat Tugas Kolektif (PDF) untuk tingkat ${activeLevelKey} terlebih dahulu.`, 'error');
         return;
       }
 
@@ -4098,6 +4185,48 @@ const ANONYMOUS_ANIMALS = [
       if (selectedBidang === 'Lainnya' && !customBidang) {
         showToast('Tuliskan nama bidang pada kolom Lainnya.', 'error');
         document.getElementById('pan-bidang-lainnya').focus();
+        return;
+      }
+
+      const panLevelKey = (document.getElementById('pan-level').value === 'Wilayah') ? 'Wilayah' : 'Daerah';
+      const panLevelReq = getLevelRequiredFields(panLevelKey);
+      const panGenderVal = document.getElementById('pan-gender').value;
+      const panJenjangVal = document.getElementById('pan-jenjang').value;
+      const panBidangVal = document.getElementById('pan-bidang').value;
+      const panJabatanVal = document.getElementById('pan-jabatan').value;
+      const panPhoneVal = document.getElementById('pan-phone').value.trim();
+      const panEmailVal = document.getElementById('pan-email').value.trim();
+
+      if (panLevelReq.gender && !panGenderVal) {
+        showToast(`Jenis kelamin wajib diisi untuk tingkat ${panLevelKey}.`, 'error');
+        return;
+      }
+      if (panLevelReq.jenjang && !panJenjangVal) {
+        showToast(`Jenjang anggota wajib diisi untuk tingkat ${panLevelKey}.`, 'error');
+        return;
+      }
+      if (panLevelReq.bidang && !panBidangVal) {
+        showToast(`Bidang wajib diisi untuk tingkat ${panLevelKey}.`, 'error');
+        return;
+      }
+      if (panLevelReq.jabatan && !panJabatanVal) {
+        showToast(`Jabatan wajib diisi untuk tingkat ${panLevelKey}.`, 'error');
+        return;
+      }
+      if (panLevelReq.phone && !panPhoneVal) {
+        showToast(`Nomor HP / WhatsApp wajib diisi untuk tingkat ${panLevelKey}.`, 'error');
+        return;
+      }
+      if (panLevelReq.email && !panEmailVal) {
+        showToast(`Alamat email peserta wajib diisi untuk tingkat ${panLevelKey}.`, 'error');
+        return;
+      }
+      if (panLevelReq.photo && !panitiaDraftPhotoDataUrl) {
+        showToast(`Foto resmi peserta wajib diunggah untuk tingkat ${panLevelKey}.`, 'error');
+        return;
+      }
+      if (panLevelReq.suratTugas && !panitiaDraftPdfDataUrl) {
+        showToast(`Surat Tugas (PDF) wajib diunggah untuk tingkat ${panLevelKey}.`, 'error');
         return;
       }
 
@@ -5381,26 +5510,99 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
-    function renderAdminFormRequirements() {
-      const box = document.getElementById('admin-form-requirements');
-      if (!box) return;
-      box.innerHTML = FORM_FIELDS_META.map(f => {
-        const checked = Boolean(appState.requiredFieldsConfig[f.key]);
+    let activeFormReqLevelTab = 'Daerah';
+
+    function getLevelRequiredFields(levelKey) {
+      const k = levelKey === 'Wilayah' ? 'Wilayah' : 'Daerah';
+      const base = (appState.requiredFieldsByLevel && appState.requiredFieldsByLevel[k]) || appState.requiredFieldsConfig || {};
+      return {
+        name: true,
+        gender: base.gender !== undefined ? Boolean(base.gender) : true,
+        jenjang: base.jenjang !== undefined ? Boolean(base.jenjang) : true,
+        bidang: base.bidang !== undefined ? Boolean(base.bidang) : true,
+        jabatan: base.jabatan !== undefined ? Boolean(base.jabatan) : true,
+        phone: base.phone !== undefined ? Boolean(base.phone) : true,
+        email: base.email !== undefined ? Boolean(base.email) : true,
+        photo: base.photo !== undefined ? Boolean(base.photo) : true,
+        suratTugas: base.suratTugas !== undefined ? Boolean(base.suratTugas) : (k === 'Daerah')
+      };
+    }
+
+    function switchFormReqLevelTab(levelKey) {
+      activeFormReqLevelTab = levelKey === 'Wilayah' ? 'Wilayah' : 'Daerah';
+      const btnD = document.getElementById('btn-req-level-daerah');
+      const btnW = document.getElementById('btn-req-level-wilayah');
+      const boxD = document.getElementById('admin-form-requirements-daerah-box');
+      const boxW = document.getElementById('admin-form-requirements-wilayah-box');
+
+      if (btnD && btnW) {
+        if (activeFormReqLevelTab === 'Wilayah') {
+          btnW.className = 'px-3.5 py-1.5 rounded-lg bg-pks-orange text-white transition';
+          btnD.className = 'px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition';
+        } else {
+          btnD.className = 'px-3.5 py-1.5 rounded-lg bg-pks-orange text-white transition';
+          btnW.className = 'px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition';
+        }
+      }
+      if (boxD) boxD.classList.toggle('hidden', activeFormReqLevelTab !== 'Daerah');
+      if (boxW) boxW.classList.toggle('hidden', activeFormReqLevelTab !== 'Wilayah');
+      renderAdminFormRequirements();
+    }
+
+    function renderLevelRequirementsCards(containerEl, levelKey) {
+      if (!containerEl) return;
+      const cfg = getLevelRequiredFields(levelKey);
+      containerEl.innerHTML = FORM_FIELDS_META.map(f => {
+        const isLockedName = f.key === 'name';
+        const checked = isLockedName ? true : Boolean(cfg[f.key]);
         return `
-          <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
+          <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 ${isLockedName ? 'opacity-80 cursor-not-allowed' : 'cursor-pointer'}">
             <div>
               <p class="font-bold text-pks-darkMaroon">${escapeHtml(f.label)}</p>
               <p class="text-[11px] ${checked ? 'text-pks-orange font-semibold' : 'text-pks-muted'}">${checked ? 'Wajib (*)' : 'Opsional'}</p>
             </div>
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="appState.requiredFieldsConfig['${f.key}']=this.checked; renderAdminFormRequirements();" class="w-4 h-4 accent-pks-orange" />
+            <input type="checkbox" ${checked ? 'checked' : ''} ${isLockedName ? 'disabled' : `onchange="toggleLevelFormRequirement('${levelKey}', '${f.key}', this.checked)"`} class="w-4 h-4 accent-pks-orange" />
           </label>
         `;
       }).join('');
     }
 
-    function saveFormRequirements() {
+    function toggleLevelFormRequirement(levelKey, fieldKey, checked) {
+      const k = levelKey === 'Wilayah' ? 'Wilayah' : 'Daerah';
+      if (!appState.requiredFieldsByLevel) appState.requiredFieldsByLevel = {};
+      appState.requiredFieldsByLevel[k] = getLevelRequiredFields(k);
+      appState.requiredFieldsByLevel[k][fieldKey] = Boolean(checked);
+      if (k === 'Daerah') {
+        appState.requiredFieldsConfig[fieldKey] = Boolean(checked);
+      }
       saveState();
-      showToast('Pengaturan kelengkapan isian formulir disimpan.', 'success');
+      renderAdminFormRequirements();
+    }
+
+    function renderAdminFormRequirements() {
+      appState.requiredFieldsByLevel = {
+        Daerah: getLevelRequiredFields('Daerah'),
+        Wilayah: getLevelRequiredFields('Wilayah')
+      };
+      renderLevelRequirementsCards(document.getElementById('admin-form-requirements-daerah'), 'Daerah');
+      renderLevelRequirementsCards(document.getElementById('admin-form-requirements-wilayah'), 'Wilayah');
+    }
+
+    function saveFormRequirements() {
+      appState.requiredFieldsByLevel = {
+        Daerah: getLevelRequiredFields('Daerah'),
+        Wilayah: getLevelRequiredFields('Wilayah')
+      };
+      appState.requiredFieldsConfig = { ...appState.requiredFieldsByLevel.Daerah };
+      saveState();
+      showToast('Pengaturan kelengkapan isian untuk Daerah & Wilayah disimpan.', 'success');
+      postToGas({
+        action: 'update_settings',
+        settings: {
+          requiredFieldsDaerah: JSON.stringify(appState.requiredFieldsByLevel.Daerah),
+          requiredFieldsWilayah: JSON.stringify(appState.requiredFieldsByLevel.Wilayah)
+        }
+      }).catch(() => {});
     }
 
     // --- ADMIN TAB 6: CETAK KARTU PORTRAIT B3 (80 x 105 MM) DI B3+ (A3+) & A4 (PORTRAIT / LANDSCAPE) ---
