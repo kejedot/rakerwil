@@ -2867,6 +2867,7 @@ const ANONYMOUS_ANIMALS = [
             }
           }
           if (Array.isArray(data.participants)) {
+            const prevParticipants = Array.isArray(appState.participants) ? appState.participants : [];
             const activeList = data.participants.map((p, i) => {
               const rawJenjang = String(p.jenjang || '').trim();
               const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
@@ -2874,30 +2875,70 @@ const ANONYMOUS_ANIMALS = [
               if (rawJenjang.toLowerCase() === 'anggota pelopor') {
                 cleanJenjang = isWilayahItem ? '' : 'Anggota Ahli';
               }
+              const localMatch = prevParticipants.find(lp =>
+                lp && lp.status !== 'Dihapus' && (
+                  (p.regId && lp.regId && String(lp.regId).trim() === String(p.regId).trim()) ||
+                  (String(lp.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase() &&
+                   String(lp.unit || '').trim().toLowerCase() === String(p.unit || '').trim().toLowerCase())
+                )
+              );
               return {
+                ...(localMatch || {}),
                 ...p,
                 jenjang: cleanJenjang,
-                internalId: p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
+                photoDataUrl: p.photoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
+                internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
                 regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
               };
             });
+
+            // Pertahankan entri peserta yang baru diinput secara lokal dan belum muncul pada balasan get_all
+            const pendingLocalEntries = prevParticipants.filter(lp => {
+              if (!lp || lp.status === 'Dihapus') return false;
+              const alreadyInServer = activeList.some(sp =>
+                (sp.regId && lp.regId && String(sp.regId).trim() === String(lp.regId).trim()) ||
+                (String(sp.name || '').trim().toLowerCase() === String(lp.name || '').trim().toLowerCase() &&
+                 String(sp.unit || '').trim().toLowerCase() === String(lp.unit || '').trim().toLowerCase())
+              );
+              return !alreadyInServer;
+            });
+
             const deletedList = Array.isArray(data.deletedParticipants)
-              ? data.deletedParticipants.map((dp, j) => ({
-                  ...dp,
-                  status: 'Dihapus',
-                  deleteRequested: false,
-                  internalId: dp.internalId || ('DEL-' + j + '-' + (dp.regId || dp.name))
-                }))
+              ? data.deletedParticipants.map((dp, j) => {
+                  const localDelMatch = prevParticipants.find(lp =>
+                    lp && lp.status === 'Dihapus' &&
+                    String(lp.name || '').trim().toLowerCase() === String(dp.name || '').trim().toLowerCase() &&
+                    String(lp.unit || '').trim().toLowerCase() === String(dp.unit || '').trim().toLowerCase()
+                  );
+                  return {
+                    ...(localDelMatch || {}),
+                    ...dp,
+                    status: 'Dihapus',
+                    deleteRequested: false,
+                    internalId: (localDelMatch && localDelMatch.internalId) || dp.internalId || ('DEL-' + j + '-' + (dp.regId || dp.name))
+                  };
+                })
               : [];
-            appState.participants = activeList.concat(deletedList);
+
+            appState.participants = pendingLocalEntries.concat(activeList, deletedList);
           }
           saveState();
           applyBrandingAndMateriVisibility();
           renderBeranda();
           renderCollectorWorkspace();
           renderPanitiaWorkspace();
-          if (appState.isAdminLoggedIn && appState.activeAdminTab === 2) {
-            renderAdminCollectors();
+          if (appState.isAdminLoggedIn) {
+            if (appState.activeAdminTab === 1) renderAdminParticipants();
+            if (appState.activeAdminTab === 2) renderAdminCollectors();
+            if (appState.activeAdminTab === 6) {
+              renderAdminB3SelectionList();
+              renderB3InteractiveStage();
+            }
+          }
+          if (appState.isPanitiaLoggedIn) {
+            renderPanitiaInputHistory();
+            renderPanitiaParticipants();
+            renderPanitiaHistory();
           }
           if (appState.isAdminLoggedIn && appState.activeAdminTab === 4) {
             renderAdminAnnouncements();
