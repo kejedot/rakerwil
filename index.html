@@ -2221,7 +2221,7 @@ const ANONYMOUS_ANIMALS = [
       { id: 'kom-2', name: 'Komisi Digital', description: 'Bidang Komunikasi dan Digital (Bidang Komdigi)', room: 'Ruang Horison 6 (Lantai 2)', maxDelegates: 1, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
       { id: 'kom-3', name: 'Komisi Elektoral', description: 'BP3 dan Bidang Kepemudaan', room: 'Ruang Horison 10 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
       { id: 'kom-4', name: 'Komisi Sosial', description: 'Bipeka, BPU, Bidnaker, Pendidikan & Kesehatan, Desa & Koperasi, Relawan & Saksi, Seni & Budaya, Disabilitas', room: 'Ruang Horison 7 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-5', name: 'Bidang Jaringan Strategis', description: 'Sekretaris MPD, Bidang Advokasi Partai, Bidang Polhukam', room: 'Ruang Horison 9 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
+      { id: 'kom-5', name: 'Komisi Jaringan Strategis', description: 'Sekretaris MPD, Bidang Advokasi Partai, Bidang Polhukam', room: 'Ruang Horison 9 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
       { id: 'kom-6', name: 'Komisi Anggota', description: 'Kaderisasi Anggota Partai, Kepanduan & Bela Negara, UMKM & Ekonomi Kreatif', room: 'Ruang Horison 8 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
       { id: 'kom-7', name: 'Komisi MPW', description: 'Ketua MPD', room: 'Ruang Horison 2 (Lantai 1)', maxDelegates: 1, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
       { id: 'kom-8', name: 'Komisi DSW', description: 'Ketua dan Sekretaris DED', room: 'Ruang Horison 1 (Lantai 1)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' }
@@ -4593,7 +4593,7 @@ const ANONYMOUS_ANIMALS = [
       ws.classList.remove('hidden');
 
       const komSelect = document.getElementById('pan-commission');
-      komSelect.innerHTML = appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
+      komSelect.innerHTML = `<option value="">-- Pilih Komisi --</option>` + appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
       setPanitiaLevel(document.getElementById('pan-level')?.value || 'Daerah');
 
       const unitFilter = document.getElementById('pan-filter-unit');
@@ -4612,7 +4612,16 @@ const ANONYMOUS_ANIMALS = [
     async function submitPanitiaSingleParticipant(e) {
       e.preventDefault();
       const komId = document.getElementById('pan-commission').value;
-      const komObj = appState.commissions.find(k => k.id === komId) || appState.commissions[0];
+      if (!komId) {
+        showToast('Silakan pilih Komisi Sidang terlebih dahulu.', 'error');
+        document.getElementById('pan-commission').focus();
+        return;
+      }
+      const komObj = appState.commissions.find(k => k.id === komId);
+      if (!komObj) {
+        showToast('Komisi Sidang tidak valid.', 'error');
+        return;
+      }
       const requestedStatus = document.getElementById('pan-initial-status')?.value || 'Ditinjau';
       const isVerified = requestedStatus === 'Terverifikasi';
       const selectedBidang = document.getElementById('pan-bidang').value;
@@ -5280,7 +5289,7 @@ const ANONYMOUS_ANIMALS = [
           <div>
             <label class="block font-bold text-pks-darkMaroon mb-1">Komisi Sidang</label>
             <select id="edit-p-commission" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
-              ${appState.commissions.map(k => `<option value="${escapeHtml(k.id)}" ${p.commissionId === k.id || p.commissionName === k.name ? 'selected' : ''}>${escapeHtml(k.name)}</option>`).join('')}
+              <option value="">-- Pilih Komisi --</option>${appState.commissions.map(k => `<option value="${escapeHtml(k.id)}" ${p.commissionId === k.id || p.commissionName === k.name ? 'selected' : ''}>${escapeHtml(k.name)}</option>`).join('')}
             </select>
           </div>
           <div>
@@ -5491,7 +5500,7 @@ const ANONYMOUS_ANIMALS = [
           <div>
             <label class="block font-bold text-pks-darkMaroon mb-1">Komisi Sidang</label>
             <select id="edit-p-commission" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
-              ${appState.commissions.map(k => `<option value="${escapeHtml(k.id)}" ${p.commissionId === k.id || p.commissionName === k.name ? 'selected' : ''}>${escapeHtml(k.name)}</option>`).join('')}
+              <option value="">-- Pilih Komisi --</option>${appState.commissions.map(k => `<option value="${escapeHtml(k.id)}" ${p.commissionId === k.id || p.commissionName === k.name ? 'selected' : ''}>${escapeHtml(k.name)}</option>`).join('')}
             </select>
           </div>
           <div>
