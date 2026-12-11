@@ -456,6 +456,7 @@
               <div class="flex items-center gap-2">
                 <span id="collector-level-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#FFF3EB] text-pks-orange border border-[#F5D6BE]">DAERAH</span>
                 <span id="collector-email-label" class="text-xs text-pks-muted font-mono">pkssmg.kota@gmail.com</span>
+                <span id="collector-last-login-label" class="text-[11px] text-pks-muted"></span>
               </div>
               <h3 id="collector-active-info" class="text-xl sm:text-2xl font-extrabold text-pks-darkMaroon">DPD Kota Semarang</h3>
               <p id="collector-quota-line" class="text-xs text-pks-muted">Total Utusan Terdaftar: <strong class="text-pks-darkMaroon">0</strong> / 15 peserta</p>
@@ -3243,14 +3244,31 @@ const ANONYMOUS_ANIMALS = [
         hasCustomQuotas: false,
         commissionQuotas: {}
       };
+      const loginTimestamp = new Date().toLocaleString('id-ID');
+      found.lastLoginAt = loginTimestamp;
+      const colIdxInList = appState.collectors.findIndex(c =>
+        (c.email && found.email && String(c.email).toLowerCase() === String(found.email).toLowerCase()) ||
+        (c.unit && found.unit && String(c.unit).toLowerCase() === String(found.unit).toLowerCase())
+      );
+      if (colIdxInList !== -1) {
+        appState.collectors[colIdxInList].lastLoginAt = loginTimestamp;
+      }
       appState.activeCollector = found;
       collectorSlotDrafts = {};
       collectorActivePreviewSlotKey = '';
       collectorSuratTugasName = '';
       collectorSuratTugasDataUrl = '';
+      touchSessionActivity();
       saveState();
       renderCollectorWorkspace();
       showToast(`Masuk sebagai Koordinator ${found.unit}.`, 'success');
+      postToGas({
+        action: 'record_collector_login',
+        email: found.email || '',
+        unit: found.unit || '',
+        level: found.level || 'Daerah',
+        lastLoginAt: loginTimestamp
+      }).catch(() => {});
     }
 
     function logoutCollector() {
@@ -3470,6 +3488,10 @@ const ANONYMOUS_ANIMALS = [
 
       if (levelBadge) levelBadge.textContent = String(col.level || 'Daerah').toUpperCase();
       if (emailLbl) emailLbl.textContent = col.email || '';
+      const lastLoginLbl = document.getElementById('collector-last-login-label');
+      if (lastLoginLbl) {
+        lastLoginLbl.textContent = col.lastLoginAt ? `• Login terakhir: ${col.lastLoginAt}` : '';
+      }
       if (infoEl) infoEl.textContent = col.unit;
       if (suratBox) suratBox.classList.toggle('hidden', col.level === 'Wilayah');
 
@@ -3966,6 +3988,7 @@ const ANONYMOUS_ANIMALS = [
     function handlePanitiaLogin(e) {
       e.preventDefault();
       appState.isPanitiaLoggedIn = true;
+      touchSessionActivity();
       saveState();
       renderPanitiaWorkspace();
       showToast('Berhasil masuk ke Panel Panitia Rakerwil.', 'success');
@@ -4723,6 +4746,7 @@ const ANONYMOUS_ANIMALS = [
     function handleAdminLogin(e) {
       e.preventDefault();
       appState.isAdminLoggedIn = true;
+      touchSessionActivity();
       saveState();
       updateAdminModalView();
       showToast('Masuk sebagai Administrator.', 'success');
@@ -5254,6 +5278,7 @@ const ANONYMOUS_ANIMALS = [
                 </div>
                 <p class="text-sm font-extrabold text-pks-darkMaroon">${escapeHtml(c.unit)}</p>
                 <p class="text-xs text-pks-muted">Total Kuota: <strong>${totalQuota} utusan</strong> ${quotaSourceBadge}</p>
+                <p class="text-[11px] text-pks-muted">Login terakhir: <span class="font-semibold text-pks-darkMaroon">${escapeHtml(c.lastLoginAt || '-')}</span></p>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="toggleCollectorQuotaBox(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">
@@ -6368,8 +6393,87 @@ const ANONYMOUS_ANIMALS = [
       await markChosenB3CardsAsPrinted(idsList);
     }
 
+    const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
+    let lastActivityTimestamp = Date.now();
+
+    function hasAnyActiveSession() {
+      return Boolean(appState.activeCollector || appState.isPanitiaLoggedIn || appState.isAdminLoggedIn);
+    }
+
+    function performAutoLogoutDueToInactivity() {
+      if (!hasAnyActiveSession()) return;
+      let loggedOutAny = false;
+      if (appState.activeCollector) {
+        appState.activeCollector = null;
+        collectorSlotDrafts = {};
+        collectorActivePreviewSlotKey = '';
+        const emailEl = document.getElementById('collector-login-email');
+        const passEl = document.getElementById('collector-login-password');
+        if (emailEl) emailEl.value = '';
+        if (passEl) {
+          passEl.value = '';
+          passEl.type = 'password';
+        }
+        loggedOutAny = true;
+      }
+      if (appState.isPanitiaLoggedIn) {
+        stopPanitiaQrCameraScanner();
+        appState.isPanitiaLoggedIn = false;
+        const userEl = document.getElementById('panitia-login-user');
+        const passEl = document.getElementById('panitia-login-pass');
+        if (userEl) userEl.value = '';
+        if (passEl) {
+          passEl.value = '';
+          passEl.type = 'password';
+        }
+        loggedOutAny = true;
+      }
+      if (appState.isAdminLoggedIn) {
+        appState.isAdminLoggedIn = false;
+        const userEl = document.getElementById('admin-login-user');
+        const passEl = document.getElementById('admin-login-pass');
+        if (userEl) userEl.value = '';
+        if (passEl) {
+          passEl.value = '';
+          passEl.type = 'password';
+        }
+        loggedOutAny = true;
+      }
+      if (loggedOutAny) {
+        saveState();
+        renderCollectorWorkspace();
+        renderPanitiaWorkspace();
+        updateAdminModalView();
+        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.', 'info');
+      }
+    }
+
+    function touchSessionActivity() {
+      lastActivityTimestamp = Date.now();
+    }
+
+    function startInactivityAutoLogoutMonitor() {
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(evtName => {
+        window.addEventListener(evtName, touchSessionActivity, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && hasAnyActiveSession()) {
+          if (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS) {
+            performAutoLogoutDueToInactivity();
+          }
+        }
+      });
+      setInterval(() => {
+        if (hasAnyActiveSession() && (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS)) {
+          performAutoLogoutDueToInactivity();
+        }
+      }, 15000);
+    }
+
     window.onload = function () {
       loadState();
+      touchSessionActivity();
+      startInactivityAutoLogoutMonitor();
       applyBrandingAndMateriVisibility();
       switchPage(appState.activePage || 'beranda');
       closeBerandaDetailPanel();
