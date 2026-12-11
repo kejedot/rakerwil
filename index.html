@@ -813,9 +813,23 @@
           </div>
 
           <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-base font-extrabold text-pks-darkMaroon">Riwayat Input oleh Panitia</h3>
-              <span class="text-xs text-pks-muted">Gunakan tombol <strong>Pratinjau Kartu</strong> atau <strong>Ganti Foto</strong> untuk melengkapi data peserta.</span>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-pks-darkMaroon">Riwayat Input oleh Panitia</h3>
+                <p id="panitia-input-history-summary" class="text-xs text-pks-muted">Menampilkan peserta yang terdaftar.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select id="pan-history-status-filter" onchange="renderPanitiaInputHistory()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon">
+                  <option value="">Semua Status</option>
+                  <option value="Ditinjau">Ditinjau</option>
+                  <option value="Terverifikasi">Terverifikasi</option>
+                </select>
+                <select id="pan-history-limit" onchange="renderPanitiaInputHistory()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon">
+                  <option value="10" selected>Tampilkan: 10</option>
+                  <option value="25">Tampilkan: 25</option>
+                  <option value="30">Tampilkan: 30</option>
+                </select>
+              </div>
             </div>
             <div id="panitia-input-history-list" class="space-y-3"></div>
           </div>
@@ -4223,9 +4237,23 @@ const ANONYMOUS_ANIMALS = [
     function renderPanitiaInputHistory() {
       const box = document.getElementById('panitia-input-history-list');
       if (!box) return;
-      const items = appState.participants
+      const statusFilter = document.getElementById('pan-history-status-filter')?.value || '';
+      const limitVal = Math.max(1, parseInt(document.getElementById('pan-history-limit')?.value || '10', 10) || 10);
+
+      const allActive = appState.participants
         .map((p, idx) => ({ p, idx }))
-        .filter(({ p }) => p.status !== 'Dihapus');
+        .filter(({ p }) => {
+          if (p.status === 'Dihapus') return false;
+          if (statusFilter && p.status !== statusFilter) return false;
+          return true;
+        });
+
+      const items = allActive.slice(0, limitVal);
+      const summaryEl = document.getElementById('panitia-input-history-summary');
+      if (summaryEl) {
+        const statusLabel = statusFilter ? ` (Status: ${statusFilter})` : '';
+        summaryEl.textContent = `Menampilkan ${items.length} dari ${allActive.length} peserta${statusLabel}.`;
+      }
 
       box.innerHTML = items.length
         ? items.map(({ p, idx }) => {
@@ -4234,15 +4262,21 @@ const ANONYMOUS_ANIMALS = [
           const avatarHtml = panPhotoSrc
             ? `<img src="${panPhotoSrc}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-11 h-11 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />`
             : `<div class="w-11 h-11 rounded-xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-[10px] font-extrabold text-pks-maroon shrink-0">FOTO</div>`;
+          const statusBadge = isVerified
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Terverifikasi</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Ditinjau</span>`;
           return `
             <div class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 ${avatarHtml}
                 <div class="min-w-0">
-                  <p class="text-xs font-bold ${isVerified ? 'text-pks-orange font-mono' : 'text-amber-800'}">
-                    ${isVerified ? escapeHtml(p.regId) : 'BELUM TERVERIFIKASI (No. Reg terbit saat diverifikasi)'}
-                    <span class="text-pks-muted font-sans font-normal">• ${escapeHtml(p.unit)}</span>
-                  </p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="text-xs font-bold ${isVerified ? 'text-pks-orange font-mono' : 'text-amber-800'}">
+                      ${isVerified ? escapeHtml(p.regId) : 'BELUM TERVERIFIKASI (No. Reg terbit saat diverifikasi)'}
+                      <span class="text-pks-muted font-sans font-normal">• ${escapeHtml(p.unit)}</span>
+                    </p>
+                    ${statusBadge}
+                  </div>
                   <p class="text-sm font-extrabold text-pks-darkMaroon truncate">${escapeHtml(p.name)}</p>
                   <p class="text-xs text-pks-muted truncate">${escapeHtml(p.commissionName)} • ${escapeHtml(p.jabatan)} - ${escapeHtml(p.bidang)} - ${escapeHtml(p.jenjang)}</p>
                 </div>
@@ -4258,7 +4292,7 @@ const ANONYMOUS_ANIMALS = [
             </div>
           `;
         }).join('')
-        : `<p class="text-xs text-pks-muted">Belum ada data peserta.</p>`;
+        : `<p class="text-xs text-pks-muted">Belum ada data peserta sesuai filter.</p>`;
     }
 
     function renderPanitiaWorkspace() {
