@@ -4797,6 +4797,10 @@ const ANONYMOUS_ANIMALS = [
       const detailPhotoSrc = getParticipantPhotoSrc(p);
       const hasUploadedPhoto = Boolean(p.photoDataUrl || p.photoUrl);
 
+      const currentLevel = p.level || 'Daerah';
+      const bidangList = currentLevel === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
+      const hasCustomBidang = p.bidang && !bidangList.includes(p.bidang) && p.bidang !== 'Lainnya';
+
       body.innerHTML = `
         <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -4804,6 +4808,7 @@ const ANONYMOUS_ANIMALS = [
             <div class="min-w-0">
               <p class="font-extrabold text-pks-darkMaroon truncate">${escapeHtml(p.name)}</p>
               <p class="text-[11px] text-pks-muted">${hasUploadedPhoto ? 'Foto resmi sudah terunggah' : 'Belum upload foto resmi (tampil avatar default)'}</p>
+              <p class="text-[11px] text-pks-muted mt-0.5">No. Reg: ${isVerified ? `<span class="font-mono font-bold text-pks-orange">${escapeHtml(p.regId)}</span>` : '<span class="text-amber-800 font-bold">Belum Terbit</span>'} • Status: <b>${escapeHtml(p.status)}</b></p>
             </div>
           </div>
           <label class="cursor-pointer shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition">
@@ -4811,25 +4816,182 @@ const ANONYMOUS_ANIMALS = [
             <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${index}, event)" class="hidden" />
           </label>
         </div>
-        <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder space-y-1.5">
-          <p><b>Nama Lengkap:</b> ${escapeHtml(p.name)}</p>
-          <p><b>Status Verifikasi:</b> ${escapeHtml(p.status)}</p>
-          <p><b>No. Registrasi:</b> ${isVerified ? `<span class="font-mono font-bold text-pks-orange">${escapeHtml(p.regId)}</span>` : '<span class="text-amber-800 font-bold">Belum Terbit (Terbit saat diverifikasi)</span>'}</p>
-          <p><b>Asal Unit / Tingkat:</b> ${escapeHtml(p.unit)} (${escapeHtml(p.level)})</p>
-          <p><b>Komisi &amp; Ruangan:</b> ${escapeHtml(p.commissionName)} • ${escapeHtml(p.room || '-')}</p>
-          <p><b>Bidang / Jabatan / Jenjang:</b> ${escapeHtml(p.bidang)} • ${escapeHtml(p.jabatan)} • ${escapeHtml(p.jenjang)}</p>
-          <p><b>Kontak:</b> ${escapeHtml(p.phone)} • ${escapeHtml(p.email)}</p>
-          <p><b>Surat Tugas PDF:</b> ${escapeHtml(p.pdfFileName || '-')}</p>
-          ${p.deleteRequested ? `<p class="text-rose-700 font-bold"><b>Alasan Ajuan Hapus:</b> ${escapeHtml(p.deleteReason || '-')}</p>` : ''}
+
+        <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-pks-darkMaroon mb-1">Nama Lengkap Peserta *</label>
+            <input id="edit-p-name" type="text" value="${escapeHtml(p.name || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Tingkat Delegasi</label>
+            <select id="edit-p-level" onchange="handleEditModalLevelChange(${index})" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
+              <option value="Daerah" ${currentLevel === 'Daerah' ? 'selected' : ''}>Daerah</option>
+              <option value="Wilayah" ${currentLevel === 'Wilayah' ? 'selected' : ''}>Wilayah</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Asal DPD / Unit</label>
+            <input id="edit-p-unit" type="text" value="${escapeHtml(p.unit || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Komisi Sidang</label>
+            <select id="edit-p-commission" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
+              ${appState.commissions.map(k => `<option value="${escapeHtml(k.id)}" ${p.commissionId === k.id || p.commissionName === k.name ? 'selected' : ''}>${escapeHtml(k.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Jenis Kelamin</label>
+            <select id="edit-p-gender" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
+              <option value="">-- Kosong / Pilih --</option>
+              <option value="Laki-laki" ${p.gender === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+              <option value="Perempuan" ${p.gender === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Jenjang Anggota</label>
+            <select id="edit-p-jenjang" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
+              <option value="">-- Kosongkan --</option>
+              <option value="Anggota Ahli" ${p.jenjang === 'Anggota Ahli' || p.jenjang === 'Ahli' ? 'selected' : ''}>Anggota Ahli</option>
+              <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
+              <option value="Anggota Muda" ${p.jenjang === 'Anggota Muda' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Jabatan</label>
+            <input id="edit-p-jabatan" type="text" value="${escapeHtml(p.jabatan || '')}" placeholder="Contoh: Ketua / Utusan / Anggota" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-pks-darkMaroon mb-1">Bidang</label>
+            <select id="edit-p-bidang" onchange="toggleEditModalOtherBidang()" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
+              <option value="">-- Kosongkan --</option>
+              ${bidangList.map(b => `<option value="${escapeHtml(b)}" ${p.bidang === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
+              ${hasCustomBidang ? `<option value="${escapeHtml(p.bidang)}" selected>${escapeHtml(p.bidang)}</option>` : ''}
+            </select>
+            <input id="edit-p-bidang-lainnya" type="text" value="${p.bidang === 'Lainnya' ? '' : ''}" placeholder="Tuliskan nama bidang lainnya" class="${p.bidang === 'Lainnya' ? '' : 'hidden'} mt-2 w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Nomor HP / WhatsApp</label>
+            <input id="edit-p-phone" type="text" value="${escapeHtml(p.phone || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-pks-darkMaroon mb-1">Email Peserta</label>
+            <input id="edit-p-email" type="email" value="${escapeHtml(p.email || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+          </div>
+          <div class="sm:col-span-2 text-[11px] text-pks-muted pt-1 border-t border-pks-warmBorder flex flex-wrap items-center justify-between gap-2">
+            <span><b>Surat Tugas PDF:</b> ${escapeHtml(p.pdfFileName || '-')}</span>
+            <span><b>Waktu Daftar:</b> ${escapeHtml(p.createdAt || '-')}</span>
+          </div>
+          ${p.deleteRequested ? `<p class="sm:col-span-2 text-rose-700 font-bold"><b>Alasan Ajuan Hapus:</b> ${escapeHtml(p.deleteReason || '-')}</p>` : ''}
         </div>
       `;
 
       footer.innerHTML = `
         <button type="button" onclick="closeParticipantDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white">Tutup</button>
-        ${!isVerified ? `<button type="button" onclick="verifyParticipantByIndex(${index}); openParticipantDetailModal(${index});" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white">Verifikasi</button>` : ''}
+        <button type="button" onclick="saveParticipantEditsFromModal(${index})" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314]">Simpan Perubahan</button>
+        ${!isVerified ? `<button type="button" onclick="saveParticipantEditsFromModal(${index}, true);" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Simpan &amp; Verifikasi</button>` : ''}
         ${p.status !== 'Dihapus' ? `<button type="button" onclick="markParticipantDeleted(${index})" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Hapus Peserta</button>` : ''}
       `;
       modal.classList.remove('hidden');
+    }
+
+    function toggleEditModalOtherBidang() {
+      const sel = document.getElementById('edit-p-bidang');
+      const inp = document.getElementById('edit-p-bidang-lainnya');
+      if (!sel || !inp) return;
+      inp.classList.toggle('hidden', sel.value !== 'Lainnya');
+    }
+
+    function handleEditModalLevelChange(index) {
+      const levelVal = document.getElementById('edit-p-level')?.value || 'Daerah';
+      const sel = document.getElementById('edit-p-bidang');
+      if (!sel) return;
+      const curVal = sel.value;
+      const list = levelVal === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
+      sel.innerHTML = `<option value="">-- Kosongkan --</option>` +
+        list.map(b => `<option value="${escapeHtml(b)}" ${curVal === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
+      toggleEditModalOtherBidang();
+    }
+
+    async function saveParticipantEditsFromModal(index, andVerify = false) {
+      const p = appState.participants[index];
+      if (!p) return;
+      const newName = (document.getElementById('edit-p-name')?.value || '').trim();
+      if (!newName) {
+        showToast('Nama lengkap peserta tidak boleh kosong.', 'error');
+        return;
+      }
+      const oldName = p.name;
+      const oldUnit = p.unit;
+      const oldRegId = p.regId || '';
+
+      const komId = document.getElementById('edit-p-commission')?.value || p.commissionId;
+      const komObj = appState.commissions.find(k => k.id === komId) || appState.commissions[0] || {};
+      const selBidang = document.getElementById('edit-p-bidang')?.value || '';
+      const otherBidang = (document.getElementById('edit-p-bidang-lainnya')?.value || '').trim();
+      const finalBidang = selBidang === 'Lainnya' ? (otherBidang || 'Lainnya') : selBidang;
+
+      p.name = newName;
+      p.level = document.getElementById('edit-p-level')?.value || p.level || 'Daerah';
+      p.unit = (document.getElementById('edit-p-unit')?.value || '').trim() || p.unit;
+      p.commissionId = komObj.id || komId;
+      p.commissionName = komObj.name || p.commissionName;
+      p.room = komObj.room || p.room || '';
+      p.gender = document.getElementById('edit-p-gender')?.value || '';
+      p.jenjang = document.getElementById('edit-p-jenjang')?.value || '';
+      p.jabatan = (document.getElementById('edit-p-jabatan')?.value || '').trim();
+      p.bidang = finalBidang;
+      p.phone = (document.getElementById('edit-p-phone')?.value || '').trim();
+      p.email = (document.getElementById('edit-p-email')?.value || '').trim();
+
+      if (andVerify && p.status !== 'Terverifikasi') {
+        if (!p.regId) p.regId = generateOfficialRegId();
+        p.status = 'Terverifikasi';
+        p.verifiedAt = new Date().toLocaleString('id-ID');
+      }
+
+      saveState();
+      renderAdminParticipants();
+      renderPanitiaInputHistory();
+      renderPanitiaParticipants();
+      renderPanitiaHistory();
+      renderCollectorWorkspace();
+      renderBeranda();
+      openParticipantDetailModal(index);
+
+      showToast(
+        andVerify
+          ? `Perubahan disimpan & ${p.name} terverifikasi (No. Reg: ${p.regId}).`
+          : `Data peserta ${p.name} berhasil diperbarui.`,
+        'success'
+      );
+
+      try {
+        await postToGas({
+          action: 'update_participant',
+          internalId: p.internalId || '',
+          oldRegId: oldRegId,
+          oldName: oldName,
+          oldUnit: oldUnit,
+          participant: {
+            regId: p.regId || '',
+            name: p.name,
+            gender: p.gender,
+            jenjang: p.jenjang,
+            level: p.level,
+            unit: p.unit,
+            commissionId: p.commissionId,
+            commissionName: p.commissionName,
+            room: p.room,
+            bidang: p.bidang,
+            jabatan: p.jabatan,
+            phone: p.phone,
+            email: p.email,
+            status: p.status
+          }
+        });
+      } catch (err) {
+        console.warn('Gagal sinkron edit peserta ke Google Sheet:', err);
+      }
     }
 
     function closeParticipantDetailModal() {
