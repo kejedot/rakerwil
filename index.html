@@ -318,7 +318,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-pks-darkMaroon">Ringkasan Pembagian 8 Komisi Kerja &amp; Ruangan Sidang</h2>
-              <p class="text-xs text-pks-muted">Ketentuan unsur utusan komisi, lokasi ruangan sidang, serta jumlah peserta terdaftar tiap komisi.</p>
+              <p class="text-xs text-pks-muted">Ketentuan unsur  komisi, lokasi ruangan sidang, serta jumlah peserta terdaftar tiap komisi.</p>
             </div>
             <div class="flex items-center gap-2">
               <span id="ringkasan-total-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#FFF3EB] text-pks-maroon">Total: 0 Peserta</span>
@@ -393,9 +393,9 @@
           <div class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder space-y-1.5">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-pks-orange text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-              <h3 class="text-xs sm:text-sm font-extrabold text-pks-darkMaroon">Memasukkan Data Utusan</h3>
+              <h3 class="text-xs sm:text-sm font-extrabold text-pks-darkMaroon">Memasukkan Data </h3>
             </div>
-            <p class="text-xs text-pks-muted leading-relaxed">Login menggunakan akun resmi DPD/DPW, lalu isi biodata utusan pada slot komisi yang siap didaftarkan.</p>
+            <p class="text-xs text-pks-muted leading-relaxed">Login menggunakan akun resmi DPD/DPW, lalu isi biodata  pada slot komisi yang siap didaftarkan.</p>
           </div>
           <div class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder space-y-1.5">
             <div class="flex items-center gap-2">
@@ -459,7 +459,7 @@
                 <span id="collector-last-login-label" class="text-[11px] text-pks-muted"></span>
               </div>
               <h3 id="collector-active-info" class="text-xl sm:text-2xl font-extrabold text-pks-darkMaroon">DPD Kota Semarang</h3>
-              <p id="collector-quota-line" class="text-xs text-pks-muted">Total Utusan Terdaftar: <strong class="text-pks-darkMaroon">0</strong> / 15 peserta</p>
+              <p id="collector-quota-line" class="text-xs text-pks-muted">Total  Terdaftar: <strong class="text-pks-darkMaroon">0</strong> / 15 peserta</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" data-col-tab="form" onclick="switchCollectorTab('form')" class="col-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-pks-orange text-white shadow-sm transition">
@@ -519,9 +519,9 @@
               <div id="collector-all-commissions-slots" class="space-y-5"></div>
 
               <div class="bg-white rounded-3xl p-5 border border-pks-warmBorder shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-                <p class="text-xs text-pks-muted">Isi minimal satu slot utusan di atas. Anda dapat mendaftarkan utusan secara bertahap maupun sekaligus.</p>
+                <p class="text-xs text-pks-muted">Isi minimal satu slot  di atas. Anda dapat mendaftarkan  secara bertahap maupun sekaligus.</p>
                 <button type="button" onclick="submitAllCollectorSlots()" class="w-full sm:w-auto shrink-0 px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
-                  Simpan &amp; Daftarkan Utusan (Status: Ditinjau)
+                  Simpan &amp; Daftarkan  (Status: Ditinjau)
                 </button>
               </div>
             </div>
@@ -605,7 +605,7 @@
             <div id="collector-delete-request-participant" class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder"></div>
             <div>
               <label for="collector-delete-reason" class="block font-bold text-pks-darkMaroon mb-1.5">Alasan Penghapusan Peserta *</label>
-              <textarea id="collector-delete-reason" required rows="3" maxlength="1000" placeholder="Tuliskan alasan permohonan penghapusan (misal: pergantian utusan DPD karena berhalangan hadir / tugas dinas)..." class="w-full px-3.5 py-3 rounded-2xl border border-[#E5CEBC] bg-white text-xs resize-y"></textarea>
+              <textarea id="collector-delete-reason" required rows="3" maxlength="1000" placeholder="Tuliskan alasan permohonan penghapusan (misal: pergantian  DPD karena berhalangan hadir / tugas dinas)..." class="w-full px-3.5 py-3 rounded-2xl border border-[#E5CEBC] bg-white text-xs resize-y"></textarea>
             </div>
             <p class="text-xs text-pks-muted">Permohonan akan ditinjau oleh Administrator. Peserta tidak dihapus sebelum permohonan disetujui.</p>
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-pks-warmBorder">
@@ -797,7 +797,6 @@
                   <option value="Bendahara">Wakil Bendahara</option>
                   <option value="Wakil Ketua">Wakil Ketua</option>
                   <option value="Anggota">Anggota</option>
-                  <option value="Utusan">Utusan</option>
                 </select>
               </div>
               <div>
@@ -3858,7 +3857,6 @@ const ANONYMOUS_ANIMALS = [
                       <option value="Bendahara" ${draft.jabatan === 'Bendahara' ? 'selected' : ''}>Bendahara</option>
                       <option value="Wakil Bendahara" ${draft.jabatan === 'Wakil Bendahara' ? 'selected' : ''}>Wakil Bendahara</option>
                       <option value="Anggota" ${draft.jabatan === 'Anggota' ? 'selected' : ''}>Anggota</option>
-                      <option value="Utusan" ${draft.jabatan === 'Utusan' ? 'selected' : ''}>Utusan</option>
                     </select>
                   </div>
                   <div>
