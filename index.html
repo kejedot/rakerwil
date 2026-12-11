@@ -819,12 +819,12 @@
                 <p id="panitia-input-history-summary" class="text-xs text-pks-muted">Menampilkan peserta yang terdaftar.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
-                <select id="pan-history-status-filter" onchange="renderPanitiaInputHistory()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon">
+                <select id="pan-history-status-filter" onchange="panitiaHistoryPage = 1; renderPanitiaInputHistory();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon">
                   <option value="">Semua Status</option>
                   <option value="Ditinjau">Ditinjau</option>
                   <option value="Terverifikasi">Terverifikasi</option>
                 </select>
-                <select id="pan-history-limit" onchange="renderPanitiaInputHistory()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon">
+                <select id="pan-history-limit" onchange="panitiaHistoryPage = 1; renderPanitiaInputHistory();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon">
                   <option value="10" selected>Tampilkan: 10</option>
                   <option value="25">Tampilkan: 25</option>
                   <option value="30">Tampilkan: 30</option>
@@ -832,6 +832,7 @@
               </div>
             </div>
             <div id="panitia-input-history-list" class="space-y-3"></div>
+            <div id="panitia-input-history-pagination" class="hidden pt-2 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-pks-warmBorder"></div>
           </div>
         </div>
 
@@ -4234,8 +4235,16 @@ const ANONYMOUS_ANIMALS = [
       reader.readAsDataURL(file);
     }
 
+    let panitiaHistoryPage = 1;
+
+    function changePanitiaHistoryPage(delta) {
+      panitiaHistoryPage = Math.max(1, panitiaHistoryPage + delta);
+      renderPanitiaInputHistory();
+    }
+
     function renderPanitiaInputHistory() {
       const box = document.getElementById('panitia-input-history-list');
+      const pagerEl = document.getElementById('panitia-input-history-pagination');
       if (!box) return;
       const statusFilter = document.getElementById('pan-history-status-filter')?.value || '';
       const limitVal = Math.max(1, parseInt(document.getElementById('pan-history-limit')?.value || '10', 10) || 10);
@@ -4248,11 +4257,39 @@ const ANONYMOUS_ANIMALS = [
           return true;
         });
 
-      const items = allActive.slice(0, limitVal);
+      const totalPages = Math.max(1, Math.ceil(allActive.length / limitVal));
+      if (panitiaHistoryPage > totalPages) panitiaHistoryPage = totalPages;
+      if (panitiaHistoryPage < 1) panitiaHistoryPage = 1;
+
+      const startIdx = (panitiaHistoryPage - 1) * limitVal;
+      const items = allActive.slice(startIdx, startIdx + limitVal);
+
       const summaryEl = document.getElementById('panitia-input-history-summary');
       if (summaryEl) {
         const statusLabel = statusFilter ? ` (Status: ${statusFilter})` : '';
-        summaryEl.textContent = `Menampilkan ${items.length} dari ${allActive.length} peserta${statusLabel}.`;
+        summaryEl.textContent = allActive.length
+          ? `Menampilkan ${startIdx + 1}–${startIdx + items.length} dari ${allActive.length} peserta${statusLabel}.`
+          : `Menampilkan 0 dari 0 peserta${statusLabel}.`;
+      }
+
+      if (pagerEl) {
+        if (allActive.length > limitVal) {
+          pagerEl.classList.remove('hidden');
+          pagerEl.innerHTML = `
+            <span class="text-pks-muted font-semibold">Halaman ${panitiaHistoryPage} dari ${totalPages}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changePanitiaHistoryPage(-1)" ${panitiaHistoryPage <= 1 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] disabled:opacity-40 disabled:cursor-not-allowed">
+                ← Previous
+              </button>
+              <button type="button" onclick="changePanitiaHistoryPage(1)" ${panitiaHistoryPage >= totalPages ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] disabled:opacity-40 disabled:cursor-not-allowed">
+                Next →
+              </button>
+            </div>
+          `;
+        } else {
+          pagerEl.classList.add('hidden');
+          pagerEl.innerHTML = '';
+        }
       }
 
       box.innerHTML = items.length
