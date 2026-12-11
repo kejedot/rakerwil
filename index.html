@@ -2722,6 +2722,33 @@ const ANONYMOUS_ANIMALS = [
               }
             });
             appState.settings = { ...appState.settings, ...cleanEvent };
+            try {
+              const rawReqD = cleanEvent.requiredFieldsDaerah;
+              if (rawReqD) {
+                const parsedD = typeof rawReqD === 'string' ? JSON.parse(rawReqD) : rawReqD;
+                if (parsedD && typeof parsedD === 'object') {
+                  appState.requiredFieldsByLevel.Daerah = {
+                    ...appState.requiredFieldsByLevel.Daerah,
+                    ...parsedD,
+                    name: true
+                  };
+                  appState.requiredFieldsConfig = { ...appState.requiredFieldsByLevel.Daerah };
+                }
+              }
+            } catch (e) {}
+            try {
+              const rawReqW = cleanEvent.requiredFieldsWilayah;
+              if (rawReqW) {
+                const parsedW = typeof rawReqW === 'string' ? JSON.parse(rawReqW) : rawReqW;
+                if (parsedW && typeof parsedW === 'object') {
+                  appState.requiredFieldsByLevel.Wilayah = {
+                    ...appState.requiredFieldsByLevel.Wilayah,
+                    ...parsedW,
+                    name: true
+                  };
+                }
+              }
+            } catch (e) {}
           }
           if (Array.isArray(data.commissions) && data.commissions.length) {
             appState.commissions = data.commissions.map(k => ({
