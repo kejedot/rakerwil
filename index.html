@@ -486,15 +486,31 @@
         <!-- Tab 1 Koordinator: Form Input Semua Komisi + Pratinjau Kartu (Gb 1 & Gb 2) -->
         <div id="collector-tab-form" class="col-tab-panel space-y-6">
           <!-- Upload Surat Tugas Kolektif (PDF) untuk Daerah -->
-          <div id="collector-surat-tugas-box" class="bg-white rounded-3xl p-5 border border-pks-warmBorder shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h4 class="text-sm font-extrabold text-pks-darkMaroon">Upload Surat Tugas Kolektif (PDF) *</h4>
-              <p id="collector-surat-tugas-status" class="text-xs text-pks-muted mt-0.5">Wajib diunggah untuk delegasi tingkat Daerah (DPD)</p>
+          <div id="collector-surat-tugas-box" class="bg-white rounded-3xl p-5 border border-pks-warmBorder shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 class="text-sm font-extrabold text-pks-darkMaroon">Upload Surat Tugas Kolektif (PDF) *</h4>
+                <p id="collector-surat-tugas-status" class="text-xs text-pks-muted mt-0.5">Wajib diunggah untuk delegasi tingkat Daerah (DPD)</p>
+              </div>
+              <label class="cursor-pointer shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-[#FFFDFB] border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] text-center transition">
+                Pilih File PDF
+                <input id="collector-surat-tugas-file" type="file" accept=".pdf,application/pdf" onchange="handleCollectorSuratTugasUpload(event)" class="hidden" />
+              </label>
             </div>
-            <label class="cursor-pointer shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-[#FFFDFB] border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] text-center transition">
-              Pilih File PDF
-              <input id="collector-surat-tugas-file" type="file" accept=".pdf,application/pdf" onchange="handleCollectorSuratTugasUpload(event)" class="hidden" />
-            </label>
+            <div id="collector-surat-tugas-preview-area" class="hidden pt-3 border-t border-pks-warmBorder space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-pks-darkMaroon">Preview Surat Tugas &amp; Tautan:</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="openSuratTugasPreviewModal('collector_draft')" class="px-3 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-[#FFFDFB] text-pks-darkMaroon hover:bg-[#FFF5EC]">
+                    Perbesar Preview
+                  </button>
+                  <a id="collector-surat-tugas-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">
+                    Buka Link Surat Tugas ↗
+                  </a>
+                </div>
+              </div>
+              <iframe id="collector-surat-tugas-frame" title="Preview Surat Tugas Kolektif" class="w-full h-64 rounded-2xl border border-[#E5CEBC] bg-stone-50"></iframe>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -802,6 +818,10 @@
                 <label class="block text-xs font-bold text-pks-darkMaroon mb-1">Surat Tugas (PDF) *</label>
                 <input id="pan-pdf-file" type="file" accept=".pdf,application/pdf" onchange="handlePanitiaPdfChange(event)" class="block w-full text-xs text-pks-muted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-[#E5CEBC] file:text-xs file:font-bold file:bg-white file:text-pks-darkMaroon hover:file:bg-[#FFF5EC]" />
                 <p id="pan-pdf-status" class="text-[11px] text-pks-muted mt-1">Wajib diunggah untuk Tingkat Daerah (DPD)</p>
+                <div id="pan-pdf-preview-row" class="hidden mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                  <button type="button" onclick="openSuratTugasPreviewModal('panitia_draft')" class="px-2.5 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Preview PDF</button>
+                  <a id="pan-pdf-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Buka Link ↗</a>
+                </div>
               </div>
 
               <div class="md:col-span-3 flex items-center justify-end pt-2">
@@ -860,20 +880,26 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-pks-darkMaroon">Daftar &amp; Verifikasi Peserta</h3>
-              <p class="text-xs text-pks-muted">Klik <strong>Pratinjau Kartu</strong> untuk memeriksa tampilan kartu, atau klik <strong>Verifikasi</strong> untuk menerbitkan Nomor Registrasi &amp; QR Code.</p>
+              <p id="pan-verifikasi-summary" class="text-xs text-pks-muted">Klik <strong>Pratinjau Kartu</strong> untuk memeriksa tampilan kartu, atau klik <strong>Verifikasi</strong> untuk menerbitkan Nomor Registrasi &amp; QR Code.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <input id="pan-filter-search" type="text" oninput="renderPanitiaParticipants()" placeholder="Cari nama / No. Reg..." class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs" />
-              <select id="pan-filter-unit" onchange="renderPanitiaParticipants()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs"></select>
-              <select id="pan-filter-commission" onchange="renderPanitiaParticipants()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs"></select>
-              <select id="pan-filter-status" onchange="renderPanitiaParticipants()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs">
+              <input id="pan-filter-search" type="text" oninput="panitiaVerifPage = 1; renderPanitiaParticipants();" placeholder="Cari nama / No. Reg..." class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs" />
+              <select id="pan-filter-unit" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs"></select>
+              <select id="pan-filter-commission" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs"></select>
+              <select id="pan-filter-status" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs">
                 <option value="">Semua Status</option>
                 <option value="Ditinjau">Ditinjau</option>
                 <option value="Terverifikasi">Terverifikasi</option>
               </select>
+              <select id="pan-filter-limit" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon text-xs">
+                <option value="10" selected>Tampilkan: 10</option>
+                <option value="25">Tampilkan: 25</option>
+                <option value="30">Tampilkan: 30</option>
+              </select>
             </div>
           </div>
           <div id="panitia-participants-list" class="space-y-2.5"></div>
+          <div id="panitia-participants-pagination" class="hidden pt-2 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-pks-warmBorder"></div>
         </div>
 
         <!-- Tab Panitia 4: Scan & Catat Presensi QR -->
@@ -1001,6 +1027,30 @@
       </div>
       <div id="participant-detail-modal-body" class="p-5 space-y-3 text-xs"></div>
       <div id="participant-detail-modal-footer" class="px-5 py-3.5 bg-[#FFFDFB] border-t border-pks-warmBorder flex flex-wrap items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PREVIEW SURAT TUGAS                                             -->
+  <!-- ===================================================================== -->
+  <div id="surat-tugas-preview-modal" class="fixed inset-0 z-[80] hidden bg-black/75 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-pks-warmBorder flex flex-col max-h-[90vh]">
+      <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">PRATINJAU SURAT TUGAS</p>
+          <h3 id="surat-tugas-modal-title" class="text-sm sm:text-base font-extrabold truncate">Surat Tugas.pdf</h3>
+          <p id="surat-tugas-modal-subtitle" class="text-[11px] text-white/80 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="surat-tugas-modal-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition">
+            Buka Link ↗
+          </a>
+          <button type="button" onclick="closeSuratTugasPreviewModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+      </div>
+      <div class="p-4 bg-stone-100 flex-1 overflow-auto">
+        <iframe id="surat-tugas-modal-frame" title="Preview Surat Tugas" class="w-full h-[68vh] rounded-2xl border border-[#E5CEBC] bg-white"></iframe>
+      </div>
     </div>
   </div>
 
@@ -3458,20 +3508,139 @@ const ANONYMOUS_ANIMALS = [
       postToGas({ action: 'update_collector_password', email: col.email, newPassword: newPass });
     }
 
+    function getSuratTugasPreviewSrc(pOrData) {
+      if (!pOrData) return '';
+      const rawData = String(pOrData.pdfDataUrl || '').trim();
+      if (rawData) return rawData;
+      const rawUrl = String(pOrData.pdfUrl || '').trim();
+      if (!rawUrl) return '';
+      const driveId = extractGoogleDriveFileId(rawUrl);
+      if (driveId) return `https://drive.google.com/file/d/${driveId}/preview`;
+      return rawUrl;
+    }
+
+    function getSuratTugasExternalLink(pOrData) {
+      if (!pOrData) return '';
+      const rawUrl = String(pOrData.pdfUrl || '').trim();
+      if (rawUrl) {
+        const driveId = extractGoogleDriveFileId(rawUrl);
+        return driveId ? `https://drive.google.com/file/d/${driveId}/view` : rawUrl;
+      }
+      return String(pOrData.pdfDataUrl || '').trim();
+    }
+
+    function openSuratTugasPreviewModal(sourceType, index = -1) {
+      let fileName = 'Surat Tugas (PDF)';
+      let previewSrc = '';
+      let extLink = '';
+      let unitLabel = '';
+
+      if (sourceType === 'collector_draft') {
+        fileName = collectorSuratTugasName || 'Surat Tugas Kolektif.pdf';
+        previewSrc = collectorSuratTugasDataUrl || '';
+        extLink = collectorSuratTugasDataUrl || '';
+        unitLabel = (appState.activeCollector && appState.activeCollector.unit) || '';
+      } else if (sourceType === 'panitia_draft') {
+        fileName = panitiaDraftPdfName || 'Surat Tugas.pdf';
+        previewSrc = panitiaDraftPdfDataUrl || '';
+        extLink = panitiaDraftPdfDataUrl || '';
+      } else if (sourceType === 'participant' && index >= 0) {
+        const p = appState.participants[index];
+        if (!p) return;
+        fileName = p.pdfFileName || 'Surat Tugas.pdf';
+        previewSrc = getSuratTugasPreviewSrc(p);
+        extLink = getSuratTugasExternalLink(p);
+        unitLabel = p.unit || '';
+      }
+
+      if (!previewSrc && !extLink) {
+        showToast('Berkas Surat Tugas belum diunggah atau tautan belum tersedia.', 'info');
+        return;
+      }
+
+      const modal = document.getElementById('surat-tugas-preview-modal');
+      const titleEl = document.getElementById('surat-tugas-modal-title');
+      const subEl = document.getElementById('surat-tugas-modal-subtitle');
+      const frameEl = document.getElementById('surat-tugas-modal-frame');
+      const linkEl = document.getElementById('surat-tugas-modal-link');
+
+      if (titleEl) titleEl.textContent = fileName;
+      if (subEl) subEl.textContent = unitLabel ? `Unit: ${unitLabel}` : 'Pratinjau Dokumen Surat Tugas';
+      if (linkEl) {
+        linkEl.href = extLink || previewSrc;
+        linkEl.classList.toggle('hidden', !(extLink || previewSrc));
+      }
+      if (frameEl) {
+        frameEl.src = previewSrc || extLink;
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeSuratTugasPreviewModal() {
+      const modal = document.getElementById('surat-tugas-preview-modal');
+      const frameEl = document.getElementById('surat-tugas-modal-frame');
+      if (frameEl) frameEl.src = '';
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderSuratTugasBoxPreview() {
+      const statusEl = document.getElementById('collector-surat-tugas-status');
+      const previewArea = document.getElementById('collector-surat-tugas-preview-area');
+      const frameEl = document.getElementById('collector-surat-tugas-frame');
+      const linkEl = document.getElementById('collector-surat-tugas-link');
+
+      if (!collectorSuratTugasDataUrl && !collectorSuratTugasName) {
+        if (statusEl) statusEl.textContent = 'Wajib diunggah untuk delegasi tingkat Daerah (DPD)';
+        if (previewArea) previewArea.classList.add('hidden');
+        if (frameEl) frameEl.src = '';
+        if (linkEl) linkEl.removeAttribute('href');
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = `File PDF terunggah: ${collectorSuratTugasName}`;
+      if (linkEl && collectorSuratTugasDataUrl) {
+        linkEl.href = collectorSuratTugasDataUrl;
+        linkEl.download = collectorSuratTugasName || 'Surat_Tugas.pdf';
+      }
+      if (frameEl && collectorSuratTugasDataUrl) {
+        frameEl.src = collectorSuratTugasDataUrl;
+      }
+      if (previewArea) previewArea.classList.remove('hidden');
+    }
+
+    function renderPanitiaPdfPreview() {
+      const statusEl = document.getElementById('pan-pdf-status');
+      const previewRow = document.getElementById('pan-pdf-preview-row');
+      const linkEl = document.getElementById('pan-pdf-link');
+
+      if (!panitiaDraftPdfDataUrl && !panitiaDraftPdfName) {
+        if (statusEl) statusEl.textContent = 'Wajib diunggah untuk Tingkat Daerah (DPD)';
+        if (previewRow) previewRow.classList.add('hidden');
+        if (linkEl) linkEl.removeAttribute('href');
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = `File PDF: ${panitiaDraftPdfName}`;
+      if (linkEl && panitiaDraftPdfDataUrl) {
+        linkEl.href = panitiaDraftPdfDataUrl;
+        linkEl.download = panitiaDraftPdfName || 'Surat_Tugas.pdf';
+      }
+      if (previewRow) previewRow.classList.remove('hidden');
+    }
+
     function handleCollectorSuratTugasUpload(e) {
       const file = e.target.files && e.target.files[0];
-      const statusEl = document.getElementById('collector-surat-tugas-status');
       if (!file) {
         collectorSuratTugasName = '';
         collectorSuratTugasDataUrl = '';
-        if (statusEl) statusEl.textContent = 'Wajib diunggah untuk delegasi tingkat Daerah (DPD)';
+        renderSuratTugasBoxPreview();
         return;
       }
       collectorSuratTugasName = file.name;
       const reader = new FileReader();
       reader.onload = () => {
         collectorSuratTugasDataUrl = reader.result;
-        if (statusEl) statusEl.textContent = `File PDF terunggah: ${file.name}`;
+        renderSuratTugasBoxPreview();
         showToast(`Surat Tugas (${file.name}) siap dilampirkan.`, 'success');
       };
       reader.readAsDataURL(file);
@@ -4211,18 +4380,17 @@ const ANONYMOUS_ANIMALS = [
 
     function handlePanitiaPdfChange(e) {
       const file = e.target.files && e.target.files[0];
-      const statusEl = document.getElementById('pan-pdf-status');
       if (!file) {
         panitiaDraftPdfName = '';
         panitiaDraftPdfDataUrl = '';
-        if (statusEl) statusEl.textContent = 'Wajib diunggah untuk Tingkat Daerah (DPD)';
+        renderPanitiaPdfPreview();
         return;
       }
       panitiaDraftPdfName = file.name;
       const reader = new FileReader();
       reader.onload = () => {
         panitiaDraftPdfDataUrl = reader.result;
-        if (statusEl) statusEl.textContent = `File PDF: ${file.name}`;
+        renderPanitiaPdfPreview();
       };
       reader.readAsDataURL(file);
     }
@@ -4501,7 +4669,7 @@ const ANONYMOUS_ANIMALS = [
       const pStatus = document.getElementById('pan-photo-status');
       const fStatus = document.getElementById('pan-pdf-status');
       if (pStatus) pStatus.textContent = 'Belum ada foto dipilih';
-      if (fStatus) fStatus.textContent = 'Wajib diunggah untuk Tingkat Daerah (DPD)';
+      renderPanitiaPdfPreview();
 
       e.target.reset();
       setPanitiaLevel('Daerah');
@@ -4639,12 +4807,21 @@ const ANONYMOUS_ANIMALS = [
       });
     }
 
+    let panitiaVerifPage = 1;
+
+    function changePanitiaVerifPage(delta) {
+      panitiaVerifPage = Math.max(1, panitiaVerifPage + delta);
+      renderPanitiaParticipants();
+    }
+
     function renderPanitiaParticipants() {
       const q = (document.getElementById('pan-filter-search')?.value || '').trim().toLowerCase();
       const unitFilter = document.getElementById('pan-filter-unit')?.value || '';
       const komFilter = document.getElementById('pan-filter-commission')?.value || '';
       const statusFilter = document.getElementById('pan-filter-status')?.value || '';
+      const limitVal = Math.max(1, parseInt(document.getElementById('pan-filter-limit')?.value || '10', 10) || 10);
       const box = document.getElementById('panitia-participants-list');
+      const pagerEl = document.getElementById('panitia-participants-pagination');
 
       const filtered = appState.participants
         .map((p, idx) => ({ p, idx }))
@@ -4657,8 +4834,43 @@ const ANONYMOUS_ANIMALS = [
           return true;
         });
 
-      box.innerHTML = filtered.length
-        ? filtered.map(({ p, idx }) => {
+      const totalPages = Math.max(1, Math.ceil(filtered.length / limitVal));
+      if (panitiaVerifPage > totalPages) panitiaVerifPage = totalPages;
+      if (panitiaVerifPage < 1) panitiaVerifPage = 1;
+
+      const startIdx = (panitiaVerifPage - 1) * limitVal;
+      const pageItems = filtered.slice(startIdx, startIdx + limitVal);
+
+      const summaryEl = document.getElementById('pan-verifikasi-summary');
+      if (summaryEl) {
+        const rangeText = filtered.length
+          ? `Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${filtered.length} peserta • `
+          : `Menampilkan 0 dari 0 peserta • `;
+        summaryEl.innerHTML = `${rangeText}Klik <strong>Pratinjau Kartu</strong> untuk memeriksa tampilan kartu, atau klik <strong>Verifikasi</strong> untuk menerbitkan Nomor Registrasi &amp; QR Code.`;
+      }
+
+      if (pagerEl) {
+        if (filtered.length > limitVal) {
+          pagerEl.classList.remove('hidden');
+          pagerEl.innerHTML = `
+            <span class="text-pks-muted font-semibold">Halaman ${panitiaVerifPage} dari ${totalPages}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changePanitiaVerifPage(-1)" ${panitiaVerifPage <= 1 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] disabled:opacity-40 disabled:cursor-not-allowed">
+                ← Previous
+              </button>
+              <button type="button" onclick="changePanitiaVerifPage(1)" ${panitiaVerifPage >= totalPages ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] disabled:opacity-40 disabled:cursor-not-allowed">
+                Next →
+              </button>
+            </div>
+          `;
+        } else {
+          pagerEl.classList.add('hidden');
+          pagerEl.innerHTML = '';
+        }
+      }
+
+      box.innerHTML = pageItems.length
+        ? pageItems.map(({ p, idx }) => {
           const pPhotoSrc = getParticipantPhotoSrc(p);
           const hasUploadedPhoto = Boolean(p.photoDataUrl || p.photoUrl);
           return `
@@ -5073,7 +5285,13 @@ const ANONYMOUS_ANIMALS = [
             <input id="edit-p-email" type="email" value="${escapeHtml(p.email || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
           </div>
           <div class="sm:col-span-2 text-[11px] text-pks-muted pt-1 border-t border-pks-warmBorder flex flex-wrap items-center justify-between gap-2">
-            <span><b>Surat Tugas PDF:</b> ${escapeHtml(p.pdfFileName || '-')}</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span><b>Surat Tugas PDF:</b> ${escapeHtml(p.pdfFileName || '-')}</span>
+              ${(p.pdfUrl || p.pdfDataUrl)
+                ? `<button type="button" onclick="openSuratTugasPreviewModal('participant', ${index})" class="px-2.5 py-0.5 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Preview</button>
+                   <a href="${escapeHtml(getSuratTugasExternalLink(p))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-lg font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Buka Link ↗</a>`
+                : ''}
+            </div>
             <span><b>Waktu Daftar:</b> ${escapeHtml(p.createdAt || '-')}</span>
           </div>
           ${p.deleteRequested ? `<p class="sm:col-span-2 text-rose-700 font-bold"><b>Alasan Ajuan Hapus:</b> ${escapeHtml(p.deleteReason || '-')}</p>` : ''}
