@@ -111,6 +111,19 @@
       body.printing-b3-batch #b3-batch-print-stage * {
         visibility: visible;
       }
+      body.printing-panitia-batch * {
+        visibility: hidden;
+      }
+      body.printing-panitia-batch #pan-cetak-print-stage,
+      body.printing-panitia-batch #pan-cetak-print-stage * {
+        visibility: visible;
+      }
+      body.printing-panitia-batch #pan-cetak-print-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: auto;
+      }
       body.printing-b3-batch #b3-batch-print-stage {
         position: absolute;
         left: 0;
@@ -727,6 +740,7 @@
           <button type="button" data-panitia-tab="presensi" onclick="switchPanitiaTab('presensi')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Scan &amp; Catat Presensi QR</button>
           <button type="button" data-panitia-tab="riwayat" onclick="switchPanitiaTab('riwayat')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Riwayat Input</button>
           <button type="button" data-panitia-tab="rekap" onclick="switchPanitiaTab('rekap')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Rekap Jumlah Peserta</button>
+          <button type="button" data-panitia-tab="cetak" onclick="switchPanitiaTab('cetak')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Cetak Kartu</button>
           <button type="button" id="btn-panitia-tab-materi" data-panitia-tab="materi" onclick="switchPanitiaTab('materi')" class="hidden panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Sidang Komisi</button>
         </div>
 
@@ -1018,6 +1032,88 @@
                 <tbody id="pan-rekap-unit-tbody" class="divide-y divide-pks-warmBorder"></tbody>
                 <tfoot id="pan-rekap-unit-tfoot" class="border-t-2 border-[#E5CEBC] bg-[#FFF7F0] font-extrabold text-pks-darkMaroon"></tfoot>
               </table>
+            </div>
+          </div>
+        </div>
+
+          <!-- Rekap Berdasarkan Jenis Kelamin -->
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Berdasarkan Jenis Kelamin</h4>
+                <p class="text-[11px] text-pks-muted">Rincian jumlah peserta Laki-laki dan Perempuan berdasarkan status Terverifikasi dan Ditinjau.</p>
+              </div>
+              <span class="text-[11px] text-pks-muted">Laki-laki • Perempuan</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                    <th class="py-2.5 px-3 font-extrabold">No</th>
+                    <th class="py-2.5 px-3 font-extrabold">Jenis Kelamin</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center text-emerald-800">Terverifikasi</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center text-amber-800">Ditinjau</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Total Peserta</th>
+                  </tr>
+                </thead>
+                <tbody id="pan-rekap-gender-tbody" class="divide-y divide-pks-warmBorder"></tbody>
+                <tfoot id="pan-rekap-gender-tfoot" class="border-t-2 border-[#E5CEBC] bg-[#FFF7F0] font-extrabold text-pks-darkMaroon"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Panitia: Cetak Kartu (Menggunakan Pengaturan Tata Letak Admin) -->
+        <div id="panitia-tab-cetak" class="panitia-tab-panel hidden space-y-5">
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-pks-orange">PENCETAKAN KARTU PANITIA • TATA LETAK DARI ADMIN</span>
+                <h3 id="pan-cetak-paper-heading" class="text-base sm:text-lg font-extrabold text-pks-darkMaroon">Cetak Kartu Peserta (80 × 105 mm)</h3>
+                <p class="text-xs text-pks-muted">Tata letak kartu, latar, posisi elemen, dan ukuran kertas mengikuti pengaturan Administrator.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadPanitiaCardPdfFile()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition">
+                  Unduh File PDF (<span class="pan-cetak-count-label">0</span> Kartu)
+                </button>
+                <button type="button" onclick="printPanitiaCardsDirect()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon transition">
+                  Print Langsung
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-pks-warmBorder flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="pan-cetak-search" type="text" oninput="renderPanitiaCardSelectionList()" placeholder="Cari nama / No. Reg..." class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold" />
+                <select id="pan-cetak-unit" onchange="renderPanitiaCardSelectionList()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold"></select>
+                <select id="pan-cetak-commission" onchange="renderPanitiaCardSelectionList()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold"></select>
+                <select id="pan-cetak-status" onchange="renderPanitiaCardSelectionList()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold">
+                  <option value="Terverifikasi">Hanya Terverifikasi</option>
+                  <option value="ALL">Semua Status</option>
+                </select>
+                <select id="pan-cetak-print-status" onchange="renderPanitiaCardSelectionList()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold">
+                  <option value="ALL">Semua Status Cetak</option>
+                  <option value="UNPRINTED">Belum Dicetak</option>
+                  <option value="PRINTED">Sudah Dicetak</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="selectUnprintedPanitiaCards()" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Centang Belum Dicetak</button>
+                <button type="button" onclick="selectAllPanitiaCards(true)" class="px-3 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white">Centang Semua</button>
+                <button type="button" onclick="selectAllPanitiaCards(false)" class="px-3 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white">Kosongkan</button>
+              </div>
+            </div>
+
+            <div id="pan-cetak-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-extrabold text-pks-darkMaroon">Pratinjau Lembar Cetak Panitia — <span id="pan-cetak-pages-summary">0 Halaman (0 Kartu)</span></span>
+              <span id="pan-cetak-paper-note" class="text-pks-muted"></span>
+            </div>
+            <div class="overflow-x-auto bg-stone-100 p-4 rounded-2xl max-h-[460px] overflow-y-auto">
+              <div id="pan-cetak-print-stage"></div>
             </div>
           </div>
         </div>
@@ -4502,6 +4598,7 @@ const ANONYMOUS_ANIMALS = [
       if (tab === 'riwayat') renderPanitiaHistory();
       if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
       if (tab === 'rekap') renderPanitiaRekap();
+      if (tab === 'cetak') renderPanitiaCardPrintTab();
       if (tab === 'materi') renderPanitiaMateriList();
     }
 
@@ -4777,6 +4874,19 @@ const ANONYMOUS_ANIMALS = [
         const prevKom = rekapKomFilter.value;
         rekapKomFilter.innerHTML = `<option value="">Semua Komisi</option>` + appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
         rekapKomFilter.value = prevKom;
+      }
+
+      const cetakUnitFilter = document.getElementById('pan-cetak-unit');
+      if (cetakUnitFilter) {
+        const prevCetakUnit = cetakUnitFilter.value;
+        cetakUnitFilter.innerHTML = `<option value="">Semua DPD / Unit</option>` + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+        cetakUnitFilter.value = prevCetakUnit;
+      }
+      const cetakKomFilter = document.getElementById('pan-cetak-commission');
+      if (cetakKomFilter) {
+        const prevCetakKom = cetakKomFilter.value;
+        cetakKomFilter.innerHTML = `<option value="">Semua Komisi</option>` + appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
+        cetakKomFilter.value = prevCetakKom;
       }
 
       switchPanitiaTab(appState.activePanitiaTab || 'input');
@@ -5384,6 +5494,244 @@ const ANONYMOUS_ANIMALS = [
           </tr>
         `;
       }
+    }
+
+      // Tabel Rekap Per Jenis Kelamin
+      const genderTbody = document.getElementById('pan-rekap-gender-tbody');
+      const genderTfoot = document.getElementById('pan-rekap-gender-tfoot');
+      if (genderTbody) {
+        const genderBuckets = [
+          { key: 'Laki-laki', label: 'Laki-laki' },
+          { key: 'Perempuan', label: 'Perempuan' }
+        ];
+        const extraGenders = [...new Set(list.map(p => String(p.gender || '').trim()).filter(g => {
+          if (!g) return false;
+          const gl = g.toLowerCase();
+          return gl !== 'laki-laki' && gl !== 'perempuan';
+        }))].map(g => ({ key: g, label: g }));
+        const hasBlankGender = list.some(p => !String(p.gender || '').trim());
+        const allGenderRows = genderBuckets.concat(extraGenders).concat(hasBlankGender ? [{ key: '', label: 'Belum Diisi' }] : []);
+
+        let sumGenVerif = 0;
+        let sumGenDitinjau = 0;
+        let sumGenTotal = 0;
+
+        genderTbody.innerHTML = allGenderRows.map((gObj, idx) => {
+          const items = list.filter(p => String(p.gender || '').trim() === gObj.key);
+          const verif = items.filter(p => p.status === 'Terverifikasi').length;
+          const ditinjau = items.filter(p => p.status !== 'Terverifikasi').length;
+          const tot = items.length;
+          sumGenVerif += verif;
+          sumGenDitinjau += ditinjau;
+          sumGenTotal += tot;
+
+          return `
+            <tr class="hover:bg-[#FFFDFB]">
+              <td class="py-2.5 px-3 text-pks-muted font-semibold">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-pks-darkMaroon">${escapeHtml(gObj.label)}</td>
+              <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">${verif}</span></td>
+              <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">${ditinjau}</span></td>
+              <td class="py-2.5 px-3 text-center font-extrabold text-pks-darkMaroon">${tot}</td>
+            </tr>
+          `;
+        }).join('');
+
+        if (genderTfoot) {
+          genderTfoot.innerHTML = `
+            <tr>
+              <td colspan="2" class="py-2.5 px-3 text-right">TOTAL KESELURUHAN JENIS KELAMIN</td>
+              <td class="py-2.5 px-3 text-center text-emerald-900">${sumGenVerif}</td>
+              <td class="py-2.5 px-3 text-center text-amber-900">${sumGenDitinjau}</td>
+              <td class="py-2.5 px-3 text-center">${sumGenTotal}</td>
+            </tr>
+          `;
+        }
+      }
+    }
+
+    let panitiaSelectedCardIds = new Set();
+
+    function getFilteredPanitiaPrintParticipants() {
+      const q = (document.getElementById('pan-cetak-search')?.value || '').trim().toLowerCase();
+      const unitFilter = document.getElementById('pan-cetak-unit')?.value || '';
+      const komFilter = document.getElementById('pan-cetak-commission')?.value || '';
+      const statusFilter = document.getElementById('pan-cetak-status')?.value || 'Terverifikasi';
+      const printFilter = document.getElementById('pan-cetak-print-status')?.value || 'ALL';
+
+      return appState.participants.filter(p => {
+        if (!p || p.status === 'Dihapus') return false;
+        if (statusFilter && statusFilter !== 'ALL' && p.status !== statusFilter) return false;
+        if (unitFilter && p.unit !== unitFilter) return false;
+        if (komFilter && p.commissionId !== komFilter) return false;
+        if (printFilter === 'UNPRINTED' && p.cardPrintedAt) return false;
+        if (printFilter === 'PRINTED' && !p.cardPrintedAt) return false;
+        if (q) {
+          const hitName = String(p.name || '').toLowerCase().includes(q);
+          const hitReg = String(p.regId || '').toLowerCase().includes(q);
+          const hitUnit = String(p.unit || '').toLowerCase().includes(q);
+          if (!hitName && !hitReg && !hitUnit) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderPanitiaCardPrintTab() {
+      const spec = getActiveB3PaperSpec();
+      const headingEl = document.getElementById('pan-cetak-paper-heading');
+      if (headingEl) {
+        headingEl.textContent = `Cetak Kartu Peserta (80 × 105 mm) di Kertas ${spec.fullLabel}`;
+      }
+      const noteEl = document.getElementById('pan-cetak-paper-note');
+      if (noteEl) {
+        noteEl.textContent = `${spec.perPage} Kartu per halaman (${spec.cols} × ${spec.rows}) • Tata letak diatur Admin`;
+      }
+      renderPanitiaCardSelectionList();
+    }
+
+    function renderPanitiaCardSelectionList() {
+      const grid = document.getElementById('pan-cetak-checkbox-grid');
+      if (!grid) return;
+      const filtered = getFilteredPanitiaPrintParticipants();
+      const validIds = new Set(appState.participants.filter(p => p.status !== 'Dihapus').map(p => p.regId || p.internalId));
+      panitiaSelectedCardIds = new Set([...panitiaSelectedCardIds].filter(id => validIds.has(id)));
+
+      grid.innerHTML = filtered.length
+        ? filtered.map(p => {
+          const keyId = p.regId || p.internalId;
+          const checked = panitiaSelectedCardIds.has(keyId);
+          return `
+            <label class="p-3 rounded-2xl border ${checked ? 'border-pks-orange bg-[#FFF7F0]' : 'border-pks-warmBorder bg-[#FFFDFB]'} flex items-start gap-2.5 cursor-pointer transition">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePanitiaCardSelection('${escapeHtml(keyId)}', this.checked)" class="mt-0.5 accent-pks-orange shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p class="font-extrabold text-pks-darkMaroon truncate">${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-pks-muted truncate">${escapeHtml(p.unit)} • ${escapeHtml(p.commissionName)}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="font-mono text-[10px] font-bold text-pks-orange">${escapeHtml(p.regId || 'DITINJAU')}</span>
+                  ${p.cardPrintedAt
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Sudah Dicetak</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">Belum Dicetak</span>`}
+                </div>
+              </div>
+            </label>
+          `;
+        }).join('')
+        : `<p class="col-span-full text-center text-xs text-pks-muted py-4">Tidak ada peserta sesuai filter.</p>`;
+
+      renderPanitiaCardBatchPreview();
+    }
+
+    function togglePanitiaCardSelection(keyId, checked) {
+      if (checked) panitiaSelectedCardIds.add(keyId);
+      else panitiaSelectedCardIds.delete(keyId);
+      renderPanitiaCardSelectionList();
+    }
+
+    function selectUnprintedPanitiaCards() {
+      getFilteredPanitiaPrintParticipants().forEach(p => {
+        const keyId = p.regId || p.internalId;
+        if (!p.cardPrintedAt) panitiaSelectedCardIds.add(keyId);
+        else panitiaSelectedCardIds.delete(keyId);
+      });
+      renderPanitiaCardSelectionList();
+    }
+
+    function selectAllPanitiaCards(checkAll) {
+      getFilteredPanitiaPrintParticipants().forEach(p => {
+        const keyId = p.regId || p.internalId;
+        if (checkAll) panitiaSelectedCardIds.add(keyId);
+        else panitiaSelectedCardIds.delete(keyId);
+      });
+      renderPanitiaCardSelectionList();
+    }
+
+    function renderPanitiaCardBatchPreview() {
+      const stage = document.getElementById('pan-cetak-print-stage');
+      const pagesSummary = document.getElementById('pan-cetak-pages-summary');
+      if (!stage) return;
+
+      const chosen = appState.participants.filter(p => {
+        if (p.status === 'Dihapus') return false;
+        const keyId = p.regId || p.internalId;
+        return panitiaSelectedCardIds.has(keyId);
+      });
+
+      document.querySelectorAll('.pan-cetak-count-label').forEach(el => { el.textContent = chosen.length; });
+      const spec = getActiveB3PaperSpec();
+      const pages = [];
+      for (let i = 0; i < chosen.length; i += spec.perPage) {
+        pages.push(chosen.slice(i, i + spec.perPage));
+      }
+      if (pagesSummary) {
+        pagesSummary.textContent = `${pages.length} Halaman ${spec.shortLabel} (${chosen.length} Kartu)`;
+      }
+
+      const cropMarksHtml = '<span class="b3-crop-mark b3-crop-tl"></span><span class="b3-crop-mark b3-crop-tr"></span><span class="b3-crop-mark b3-crop-bl"></span><span class="b3-crop-mark b3-crop-br"></span>';
+      stage.innerHTML = pages.map(pageCards => `
+        <div class="print-sheet-page ${spec.cssClass} shadow-lg">
+          ${pageCards.map(p => `<div class="b3-card-unit">${buildSingleB3CardHtml(p)}${cropMarksHtml}</div>`).join('')}
+        </div>
+      `).join('');
+
+      if (typeof QRCode !== 'undefined') {
+        stage.querySelectorAll('.b3-qr-target').forEach(box => {
+          const payload = box.getAttribute('data-qr-payload') || '';
+          const styleType = box.getAttribute('data-qr-style') || 'square';
+          const size = Math.max(40, Math.floor(box.clientWidth || 64));
+          box.innerHTML = '';
+          new QRCode(box, {
+            text: payload,
+            width: size,
+            height: size,
+            colorDark: (styleType === 'pks-maroon' || styleType === 'fast-6digit-maroon') ? '#59160C' : '#000000',
+            colorLight: '#FFFFFF',
+            correctLevel: (typeof QRCode !== 'undefined' && QRCode.CorrectLevel) ? QRCode.CorrectLevel.M : undefined
+          });
+        });
+      }
+    }
+
+    async function downloadPanitiaCardPdfFile() {
+      const idsList = [...panitiaSelectedCardIds];
+      if (!idsList.length) return showToast('Pilih minimal 1 peserta untuk dicetak.', 'error');
+      const stageEl = document.getElementById('pan-cetak-print-stage');
+      const pageEls = document.querySelectorAll('#pan-cetak-print-stage .print-sheet-page');
+      if (!pageEls.length || typeof html2canvas === 'undefined' || !window.jspdf) {
+        return showToast('Library PDF belum siap.', 'error');
+      }
+      const spec = getActiveB3PaperSpec();
+      showToast(`Menyiapkan PDF ${spec.shortLabel}...`, 'info');
+      await inlineDrivePhotosForPrintStage(stageEl);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: spec.orientation, unit: 'mm', format: [spec.widthMm, spec.heightMm] });
+      for (let i = 0; i < pageEls.length; i++) {
+        if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation);
+        const canvas = await html2canvas(pageEls[i], { scale: 2, useCORS: true, allowTaint: true });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, spec.widthMm, spec.heightMm);
+      }
+      pdf.save(`Kartu_Peserta_Panitia_${spec.fileTag}_${Date.now()}.pdf`);
+      await markChosenB3CardsAsPrinted(idsList);
+      renderPanitiaCardSelectionList();
+      showToast(`File PDF ${spec.shortLabel} berhasil diunduh.`, 'success');
+    }
+
+    async function printPanitiaCardsDirect() {
+      const idsList = [...panitiaSelectedCardIds];
+      if (!idsList.length) return showToast('Pilih minimal 1 peserta untuk dicetak.', 'error');
+      const spec = getActiveB3PaperSpec();
+      let dynStyle = document.getElementById('dynamic-b3-print-page-style');
+      if (!dynStyle) {
+        dynStyle = document.createElement('style');
+        dynStyle.id = 'dynamic-b3-print-page-style';
+        document.head.appendChild(dynStyle);
+      }
+      const stageEl = document.getElementById('pan-cetak-print-stage');
+      await inlineDrivePhotosForPrintStage(stageEl);
+      dynStyle.textContent = `@media print { @page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0; } body.printing-panitia-batch #pan-cetak-print-stage { width: ${spec.widthMm}mm; } }`;
+      document.body.classList.add('printing-panitia-batch');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-panitia-batch'), 600);
+      await markChosenB3CardsAsPrinted(idsList);
+      renderPanitiaCardSelectionList();
     }
 
     function exportPanitiaRekapCsv() {
