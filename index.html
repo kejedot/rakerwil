@@ -3136,6 +3136,18 @@ const ANONYMOUS_ANIMALS = [
                   regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
                 };
 
+                const pendingPhoto = pendingPhotoUpdatesByKey.get(getParticipantSyncKey(mergedItem));
+                if (pendingPhoto) {
+                  mergedItem.photoDataUrl = pendingPhoto.photoDataUrl || mergedItem.photoDataUrl;
+                  if (pendingPhoto.photoUrl) {
+                    mergedItem.photoUrl = pendingPhoto.photoUrl;
+                  } else if (localMatch && localMatch.photoUrl && localMatch.photoUrl === p.photoUrl) {
+                    mergedItem.photoUrl = '';
+                  }
+                } else if (localMatch && localMatch.photoDataUrl && !localMatch.photoUrl && !p.photoUrl) {
+                  mergedItem.photoDataUrl = localMatch.photoDataUrl;
+                }
+
                 const pendingVerif = pendingVerificationsByKey.get(getParticipantSyncKey(mergedItem));
                 if (pendingVerif && mergedItem.status !== 'Terverifikasi') {
                   mergedItem.status = 'Terverifikasi';
@@ -4719,6 +4731,8 @@ const ANONYMOUS_ANIMALS = [
 
     let activeDetailModalParticipantIndex = null;
 
+    const pendingPhotoUpdatesByKey = new Map();
+
     function replacePanitiaParticipantPhoto(index, e) {
       const file = e.target.files && e.target.files[0];
       const p = appState.participants[index];
@@ -4729,16 +4743,25 @@ const ANONYMOUS_ANIMALS = [
         if (oldDriveId && typeof drivePhotoBase64Cache !== 'undefined') {
           delete drivePhotoBase64Cache[oldDriveId];
         }
-        p.photoDataUrl = reader.result;
+        const newDataUrl = reader.result;
+        const syncKey = getParticipantSyncKey(p);
+        pendingPhotoUpdatesByKey.set(syncKey, {
+          photoDataUrl: newDataUrl,
+          photoUrl: '',
+          updatedAt: Date.now()
+        });
+
+        p.photoDataUrl = newDataUrl;
+        p.photoUrl = '';
         saveState();
         renderPanitiaInputHistory();
         renderPanitiaParticipants();
         renderPanitiaHistory();
-      if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
+        if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
         renderAdminParticipants();
         renderCollectorWorkspace();
-        renderB3InteractiveStage();
-        renderAdminB3BatchPreview();
+        if (typeof renderB3InteractiveStage === 'function') renderB3InteractiveStage();
+        if (typeof renderAdminB3BatchPreview === 'function') renderAdminB3BatchPreview();
         const detailModal = document.getElementById('participant-detail-modal');
         if (detailModal && !detailModal.classList.contains('hidden') && activeDetailModalParticipantIndex === index) {
           openParticipantDetailModal(index);
@@ -4751,16 +4774,23 @@ const ANONYMOUS_ANIMALS = [
             regId: p.regId || '',
             name: p.name,
             unit: p.unit,
-            photoDataUrl: reader.result
+            photoDataUrl: newDataUrl
           });
           if (res && res.success && res.photoUrl) {
-            p.photoUrl = res.photoUrl;
+            const cacheBustUrl = res.photoUrl + (res.photoUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+            p.photoUrl = cacheBustUrl;
+            p.photoDataUrl = newDataUrl;
+            pendingPhotoUpdatesByKey.delete(syncKey);
             saveState();
             showToast(`Foto ${p.name} tersimpan di Google Drive.`, 'success');
           } else if (res && !res.offline && res.message) {
+            setTimeout(() => pendingPhotoUpdatesByKey.delete(syncKey), 15000);
             showToast('Gagal simpan foto ke Drive: ' + res.message, 'error');
+          } else {
+            pendingPhotoUpdatesByKey.delete(syncKey);
           }
         } catch (err) {
+          setTimeout(() => pendingPhotoUpdatesByKey.delete(syncKey), 15000);
           showToast('Gagal mengunggah foto ke Google Drive: ' + err.message, 'error');
         }
       };
