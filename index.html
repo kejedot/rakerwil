@@ -2955,9 +2955,13 @@ const ANONYMOUS_ANIMALS = [
       return res.json();
     }
 
+    let isSyncInFlight = false;
+
     async function syncAllDataFromGoogleSheet(notify = false) {
       const url = getGasUrl();
       if (!url) return;
+      if (isSyncInFlight && !notify) return;
+      isSyncInFlight = true;
       try {
         const res = await fetch(`${url}?action=get_all`);
         const data = await res.json();
@@ -3074,42 +3078,6 @@ const ANONYMOUS_ANIMALS = [
           }
           if (Array.isArray(data.participants)) {
             const prevParticipants = Array.isArray(appState.participants) ? appState.participants : [];
-            const activeList = data.participants.map((p, i) => {
-              const rawJenjang = String(p.jenjang || '').trim();
-              const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
-              let cleanJenjang = rawJenjang;
-              if (rawJenjang.toLowerCase() === 'anggota pelopor') {
-                cleanJenjang = isWilayahItem ? '' : 'Anggota Ahli';
-              }
-              const localMatch = prevParticipants.find(lp =>
-                lp && lp.status !== 'Dihapus' && (
-                  (p.regId && lp.regId && String(lp.regId).trim() === String(p.regId).trim()) ||
-                  (String(lp.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase() &&
-                   String(lp.unit || '').trim().toLowerCase() === String(p.unit || '').trim().toLowerCase())
-                )
-              );
-              return {
-                ...(localMatch || {}),
-                ...p,
-                jenjang: cleanJenjang,
-                photoDataUrl: p.photoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
-                internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
-                regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
-              };
-            });
-
-            // Pertahankan hanya entri lokal yang belum tercatat di server (mis. baru diinput dan belum sempat ter-POST)
-            const pendingLocalEntries = prevParticipants.filter(lp => {
-              if (!lp || lp.status === 'Dihapus') return false;
-              const isLocalOnly = String(lp.internalId || '').startsWith('TMP-');
-              if (!isLocalOnly) return false;
-              const alreadyInServer = activeList.some(sp =>
-                (sp.regId && lp.regId && String(sp.regId).trim() === String(lp.regId).trim()) ||
-                (String(sp.name || '').trim().toLowerCase() === String(lp.name || '').trim().toLowerCase() &&
-                 String(sp.unit || '').trim().toLowerCase() === String(lp.unit || '').trim().toLowerCase())
-              );
-              return !alreadyInServer;
-            });
 
             const deletedList = Array.isArray(data.deletedParticipants)
               ? data.deletedParticipants.map((dp, j) => {
@@ -3128,6 +3096,70 @@ const ANONYMOUS_ANIMALS = [
                 })
               : [];
 
+            const isMarkedDeletedInServer = (candidate) => {
+              if (!candidate) return false;
+              const cName = String(candidate.name || '').trim().toLowerCase();
+              const cUnit = String(candidate.unit || '').trim().toLowerCase();
+              const cReg = String(candidate.regId || '').trim().toLowerCase();
+              return deletedList.some(dp => {
+                const dReg = String(dp.regId || '').trim().toLowerCase();
+                const dName = String(dp.name || '').trim().toLowerCase();
+                const dUnit = String(dp.unit || '').trim().toLowerCase();
+                if (cReg && dReg && cReg === dReg) return true;
+                return Boolean(cName && dName && cName === dName && (!cUnit || !dUnit || cUnit === dUnit));
+              });
+            };
+
+            const activeList = data.participants
+              .filter(p => p && String(p.name || '').trim() && !isMarkedDeletedInServer(p))
+              .map((p, i) => {
+                const rawJenjang = String(p.jenjang || '').trim();
+                const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
+                let cleanJenjang = rawJenjang;
+                if (rawJenjang.toLowerCase() === 'anggota pelopor') {
+                  cleanJenjang = isWilayahItem ? '' : 'Anggota Ahli';
+                }
+                const localMatch = prevParticipants.find(lp =>
+                  lp && lp.status !== 'Dihapus' && (
+                    (p.regId && lp.regId && String(lp.regId).trim() === String(p.regId).trim()) ||
+                    (String(lp.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase() &&
+                     String(lp.unit || '').trim().toLowerCase() === String(p.unit || '').trim().toLowerCase())
+                  )
+                );
+
+                const mergedItem = {
+                  ...(localMatch || {}),
+                  ...p,
+                  jenjang: cleanJenjang,
+                  photoDataUrl: p.photoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
+                  internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
+                  regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
+                };
+
+                const pendingVerif = pendingVerificationsByKey.get(getParticipantSyncKey(mergedItem));
+                if (pendingVerif && mergedItem.status !== 'Terverifikasi') {
+                  mergedItem.status = 'Terverifikasi';
+                  if (pendingVerif.regId) mergedItem.regId = pendingVerif.regId;
+                  if (pendingVerif.verifiedAt) mergedItem.verifiedAt = pendingVerif.verifiedAt;
+                }
+
+                return mergedItem;
+              });
+
+            const pendingLocalEntries = prevParticipants.filter(lp => {
+              if (!lp || lp.status === 'Dihapus') return false;
+              if (isMarkedDeletedInServer(lp)) return false;
+              const alreadyInServer = activeList.some(sp =>
+                (sp.regId && lp.regId && String(sp.regId).trim() === String(lp.regId).trim()) ||
+                (String(sp.name || '').trim().toLowerCase() === String(lp.name || '').trim().toLowerCase() &&
+                 String(sp.unit || '').trim().toLowerCase() === String(lp.unit || '').trim().toLowerCase())
+              );
+              if (alreadyInServer) return false;
+              const isLocalTemp = String(lp.internalId || '').startsWith('TMP-');
+              const isMidVerification = Boolean(pendingVerificationsByKey.has(getParticipantSyncKey(lp)));
+              return isLocalTemp || isMidVerification;
+            });
+
             appState.participants = pendingLocalEntries.concat(activeList, deletedList);
           }
           saveState();
@@ -3136,6 +3168,8 @@ const ANONYMOUS_ANIMALS = [
         }
       } catch (err) {
         if (notify) showToast('Gagal terhubung ke Google Sheet: ' + err.message, 'error');
+      } finally {
+        isSyncInFlight = false;
       }
     }
 
@@ -5102,7 +5136,16 @@ const ANONYMOUS_ANIMALS = [
       return prefix + Date.now().toString().slice(-digits);
     }
 
-    function verifyParticipantByIndex(index) {
+    const pendingVerificationsByKey = new Map();
+
+    function getParticipantSyncKey(p) {
+      if (!p) return '';
+      const internalId = String(p.internalId || '').trim();
+      if (internalId) return 'ID:' + internalId.toLowerCase();
+      return 'NAME:' + String(p.name || '').trim().toLowerCase() + '|UNIT:' + String(p.unit || '').trim().toLowerCase();
+    }
+
+    async function verifyParticipantByIndex(index) {
       const p = appState.participants[index];
       if (!p) return;
       if (!p.regId) {
@@ -5110,23 +5153,42 @@ const ANONYMOUS_ANIMALS = [
       }
       p.status = 'Terverifikasi';
       p.verifiedAt = new Date().toLocaleString('id-ID');
-      saveState();
-      renderPanitiaInputHistory();
-      renderPanitiaParticipants();
-      renderPanitiaHistory();
-      if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
-      renderAdminParticipants();
-      renderBeranda();
-      showToast(`Peserta ${p.name} terverifikasi! Nomor Registrasi diterbitkan: ${p.regId}`, 'success');
-      postToGas({
-        action: 'update_status',
-        internalId: p.internalId || '',
-        name: p.name,
-        unit: p.unit,
+      const syncKey = getParticipantSyncKey(p);
+      pendingVerificationsByKey.set(syncKey, {
         regId: p.regId,
         status: 'Terverifikasi',
-        newRegId: p.regId
+        verifiedAt: p.verifiedAt,
+        updatedAt: Date.now()
       });
+
+      saveState();
+      refreshActiveViewsFromState();
+      showToast(`Peserta ${p.name} terverifikasi! Nomor Registrasi diterbitkan: ${p.regId}`, 'success');
+
+      try {
+        const res = await postToGas({
+          action: 'update_status',
+          internalId: p.internalId || '',
+          name: p.name,
+          unit: p.unit,
+          regId: p.regId,
+          status: 'Terverifikasi',
+          newRegId: p.regId
+        });
+        if (res && res.success) {
+          if (res.regId) {
+            p.regId = String(res.regId).trim();
+            saveState();
+          }
+          pendingVerificationsByKey.delete(syncKey);
+        } else if (res && !res.offline) {
+          setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
+        } else {
+          pendingVerificationsByKey.delete(syncKey);
+        }
+      } catch (err) {
+        setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
+      }
     }
 
     let panitiaVerifPage = 1;
