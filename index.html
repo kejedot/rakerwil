@@ -485,6 +485,8 @@
 
         <!-- Tab 1 Koordinator: Form Input Semua Komisi + Pratinjau Kartu (Gb 1 & Gb 2) -->
         <div id="collector-tab-form" class="col-tab-panel space-y-6">
+          <div id="collector-closed-notice" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-5 py-4 text-xs sm:text-sm text-rose-900 font-semibold"></div>
+          <div id="collector-form-interactive-area" class="space-y-6">
           <!-- Upload Surat Tugas Kolektif (PDF) untuk Daerah -->
           <div id="collector-surat-tugas-box" class="bg-white rounded-3xl p-5 border border-pks-warmBorder shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -534,6 +536,7 @@
               </div>
               <div id="collector-live-card-preview"></div>
             </div>
+          </div>
           </div>
         </div>
 
@@ -3456,23 +3459,41 @@ const ANONYMOUS_ANIMALS = [
     // =========================================================================
     // KOORDINATOR DPD / DPW (SEMUA KOMISI + FOTO TIAP PESERTA + GANTI PASSWORD)
     // =========================================================================
-    function handleCollectorLogin(e) {
+    async function handleCollectorLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('collector-login-email').value.trim().toLowerCase();
-      const pass = document.getElementById('collector-login-password').value.trim();
-      const matched = appState.collectors.find(c => String(c.email).toLowerCase() === email);
-      if (matched && matched.password && matched.password !== pass) {
+      const email = (document.getElementById('collector-login-email').value || '').trim().toLowerCase();
+      const pass = (document.getElementById('collector-login-password').value || '').trim();
+      if (!email || !pass) {
+        showToast('Email dan kata sandi pendaftar kolektif wajib diisi.', 'error');
+        return;
+      }
+
+      // Sinkronkan daftar koordinator terbaru dari Google Sheet (Koordinator_DPD) jika belum ada di lokal
+      let matched = appState.collectors.find(c => String(c.email || '').trim().toLowerCase() === email);
+      if (!matched && getGasUrl()) {
+        try {
+          await syncAllDataFromGoogleSheet(false);
+          matched = appState.collectors.find(c => String(c.email || '').trim().toLowerCase() === email);
+        } catch (err) {}
+      }
+
+      if (!matched) {
+        showToast('Email pendaftar kolektif tidak terdaftar di sistem (Koordinator_DPD).', 'error');
+        return;
+      }
+
+      const expectedPass = String(matched.password || '123456').trim();
+      if (pass !== expectedPass) {
         showToast('Kata sandi pendaftar kolektif tidak sesuai.', 'error');
         return;
       }
-      const found = matched ? normalizeCollectorQuotaState(matched) : {
-        unit: 'DPD Kota Semarang',
-        level: 'Daerah',
-        email,
-        password: pass || '123456',
-        hasCustomQuotas: false,
-        commissionQuotas: {}
-      };
+
+      const found = normalizeCollectorQuotaState({
+        ...matched,
+        unit: String(matched.unit || '').trim(),
+        level: String(matched.level || 'Daerah').trim(),
+        email: String(matched.email || '').trim()
+      });
       const loginTimestamp = new Date().toLocaleString('id-ID');
       found.lastLoginAt = loginTimestamp;
       const colIdxInList = appState.collectors.findIndex(c =>
@@ -3885,6 +3906,26 @@ const ANONYMOUS_ANIMALS = [
       if (suratBox) {
         suratBox.classList.toggle('hidden', col.level === 'Wilayah');
         if (col.level !== 'Wilayah') renderSuratTugasBoxPreview();
+      }
+
+      const closedNow = isRegistrationClosed();
+      const closedNotice = document.getElementById('collector-closed-notice');
+      const formInteractiveArea = document.getElementById('collector-form-interactive-area');
+      if (closedNotice) {
+        closedNotice.classList.toggle('hidden', !closedNow);
+        closedNotice.innerHTML = `🚫 <strong>Pendaftaran Ditutup:</strong> ${escapeHtml(appState.settings.regClosedMessage || 'Form Input Komisi dinonaktifkan karena pendaftaran telah ditutup.')}`;
+      }
+      if (formInteractiveArea) {
+        if (closedNow) {
+          formInteractiveArea.classList.add('opacity-50', 'pointer-events-none', 'select-none');
+          formInteractiveArea.setAttribute('aria-disabled', 'true');
+        } else {
+          formInteractiveArea.classList.remove('opacity-50', 'pointer-events-none', 'select-none');
+          formInteractiveArea.removeAttribute('aria-disabled');
+        }
+        formInteractiveArea.querySelectorAll('input, select, textarea, button').forEach(el => {
+          el.disabled = closedNow;
+        });
       }
 
       const unitParticipantsWithIdx = appState.participants
@@ -4387,8 +4428,38 @@ const ANONYMOUS_ANIMALS = [
     // =========================================================================
     // PANITIA RAKERWIL & SIDANG KOMISI (GB2)
     // =========================================================================
-    function handlePanitiaLogin(e) {
+    async function handlePanitiaLogin(e) {
       e.preventDefault();
+      const user = (document.getElementById('panitia-login-user').value || '').trim();
+      const pass = (document.getElementById('panitia-login-pass').value || '').trim();
+      if (!user || !pass) {
+        showToast('Username dan kata sandi Panitia wajib diisi.', 'error');
+        return;
+      }
+
+      let verified = false;
+      const url = getGasUrl();
+      if (url) {
+        try {
+          const res = await postToGas({ action: 'verify_panitia_login', username: user, password: pass });
+          if (res && res.success) {
+            verified = true;
+          } else if (res && res.message && !res.unknownAction) {
+            showToast(res.message, 'error');
+            return;
+          }
+        } catch (err) {}
+      }
+
+      if (!verified) {
+        const validUser = String((appState.settings && appState.settings.panitiaUser) || 'panitia').trim();
+        const validPass = String((appState.settings && appState.settings.panitiaPass) || 'panitia2026').trim();
+        if (user.toLowerCase() !== validUser.toLowerCase() || pass !== validPass) {
+          showToast('Username atau kata sandi Panitia salah / tidak terdaftar.', 'error');
+          return;
+        }
+      }
+
       appState.isPanitiaLoggedIn = true;
       touchSessionActivity();
       saveState();
@@ -5460,8 +5531,38 @@ const ANONYMOUS_ANIMALS = [
     function closeAdminModal() {
       document.getElementById('admin-modal').classList.add('hidden');
     }
-    function handleAdminLogin(e) {
+    async function handleAdminLogin(e) {
       e.preventDefault();
+      const user = (document.getElementById('admin-login-user').value || '').trim();
+      const pass = (document.getElementById('admin-login-pass').value || '').trim();
+      if (!user || !pass) {
+        showToast('Username dan kata sandi Administrator wajib diisi.', 'error');
+        return;
+      }
+
+      let verified = false;
+      const url = getGasUrl();
+      if (url) {
+        try {
+          const res = await postToGas({ action: 'verify_admin_login', username: user, password: pass });
+          if (res && res.success) {
+            verified = true;
+          } else if (res && res.message && !res.unknownAction) {
+            showToast(res.message, 'error');
+            return;
+          }
+        } catch (err) {}
+      }
+
+      if (!verified) {
+        const validUser = String((appState.settings && appState.settings.adminUser) || 'admin').trim();
+        const validPass = String((appState.settings && appState.settings.adminPass) || 'pksjateng2026').trim();
+        if (user.toLowerCase() !== validUser.toLowerCase() || pass !== validPass) {
+          showToast('Username atau kata sandi Administrator salah / tidak terdaftar.', 'error');
+          return;
+        }
+      }
+
       appState.isAdminLoggedIn = true;
       touchSessionActivity();
       saveState();
