@@ -99,10 +99,10 @@
       z-index: 30;
       box-sizing: border-box;
     }
-    .b3-crop-tl { top: 0; left: 0; border-top: 0.35mm solid #333333; border-left: 0.35mm solid #333333; }
-    .b3-crop-tr { top: 0; right: 0; border-top: 0.35mm solid #333333; border-right: 0.35mm solid #333333; }
-    .b3-crop-bl { bottom: 0; left: 0; border-bottom: 0.35mm solid #333333; border-left: 0.35mm solid #333333; }
-    .b3-crop-br { bottom: 0; right: 0; border-bottom: 0.35mm solid #333333; border-right: 0.35mm solid #333333; }
+    .b3-crop-tl { top: 0; left: 0; border-top: 0.15mm solid #555555; border-left: 0.15mm solid #555555; }
+    .b3-crop-tr { top: 0; right: 0; border-top: 0.15mm solid #555555; border-right: 0.15mm solid #555555; }
+    .b3-crop-bl { bottom: 0; left: 0; border-bottom: 0.15mm solid #555555; border-left: 0.15mm solid #555555; }
+    .b3-crop-br { bottom: 0; right: 0; border-bottom: 0.15mm solid #555555; border-right: 0.15mm solid #555555; }
     @media print {
       body.printing-b3-batch * {
         visibility: hidden;
@@ -1083,6 +1083,11 @@
             <div class="pt-3 border-t border-pks-warmBorder flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap items-center gap-2">
                 <input id="pan-cetak-search" type="text" oninput="renderPanitiaCardSelectionList()" placeholder="Cari nama / No. Reg..." class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold" />
+                <select id="pan-cetak-level" onchange="handlePanitiaCetakLevelChange()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold">
+                  <option value="">Semua Tingkat</option>
+                  <option value="Daerah">Daerah (DPD)</option>
+                  <option value="Wilayah">Wilayah (DPW)</option>
+                </select>
                 <select id="pan-cetak-unit" onchange="renderPanitiaCardSelectionList()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold"></select>
                 <select id="pan-cetak-commission" onchange="renderPanitiaCardSelectionList()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold"></select>
                 <select id="pan-cetak-status" onchange="renderPanitiaCardSelectionList()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold">
@@ -1105,13 +1110,26 @@
             <div id="pan-cetak-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto text-xs"></div>
           </div>
 
-          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-2.5">
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-extrabold text-pks-darkMaroon">Pratinjau Lembar Cetak Panitia — <span id="pan-cetak-pages-summary">0 Halaman (0 Kartu)</span></span>
-              <span id="pan-cetak-paper-note" class="text-pks-muted"></span>
+              <div>
+                <span class="font-extrabold text-pks-darkMaroon">Pratinjau Lembar Cetak Panitia — <span id="pan-cetak-pages-summary">0 Halaman (0 Kartu)</span></span>
+                <span id="pan-cetak-paper-note" class="text-pks-muted ml-2"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="adjustPanitiaPreviewZoom(-0.15)" class="px-2.5 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-[#FFFDFB] text-pks-darkMaroon hover:bg-[#FFF5EC]" title="Perkecil (Zoom Out)">Zoom Out (−)</button>
+                <span id="pan-cetak-zoom-label" class="px-2 py-1 font-mono font-bold text-pks-orange min-w-[46px] text-center">35%</span>
+                <button type="button" onclick="adjustPanitiaPreviewZoom(0.15)" class="px-2.5 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-[#FFFDFB] text-pks-darkMaroon hover:bg-[#FFF5EC]" title="Perbesar (Zoom In)">Zoom In (+)</button>
+                <button type="button" onclick="resetPanitiaPreviewView()" class="px-2.5 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]" title="Reset Zoom & Posisi Geser">Reset</button>
+              </div>
             </div>
-            <div class="overflow-x-auto bg-stone-100 p-4 rounded-2xl max-h-[460px] overflow-y-auto">
-              <div id="pan-cetak-print-stage"></div>
+            <div id="pan-cetak-viewport" class="relative overflow-hidden bg-stone-100 rounded-2xl h-[460px] border border-[#E5CEBC] cursor-grab active:cursor-grabbing select-none touch-none" onmousedown="startPanitiaPreviewPan(event)" ontouchstart="startPanitiaPreviewTouchPan(event)" onwheel="handlePanitiaPreviewWheel(event)">
+              <div id="pan-cetak-pan-layer" class="inline-block p-4 origin-top-left will-change-transform">
+                <div id="pan-cetak-print-stage"></div>
+              </div>
+              <div class="pointer-events-none absolute bottom-2.5 left-3 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-semibold">
+                Klik &amp; seret lembar untuk menggeser • Scroll / tombol Zoom untuk memperbesar/memperkecil
+              </div>
             </div>
           </div>
         </div>
@@ -3113,28 +3131,7 @@ const ANONYMOUS_ANIMALS = [
             appState.participants = pendingLocalEntries.concat(activeList, deletedList);
           }
           saveState();
-          applyBrandingAndMateriVisibility();
-          renderBeranda();
-          renderCollectorWorkspace();
-          renderPanitiaWorkspace();
-          if (appState.isAdminLoggedIn) {
-            if (appState.activeAdminTab === 1) renderAdminParticipants();
-            if (appState.activeAdminTab === 2) renderAdminCollectors();
-            if (appState.activeAdminTab === 6) {
-              renderAdminB3SelectionList();
-              renderB3InteractiveStage();
-            }
-          }
-          if (appState.isPanitiaLoggedIn) {
-            renderPanitiaInputHistory();
-            renderPanitiaParticipants();
-            renderPanitiaHistory();
-      if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
-          }
-          if (appState.isAdminLoggedIn && appState.activeAdminTab === 4) {
-            renderAdminAnnouncements();
-            renderAdminRundown();
-          }
+          refreshActiveViewsFromState();
           if (notify) showToast('Data berhasil disinkronkan dengan Google Sheet.', 'success');
         }
       } catch (err) {
@@ -4874,12 +4871,7 @@ const ANONYMOUS_ANIMALS = [
         rekapKomFilter.value = prevKom;
       }
 
-      const cetakUnitFilter = document.getElementById('pan-cetak-unit');
-      if (cetakUnitFilter) {
-        const prevCetakUnit = cetakUnitFilter.value;
-        cetakUnitFilter.innerHTML = `<option value="">Semua DPD / Unit</option>` + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
-        cetakUnitFilter.value = prevCetakUnit;
-      }
+      populatePanitiaCetakUnitOptions();
       const cetakKomFilter = document.getElementById('pan-cetak-commission');
       if (cetakKomFilter) {
         const prevCetakKom = cetakKomFilter.value;
@@ -5548,8 +5540,55 @@ const ANONYMOUS_ANIMALS = [
 
     let panitiaSelectedCardIds = new Set();
 
+    function getParticipantEffectiveLevel(p) {
+      const rawLevel = String((p && p.level) || '').trim().toLowerCase();
+      if (rawLevel === 'wilayah') return 'Wilayah';
+      if (rawLevel === 'daerah') return 'Daerah';
+      const colMatch = (appState.collectors || []).find(c =>
+        String(c.unit || '').trim().toLowerCase() === String((p && p.unit) || '').trim().toLowerCase()
+      );
+      if (colMatch && String(colMatch.level || '').trim().toLowerCase() === 'wilayah') return 'Wilayah';
+      if (String((p && p.unit) || '').trim().toLowerCase().indexOf('dpw') === 0) return 'Wilayah';
+      return 'Daerah';
+    }
+
+    function populatePanitiaCetakUnitOptions() {
+      const cetakLevelFilter = document.getElementById('pan-cetak-level');
+      const cetakUnitFilter = document.getElementById('pan-cetak-unit');
+      if (!cetakUnitFilter) return;
+      const selectedLevel = (cetakLevelFilter && cetakLevelFilter.value) || '';
+      const prevCetakUnit = cetakUnitFilter.value;
+
+      let candidateCollectors = appState.collectors || [];
+      if (selectedLevel === 'Wilayah') {
+        candidateCollectors = candidateCollectors.filter(c => String(c.level || '').trim().toLowerCase() === 'wilayah');
+      } else if (selectedLevel === 'Daerah') {
+        candidateCollectors = candidateCollectors.filter(c => String(c.level || '').trim().toLowerCase() !== 'wilayah');
+      }
+
+      const unitList = [...new Set(candidateCollectors.map(c => c.unit).filter(Boolean))];
+      const placeholderText = selectedLevel === 'Wilayah'
+        ? 'Semua Unit Wilayah (DPW)'
+        : (selectedLevel === 'Daerah' ? 'Semua DPD Daerah' : 'Semua DPD / Unit');
+
+      cetakUnitFilter.innerHTML = `<option value="">${escapeHtml(placeholderText)}</option>` +
+        unitList.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+
+      if (prevCetakUnit && unitList.includes(prevCetakUnit)) {
+        cetakUnitFilter.value = prevCetakUnit;
+      } else {
+        cetakUnitFilter.value = '';
+      }
+    }
+
+    function handlePanitiaCetakLevelChange() {
+      populatePanitiaCetakUnitOptions();
+      renderPanitiaCardSelectionList();
+    }
+
     function getFilteredPanitiaPrintParticipants() {
       const q = (document.getElementById('pan-cetak-search')?.value || '').trim().toLowerCase();
+      const levelFilter = document.getElementById('pan-cetak-level')?.value || '';
       const unitFilter = document.getElementById('pan-cetak-unit')?.value || '';
       const komFilter = document.getElementById('pan-cetak-commission')?.value || '';
       const statusFilter = document.getElementById('pan-cetak-status')?.value || 'Terverifikasi';
@@ -5557,6 +5596,7 @@ const ANONYMOUS_ANIMALS = [
 
       return appState.participants.filter(p => {
         if (!p || p.status === 'Dihapus') return false;
+        if (levelFilter && getParticipantEffectiveLevel(p) !== levelFilter) return false;
         if (statusFilter && statusFilter !== 'ALL' && p.status !== statusFilter) return false;
         if (unitFilter && p.unit !== unitFilter) return false;
         if (komFilter && p.commissionId !== komFilter) return false;
@@ -5641,10 +5681,88 @@ const ANONYMOUS_ANIMALS = [
       renderPanitiaCardSelectionList();
     }
 
+    let panitiaPreviewScale = 0.35;
+    let panitiaPreviewOffsetX = 0;
+    let panitiaPreviewOffsetY = 0;
+
+    function applyPanitiaPreviewTransform() {
+      const layer = document.getElementById('pan-cetak-pan-layer');
+      const lbl = document.getElementById('pan-cetak-zoom-label');
+      if (layer) {
+        layer.style.transform = `translate(${panitiaPreviewOffsetX}px, ${panitiaPreviewOffsetY}px) scale(${panitiaPreviewScale})`;
+      }
+      if (lbl) {
+        lbl.textContent = `${Math.round(panitiaPreviewScale * 100)}%`;
+      }
+    }
+
+    function adjustPanitiaPreviewZoom(delta) {
+      panitiaPreviewScale = Math.round(Math.max(0.15, Math.min(2.5, panitiaPreviewScale + delta)) * 100) / 100;
+      applyPanitiaPreviewTransform();
+    }
+
+    function resetPanitiaPreviewView() {
+      panitiaPreviewScale = 0.35;
+      panitiaPreviewOffsetX = 0;
+      panitiaPreviewOffsetY = 0;
+      applyPanitiaPreviewTransform();
+    }
+
+    function handlePanitiaPreviewWheel(e) {
+      if (!e) return;
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 0.1 : -0.1;
+      adjustPanitiaPreviewZoom(step);
+    }
+
+    function startPanitiaPreviewPan(e) {
+      if (!e || e.button !== 0) return;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origX = panitiaPreviewOffsetX;
+      const origY = panitiaPreviewOffsetY;
+
+      const onMouseMove = moveEv => {
+        panitiaPreviewOffsetX = Math.round(origX + (moveEv.clientX - startX));
+        panitiaPreviewOffsetY = Math.round(origY + (moveEv.clientY - startY));
+        applyPanitiaPreviewTransform();
+      };
+      const onMouseUp = () => {
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+      };
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    }
+
+    function startPanitiaPreviewTouchPan(e) {
+      if (!e || !e.touches || e.touches.length !== 1) return;
+      const startX = e.touches[0].clientX;
+      const startY = e.touches[0].clientY;
+      const origX = panitiaPreviewOffsetX;
+      const origY = panitiaPreviewOffsetY;
+
+      const onTouchMove = moveEv => {
+        if (moveEv.touches && moveEv.touches.length === 1) {
+          moveEv.preventDefault();
+          panitiaPreviewOffsetX = Math.round(origX + (moveEv.touches[0].clientX - startX));
+          panitiaPreviewOffsetY = Math.round(origY + (moveEv.touches[0].clientY - startY));
+          applyPanitiaPreviewTransform();
+        }
+      };
+      const onTouchEnd = () => {
+        window.removeEventListener('touchmove', onTouchMove);
+        window.removeEventListener('touchend', onTouchEnd);
+      };
+      window.addEventListener('touchmove', onTouchMove, { passive: false });
+      window.addEventListener('touchend', onTouchEnd);
+    }
+
     function renderPanitiaCardBatchPreview() {
       const stage = document.getElementById('pan-cetak-print-stage');
       const pagesSummary = document.getElementById('pan-cetak-pages-summary');
       if (!stage) return;
+      applyPanitiaPreviewTransform();
 
       const chosen = appState.participants.filter(p => {
         if (p.status === 'Dihapus') return false;
@@ -7884,20 +8002,120 @@ const ANONYMOUS_ANIMALS = [
       }, 15000);
     }
 
+    const PORTAL_CHANNEL_NAME = 'rakerwil_pks_jateng_2026_realtime_v1';
+    let portalBroadcastChannel = null;
+    let isApplyingExternalState = false;
+    let lastRealtimePollAt = 0;
+
+    function refreshActiveViewsFromState() {
+      if (isApplyingExternalState) return;
+      isApplyingExternalState = true;
+      try {
+        applyBrandingAndMateriVisibility();
+        if (appState.activePage === 'beranda') {
+          renderBeranda();
+          if (appState.activeBerandaDetail === 'peta') updateBerandaMapEmbed();
+        } else if (appState.activePage === 'kolektif') {
+          renderCollectorWorkspace();
+        } else if (appState.activePage === 'kartu') {
+          const kartuInput = document.getElementById('kartu-search-input');
+          if (kartuInput && kartuInput.value.trim()) renderParticipantCardLookup();
+        } else if (appState.activePage === 'lacak') {
+          const lacakInput = document.getElementById('lacak-search-input');
+          if (lacakInput && lacakInput.value.trim()) resolveQrOrSearchQuery();
+        } else if (appState.activePage === 'panitia') {
+          renderPanitiaWorkspace();
+          if (appState.isPanitiaLoggedIn) {
+            if (appState.activePanitiaTab === 'input') renderPanitiaInputHistory();
+            if (appState.activePanitiaTab === 'verifikasi') renderPanitiaParticipants();
+            if (appState.activePanitiaTab === 'presensi') renderPanitiaManualAttendanceList();
+            if (appState.activePanitiaTab === 'riwayat') renderPanitiaHistory();
+            if (appState.activePanitiaTab === 'rekap' && typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
+            if (appState.activePanitiaTab === 'cetak' && typeof renderPanitiaCardSelectionList === 'function') renderPanitiaCardSelectionList();
+            if (appState.activePanitiaTab === 'materi' && typeof renderPanitiaMateriList === 'function') renderPanitiaMateriList();
+          }
+        }
+
+        if (appState.isAdminLoggedIn) {
+          if (appState.activeAdminTab === 1) renderAdminParticipants();
+          if (appState.activeAdminTab === 2 && typeof renderAdminCollectors === 'function') renderAdminCollectors();
+          if (appState.activeAdminTab === 4) {
+            if (typeof renderAdminAnnouncements === 'function') renderAdminAnnouncements();
+            if (typeof renderAdminRundown === 'function') renderAdminRundown();
+          }
+          if (appState.activeAdminTab === 6) {
+            if (typeof renderAdminB3SelectionList === 'function') renderAdminB3SelectionList();
+            if (typeof renderB3InteractiveStage === 'function') renderB3InteractiveStage();
+          }
+        }
+      } finally {
+        isApplyingExternalState = false;
+      }
+    }
+
+    function broadcastRealtimeStateUpdate() {
+      try {
+        if (portalBroadcastChannel) {
+          portalBroadcastChannel.postMessage({ type: 'state_updated', ts: Date.now() });
+        }
+      } catch (e) {}
+    }
+
+    function setupRealtimeSyncListeners() {
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          portalBroadcastChannel = new BroadcastChannel(PORTAL_CHANNEL_NAME);
+          portalBroadcastChannel.onmessage = (ev) => {
+            if (!ev || !ev.data || ev.data.type !== 'state_updated') return;
+            loadState();
+            refreshActiveViewsFromState();
+          };
+        }
+      } catch (e) {}
+
+      window.addEventListener('storage', (ev) => {
+        if (ev && ev.key === STORAGE_KEY) {
+          loadState();
+          refreshActiveViewsFromState();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          loadState();
+          refreshActiveViewsFromState();
+          if (Date.now() - lastRealtimePollAt > 2500) {
+            lastRealtimePollAt = Date.now();
+            syncAllDataFromGoogleSheet(false);
+          }
+        }
+      });
+    }
+
+    const __origSaveStateFn = saveState;
+    saveState = function () {
+      __origSaveStateFn();
+      if (!isApplyingExternalState) {
+        broadcastRealtimeStateUpdate();
+      }
+    };
+
     window.onload = function () {
       loadState();
+      setupRealtimeSyncListeners();
       touchSessionActivity();
       startInactivityAutoLogoutMonitor();
       applyBrandingAndMateriVisibility();
       switchPage(appState.activePage || 'beranda');
       closeBerandaDetailPanel();
       startCountdownTimer();
+      lastRealtimePollAt = Date.now();
       syncAllDataFromGoogleSheet(false);
       setInterval(() => {
-        if (appState.activeCollector || appState.activePage === 'kolektif') {
-          syncAllDataFromGoogleSheet(false);
-        }
-      }, 15000);
+        if (document.hidden) return;
+        lastRealtimePollAt = Date.now();
+        syncAllDataFromGoogleSheet(false);
+      }, 5000);
     };
   </script>
 </body>
