@@ -793,8 +793,9 @@
                 <select id="pan-jenjang" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs sm:text-sm">
                   <option value="">-- Pilih Jenjang --</option>
                   <option value="Anggota Ahli">Anggota Ahli</option>
-                  <option value="Anggota Madya">Anggota Dewasa</option>
-                  <option value="Anggota Muda">Anggota Madya</option>
+                  <option value="Anggota Dewasa">Anggota Dewasa</option>
+                  <option value="Anggota Madya">Anggota Madya</option>
+                  <option value="Anggota Muda">Anggota Muda</option>
                 </select>
               </div>
 
@@ -1123,12 +1124,12 @@
                 <button type="button" onclick="resetPanitiaPreviewView()" class="px-2.5 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]" title="Reset Zoom & Posisi Geser">Reset</button>
               </div>
             </div>
-            <div id="pan-cetak-viewport" class="relative overflow-hidden bg-stone-100 rounded-2xl h-[460px] border border-[#E5CEBC] cursor-grab active:cursor-grabbing select-none touch-none" onmousedown="startPanitiaPreviewPan(event)" ontouchstart="startPanitiaPreviewTouchPan(event)" onwheel="handlePanitiaPreviewWheel(event)">
+            <div id="pan-cetak-viewport" class="relative overflow-auto bg-stone-100 rounded-2xl h-[460px] border border-[#E5CEBC] cursor-grab active:cursor-grabbing select-none" onmousedown="startPanitiaPreviewPan(event)" ontouchstart="startPanitiaPreviewTouchPan(event)" onwheel="handlePanitiaPreviewWheel(event)">
               <div id="pan-cetak-pan-layer" class="inline-block p-4 origin-top-left will-change-transform">
                 <div id="pan-cetak-print-stage"></div>
               </div>
-              <div class="pointer-events-none absolute bottom-2.5 left-3 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-semibold">
-                Klik &amp; seret lembar untuk menggeser • Scroll / tombol Zoom untuk memperbesar/memperkecil
+              <div class="pointer-events-none sticky bottom-2.5 left-3 inline-block px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-semibold">
+                Klik &amp; seret lembar untuk menggeser • Scroll bar aktif • Tombol Zoom untuk memperbesar/memperkecil
               </div>
             </div>
           </div>
@@ -4130,8 +4131,9 @@ const ANONYMOUS_ANIMALS = [
                     <select onchange="updateCollectorSlotField('${slotKey}', 'jenjang', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5CEBC] bg-white">
                       <option value="">-- Pilih Jenjang --</option>
                       <option value="Anggota Ahli" ${draft.jenjang === 'Anggota Ahli' ? 'selected' : ''}>Anggota Ahli</option>
-                      <option value="Anggota Madya" ${draft.jenjang === 'Anggota Madya' ? 'selected' : ''}>Anggota Dewasa</option>
-                      <option value="Anggota Muda" ${draft.jenjang === 'Anggota Muda' ? 'selected' : ''}>Anggota Madya</option>
+                      <option value="Anggota Dewasa" ${draft.jenjang === 'Anggota Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
+                      <option value="Anggota Madya" ${draft.jenjang === 'Anggota Madya' ? 'selected' : ''}>Anggota Madya</option>
+                      <option value="Anggota Muda" ${draft.jenjang === 'Anggota Muda' ? 'selected' : ''}>Anggota Muda</option>
                     </select>
                   </div>
 
@@ -4682,17 +4684,28 @@ const ANONYMOUS_ANIMALS = [
       const level = document.getElementById('pan-level').value;
       const unitSelect = document.getElementById('pan-unit');
       const bidangSelect = document.getElementById('pan-bidang');
+      const prevUnitVal = unitSelect ? unitSelect.value : '';
+      const prevBidangVal = bidangSelect ? bidangSelect.value : '';
+      const otherBidang = document.getElementById('pan-bidang-lainnya');
+      const prevOtherVal = otherBidang ? otherBidang.value : '';
+
       const units = appState.collectors.filter(c => level === 'Wilayah' ? c.level === 'Wilayah' : c.level !== 'Wilayah');
       const fallbackUnits = units.length ? units : appState.collectors;
       unitSelect.innerHTML = fallbackUnits.map(c => `<option value="${escapeHtml(c.unit)}">${escapeHtml(c.unit)}</option>`).join('');
+      if (prevUnitVal && [...unitSelect.options].some(o => o.value === prevUnitVal)) {
+        unitSelect.value = prevUnitVal;
+      }
 
       const bidangs = level === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
       bidangSelect.innerHTML = `<option value="">-- Pilih Bidang --</option>` + bidangs.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-      const otherBidang = document.getElementById('pan-bidang-lainnya');
+      if (prevBidangVal && [...bidangSelect.options].some(o => o.value === prevBidangVal)) {
+        bidangSelect.value = prevBidangVal;
+      }
       if (otherBidang) {
-        otherBidang.value = '';
-        otherBidang.required = false;
-        otherBidang.classList.add('hidden');
+        const showOther = bidangSelect.value === 'Lainnya';
+        otherBidang.value = showOther ? prevOtherVal : '';
+        otherBidang.required = showOther;
+        otherBidang.classList.toggle('hidden', !showOther);
       }
     }
 
@@ -4909,7 +4922,11 @@ const ANONYMOUS_ANIMALS = [
       ws.classList.remove('hidden');
 
       const komSelect = document.getElementById('pan-commission');
+      const prevKomVal = komSelect ? komSelect.value : '';
       komSelect.innerHTML = `<option value="">-- Pilih Komisi --</option>` + appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
+      if (prevKomVal && [...komSelect.options].some(o => o.value === prevKomVal)) {
+        komSelect.value = prevKomVal;
+      }
       setPanitiaLevel(document.getElementById('pan-level')?.value || 'Daerah');
 
       const unitFilter = document.getElementById('pan-filter-unit');
@@ -6249,8 +6266,9 @@ const ANONYMOUS_ANIMALS = [
             <select id="edit-p-jenjang" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
               <option value="">-- Kosongkan --</option>
               <option value="Anggota Ahli" ${p.jenjang === 'Anggota Ahli' || p.jenjang === 'Ahli' ? 'selected' : ''}>Anggota Ahli</option>
-              <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
-              <option value="Anggota Muda" ${p.jenjang === 'Anggota Muda' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
+              <option value="Anggota Dewasa" ${p.jenjang === 'Anggota Dewasa' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
+              <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
+              <option value="Anggota Muda" ${p.jenjang === 'Anggota Muda' || p.jenjang === 'Muda' ? 'selected' : ''}>Anggota Muda</option>
             </select>
           </div>
           <div>
@@ -6461,8 +6479,9 @@ const ANONYMOUS_ANIMALS = [
             <select id="edit-p-jenjang" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
               <option value="">-- Pilih Jenjang --</option>
               <option value="Anggota Ahli" ${p.jenjang === 'Anggota Ahli' || p.jenjang === 'Ahli' ? 'selected' : ''}>Anggota Ahli</option>
-              <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
-              <option value="Anggota Muda" ${p.jenjang === 'Anggota Muda' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
+              <option value="Anggota Dewasa" ${p.jenjang === 'Anggota Dewasa' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
+              <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
+              <option value="Anggota Muda" ${p.jenjang === 'Anggota Muda' || p.jenjang === 'Muda' ? 'selected' : ''}>Anggota Muda</option>
             </select>
           </div>
           <div>
