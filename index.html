@@ -3182,9 +3182,20 @@ const ANONYMOUS_ANIMALS = [
                   )
                 );
 
+                const serverHasDelReq = p.deleteRequested === true || String(p.deleteRequested || '').toLowerCase() === 'true';
+                const serverExplicitlyClearedDelReq = p.deleteRequested === false || String(p.deleteRequested || '').toLowerCase() === 'false';
+                const localHasDelReq = Boolean(localMatch && localMatch.deleteRequested && p.status !== 'Dihapus');
+                const resolvedDelReq = p.status === 'Dihapus'
+                  ? false
+                  : (serverHasDelReq ? true : (serverExplicitlyClearedDelReq ? false : localHasDelReq));
+
                 const mergedItem = {
                   ...(localMatch || {}),
                   ...p,
+                  deleteRequested: resolvedDelReq,
+                  deleteReason: resolvedDelReq ? (p.deleteReason || (localMatch && localMatch.deleteReason) || '') : '',
+                  deleteRequestedAt: resolvedDelReq ? (p.deleteRequestedAt || (localMatch && localMatch.deleteRequestedAt) || '') : '',
+                  deleteRequestedBy: resolvedDelReq ? (p.deleteRequestedBy || (localMatch && localMatch.deleteRequestedBy) || '') : '',
                   jenjang: cleanJenjang,
                   photoDataUrl: p.photoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
                   internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
@@ -4341,14 +4352,27 @@ const ANONYMOUS_ANIMALS = [
         showToast('Alasan penghapusan wajib diisi.', 'error');
         return;
       }
+      const requestedAt = new Date().toLocaleString('id-ID');
+      const requestedBy = col.email || col.unit;
       p.deleteRequested = true;
       p.deleteReason = reason;
-      p.deleteRequestedAt = new Date().toLocaleString('id-ID');
-      p.deleteRequestedBy = col.email || col.unit;
+      p.deleteRequestedAt = requestedAt;
+      p.deleteRequestedBy = requestedBy;
       saveState();
       closeCollectorDeleteRequestModal();
       renderCollectorWorkspace();
       showToast('Permohonan penghapusan berhasil dikirim kepada Administrator.', 'success');
+      postToGas({
+        action: 'request_delete_participant',
+        internalId: p.internalId || '',
+        regId: p.regId || '',
+        name: p.name,
+        unit: p.unit,
+        deleteRequested: true,
+        deleteReason: reason,
+        deleteRequestedAt: requestedAt,
+        deleteRequestedBy: requestedBy
+      }).catch(() => {});
     }
 
     async function submitAllCollectorSlots() {
@@ -6966,35 +6990,41 @@ const ANONYMOUS_ANIMALS = [
             : `<div class="w-12 h-12 rounded-xl bg-[#FFF3EB] border border-pks-warmBorder flex items-center justify-center text-[10px] font-extrabold text-pks-maroon shrink-0">FOTO</div>`;
 
           const isDeletedRow = p.status === 'Dihapus';
+          const hasDelReq = !isDeletedRow && Boolean(p.deleteRequested);
           const statusPill = isDeletedRow
             ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Dihapus</span>`
             : (isVerified
               ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Terverifikasi</span>`
               : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Ditinjau</span>`);
+          const delReqPill = hasDelReq
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Ajuan Hapus</span>`
+            : '';
+          const delReasonLine = hasDelReq && p.deleteReason
+            ? `<p class="text-[11px] text-rose-700 font-semibold truncate">Alasan hapus: ${escapeHtml(p.deleteReason)}</p>`
+            : '';
 
           return `
-            <div class="p-4 rounded-2xl bg-white border border-pks-warmBorder shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="p-4 rounded-2xl ${hasDelReq ? 'bg-rose-50/40 border-rose-200' : 'bg-white border-pks-warmBorder'} border shadow-sm flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3.5 min-w-0">
                 ${photoThumb}
                 <div class="min-w-0 space-y-0.5">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-extrabold font-mono text-pks-orange">${p.regId ? escapeHtml(p.regId) : 'BELUM ADA NO. REG'}</span>
                     ${statusPill}
+                    ${delReqPill}
                     ${isDeletedRow && p.deletedAt ? `<span class="text-[11px] text-pks-muted">Dihapus: ${escapeHtml(p.deletedAt)}</span>` : ''}
                   </div>
                   <p class="text-sm font-extrabold text-pks-darkMaroon truncate">${escapeHtml(p.name)}</p>
                   <p class="text-xs text-pks-muted truncate">${escapeHtml(p.unit)} • ${escapeHtml(p.commissionName)}</p>
+                  ${delReasonLine}
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                ${isDeletedRow
-                  ? `<button type="button" onclick="restoreDeletedParticipantByIndex(${idx})" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">Reload Peserta</button>`
-                  : `<label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC]">
-                       ${(p.photoDataUrl || p.photoUrl) ? 'Ganti Foto' : 'Upload Foto'}
-                       <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${idx}, event)" class="hidden" />
-                     </label>
-                     ${!isVerified ? `<button type="button" onclick="verifyParticipantByIndex(${idx})" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Verifikasi</button>` : ''}`}
-                <button type="button" onclick="openParticipantDetailModal(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC]">Tinjau Detail</button>
+                <button type="button" onclick="openParticipantDetailModal(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Detail</button>
+                ${hasDelReq ? `<button type="button" onclick="rejectDeleteRequestByIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Tolak Hapus</button>` : ''}
+                ${hasDelReq
+                  ? `<button type="button" onclick="markParticipantDeleted(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Setujui Hapus</button>`
+                  : (!isDeletedRow && !isVerified ? `<button type="button" onclick="verifyParticipantByIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Verifikasi</button>` : '')}
               </div>
             </div>
           `;
@@ -7370,6 +7400,10 @@ const ANONYMOUS_ANIMALS = [
         appState.settings[key] = reader.result;
         saveState();
         applyBrandingAndMateriVisibility();
+        const admModal = document.getElementById('admin-modal');
+        if (appState.isAdminLoggedIn && admModal && !admModal.classList.contains('hidden')) {
+          if (appState.activeAdminTab === 1) renderAdminParticipants();
+        }
         showToast('Logo berhasil diperbarui.', 'success');
       };
       reader.readAsDataURL(file);
