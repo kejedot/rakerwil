@@ -904,6 +904,11 @@
               <input id="pan-filter-search" type="text" oninput="panitiaVerifPage = 1; renderPanitiaParticipants();" placeholder="Cari nama / No. Reg..." class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs" />
               <select id="pan-filter-unit" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs"></select>
               <select id="pan-filter-commission" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs"></select>
+              <select id="pan-filter-sort" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-semibold text-pks-darkMaroon">
+                <option value="DEFAULT">Urutan Bawaan</option>
+                <option value="UNIT_ASC">Asal DPD / Unit (A → Z)</option>
+                <option value="UNIT_DESC">Asal DPD / Unit (Z → A)</option>
+              </select>
               <select id="pan-filter-status" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs">
                 <option value="">Semua Status</option>
                 <option value="Ditinjau">Ditinjau</option>
@@ -912,7 +917,8 @@
               <select id="pan-filter-limit" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon text-xs">
                 <option value="10" selected>Tampilkan: 10</option>
                 <option value="25">Tampilkan: 25</option>
-                <option value="30">Tampilkan: 30</option>
+                <option value="50">Tampilkan: 50</option>
+                <option value="100">Tampilkan: 100</option>
               </select>
             </div>
           </div>
@@ -1037,10 +1043,17 @@
                 <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Berdasarkan Asal DPD / Unit</h4>
                 <p class="text-[11px] text-pks-muted">Menampilkan seluruh DPD Kabupaten/Kota dan DPW beserta rincian Terverifikasi, Ditinjau, dan Total.</p>
               </div>
-              <label class="inline-flex items-center gap-2 text-xs font-semibold text-pks-darkMaroon cursor-pointer">
-                <input id="pan-rekap-only-filled" type="checkbox" onchange="renderPanitiaRekap()" class="accent-pks-orange rounded" />
-                <span>Hanya tampilkan DPD/Unit yang sudah mengirim peserta</span>
-              </label>
+              <div class="flex flex-wrap items-center gap-3">
+                <select id="pan-rekap-unit-sort" onchange="renderPanitiaRekap()" class="px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-semibold text-pks-darkMaroon">
+                  <option value="DEFAULT">Urutan Bawaan</option>
+                  <option value="UNIT_ASC">Asal DPD / Unit (A → Z)</option>
+                  <option value="UNIT_DESC">Asal DPD / Unit (Z → A)</option>
+                </select>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-pks-darkMaroon cursor-pointer">
+                  <input id="pan-rekap-only-filled" type="checkbox" checked onchange="renderPanitiaRekap()" class="accent-pks-orange rounded" />
+                  <span>Hanya tampilkan DPD/Unit yang sudah mengirim peserta</span>
+                </label>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -1315,15 +1328,28 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="text-lg sm:text-xl font-extrabold text-pks-darkMaroon">Daftar Seluruh Peserta &amp; Ajuan Hapus</h4>
-                <p class="text-xs text-pks-muted">Tinjau kelengkapan berkas delegasi serta permohonan penghapusan dari Koordinator DPD.</p>
+                <p id="admin-participants-summary" class="text-xs text-pks-muted">Tinjau kelengkapan berkas delegasi serta permohonan penghapusan dari Koordinator DPD.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <select id="admin-participant-filter" onchange="renderAdminParticipants()" class="px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-white text-xs font-semibold text-pks-darkMaroon">
+                <input id="admin-participant-search" type="text" oninput="adminParticipantsPage = 1; renderAdminParticipants();" placeholder="Cari nama / DPD / No. Reg..." class="px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-white text-xs font-semibold text-pks-darkMaroon" />
+                <select id="admin-participant-unit" onchange="adminParticipantsPage = 1; renderAdminParticipants();" class="px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-white text-xs font-semibold text-pks-darkMaroon"></select>
+                <select id="admin-participant-sort" onchange="adminParticipantsPage = 1; renderAdminParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white text-xs font-semibold text-pks-darkMaroon">
+                  <option value="DEFAULT">Urutan Bawaan</option>
+                  <option value="UNIT_ASC">Asal DPD / Unit (A → Z)</option>
+                  <option value="UNIT_DESC">Asal DPD / Unit (Z → A)</option>
+                </select>
+                <select id="admin-participant-filter" onchange="adminParticipantsPage = 1; renderAdminParticipants();" class="px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-white text-xs font-semibold text-pks-darkMaroon">
                   <option value="ACTIVE">Semua Peserta Aktif</option>
                   <option value="DITINJAU">Menunggu Verifikasi (Ditinjau)</option>
                   <option value="TERVERIFIKASI">Sudah Terverifikasi</option>
                   <option value="AJUAN_HAPUS">Ajuan Hapus Koordinator</option>
                   <option value="DIHAPUS">Arsip Terhapus</option>
+                </select>
+                <select id="admin-participant-limit" onchange="adminParticipantsPage = 1; renderAdminParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white text-xs font-semibold text-pks-darkMaroon">
+                  <option value="10" selected>Tampilkan: 10</option>
+                  <option value="25">Tampilkan: 25</option>
+                  <option value="50">Tampilkan: 50</option>
+                  <option value="100">Tampilkan: 100</option>
                 </select>
                 <button type="button" onclick="exportParticipantsCsv()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">
                   Unduh CSV
@@ -1331,6 +1357,7 @@
               </div>
             </div>
             <div id="admin-participants-list" class="space-y-3"></div>
+            <div id="admin-participants-pagination" class="hidden pt-2 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-pks-warmBorder"></div>
           </div>
 
           <!-- TAB 2: AKUN & KUOTA PENDAFTAR (GB4) -->
@@ -4946,11 +4973,19 @@ const ANONYMOUS_ANIMALS = [
       setPanitiaLevel(document.getElementById('pan-level')?.value || 'Daerah');
 
       const unitFilter = document.getElementById('pan-filter-unit');
+      const prevUnitFilterVal = unitFilter ? unitFilter.value : '';
       const units = [...new Set(appState.collectors.map(c => c.unit))];
       unitFilter.innerHTML = `<option value="">Semua DPD / Unit</option>` + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      if (prevUnitFilterVal && [...unitFilter.options].some(o => o.value === prevUnitFilterVal)) {
+        unitFilter.value = prevUnitFilterVal;
+      }
 
       const komFilter = document.getElementById('pan-filter-commission');
+      const prevKomFilterVal = komFilter ? komFilter.value : '';
       komFilter.innerHTML = `<option value="">Semua Komisi</option>` + appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
+      if (prevKomFilterVal && [...komFilter.options].some(o => o.value === prevKomFilterVal)) {
+        komFilter.value = prevKomFilterVal;
+      }
 
       const scanKomFilter = document.getElementById('pan-scan-commission-filter');
       scanKomFilter.innerHTML = `<option value="">Semua Komisi</option>` + appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
@@ -5265,6 +5300,7 @@ const ANONYMOUS_ANIMALS = [
       const q = (document.getElementById('pan-filter-search')?.value || '').trim().toLowerCase();
       const unitFilter = document.getElementById('pan-filter-unit')?.value || '';
       const komFilter = document.getElementById('pan-filter-commission')?.value || '';
+      const sortBy = document.getElementById('pan-filter-sort')?.value || 'DEFAULT';
       const statusFilter = document.getElementById('pan-filter-status')?.value || '';
       const limitVal = Math.max(1, parseInt(document.getElementById('pan-filter-limit')?.value || '10', 10) || 10);
       const box = document.getElementById('panitia-participants-list');
@@ -5280,6 +5316,17 @@ const ANONYMOUS_ANIMALS = [
           if (q && !String(p.name).toLowerCase().includes(q) && !String(p.regId || '').toLowerCase().includes(q)) return false;
           return true;
         });
+
+      if (sortBy === 'UNIT_ASC' || sortBy === 'UNIT_DESC') {
+        const dir = sortBy === 'UNIT_ASC' ? 1 : -1;
+        filtered.sort((a, b) => {
+          const uA = String((a.p && a.p.unit) || '').trim();
+          const uB = String((b.p && b.p.unit) || '').trim();
+          const cmp = uA.localeCompare(uB, 'id', { sensitivity: 'base' });
+          if (cmp !== 0) return cmp * dir;
+          return String((a.p && a.p.name) || '').localeCompare(String((b.p && b.p.name) || ''), 'id', { sensitivity: 'base' });
+        });
+      }
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / limitVal));
       if (panitiaVerifPage > totalPages) panitiaVerifPage = totalPages;
@@ -5551,6 +5598,12 @@ const ANONYMOUS_ANIMALS = [
 
       if (unitFilter) {
         allUnitRows = allUnitRows.filter(u => u.unit === unitFilter);
+      }
+
+      const rekapUnitSort = document.getElementById('pan-rekap-unit-sort')?.value || 'DEFAULT';
+      if (rekapUnitSort === 'UNIT_ASC' || rekapUnitSort === 'UNIT_DESC') {
+        const dir = rekapUnitSort === 'UNIT_ASC' ? 1 : -1;
+        allUnitRows.sort((a, b) => String(a.unit || '').localeCompare(String(b.unit || ''), 'id', { sensitivity: 'base' }) * dir);
       }
 
       let sumUnitVerif = 0;
@@ -6694,23 +6747,104 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
+    let adminParticipantsPage = 1;
+
+    function changeAdminParticipantsPage(delta) {
+      adminParticipantsPage = Math.max(1, adminParticipantsPage + delta);
+      renderAdminParticipants();
+    }
+
+    function populateAdminParticipantUnitOptions() {
+      const unitSel = document.getElementById('admin-participant-unit');
+      if (!unitSel) return;
+      const prevVal = unitSel.value || '';
+      const baseUnits = (Array.isArray(ALL_JATENG_COLLECTORS) ? ALL_JATENG_COLLECTORS : []).map(c => c.unit);
+      const stateUnits = (Array.isArray(appState.collectors) ? appState.collectors : []).map(c => c.unit);
+      const participantUnits = (Array.isArray(appState.participants) ? appState.participants : []).map(p => p && p.unit);
+      const allUnits = [...new Set([...baseUnits, ...stateUnits, ...participantUnits].filter(Boolean))];
+      unitSel.innerHTML = `<option value="">Semua DPD / Unit (35 DPD &amp; DPW)</option>` +
+        allUnits.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      if (prevVal && [...unitSel.options].some(o => o.value === prevVal)) {
+        unitSel.value = prevVal;
+      }
+    }
+
     function renderAdminParticipants() {
+      populateAdminParticipantUnitOptions();
       const filter = document.getElementById('admin-participant-filter')?.value || 'ACTIVE';
+      const unitFilter = document.getElementById('admin-participant-unit')?.value || '';
+      const searchQ = (document.getElementById('admin-participant-search')?.value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('admin-participant-sort')?.value || 'DEFAULT';
+      const limitVal = Math.max(1, parseInt(document.getElementById('admin-participant-limit')?.value || '10', 10) || 10);
       const box = document.getElementById('admin-participants-list');
+      const pagerEl = document.getElementById('admin-participants-pagination');
+      const summaryEl = document.getElementById('admin-participants-summary');
 
       const list = appState.participants
         .map((p, idx) => ({ p, idx }))
         .filter(({ p }) => {
-          if (filter === 'ACTIVE') return p.status !== 'Dihapus';
-          if (filter === 'DITINJAU') return p.status === 'Ditinjau';
-          if (filter === 'TERVERIFIKASI') return p.status === 'Terverifikasi';
-          if (filter === 'AJUAN_HAPUS') return p.status !== 'Dihapus' && Boolean(p.deleteRequested);
-          if (filter === 'DIHAPUS') return p.status === 'Dihapus';
+          if (filter === 'ACTIVE' && p.status === 'Dihapus') return false;
+          if (filter === 'DITINJAU' && p.status !== 'Ditinjau') return false;
+          if (filter === 'TERVERIFIKASI' && p.status !== 'Terverifikasi') return false;
+          if (filter === 'AJUAN_HAPUS' && (p.status === 'Dihapus' || !p.deleteRequested)) return false;
+          if (filter === 'DIHAPUS' && p.status !== 'Dihapus') return false;
+          if (unitFilter && String((p && p.unit) || '').trim() !== unitFilter) return false;
+          if (searchQ) {
+            const hitName = String(p.name || '').toLowerCase().includes(searchQ);
+            const hitUnit = String(p.unit || '').toLowerCase().includes(searchQ);
+            const hitReg = String(p.regId || '').toLowerCase().includes(searchQ);
+            const hitKom = String(p.commissionName || '').toLowerCase().includes(searchQ);
+            if (!hitName && !hitUnit && !hitReg && !hitKom) return false;
+          }
           return true;
         });
 
-      box.innerHTML = list.length
-        ? list.map(({ p, idx }) => {
+      if (sortBy === 'UNIT_ASC' || sortBy === 'UNIT_DESC') {
+        const dir = sortBy === 'UNIT_ASC' ? 1 : -1;
+        list.sort((a, b) => {
+          const uA = String((a.p && a.p.unit) || '').trim();
+          const uB = String((b.p && b.p.unit) || '').trim();
+          const cmp = uA.localeCompare(uB, 'id', { sensitivity: 'base' });
+          if (cmp !== 0) return cmp * dir;
+          return String((a.p && a.p.name) || '').localeCompare(String((b.p && b.p.name) || ''), 'id', { sensitivity: 'base' });
+        });
+      }
+
+      const totalPages = Math.max(1, Math.ceil(list.length / limitVal));
+      if (adminParticipantsPage > totalPages) adminParticipantsPage = totalPages;
+      if (adminParticipantsPage < 1) adminParticipantsPage = 1;
+
+      const startIdx = (adminParticipantsPage - 1) * limitVal;
+      const pageItems = list.slice(startIdx, startIdx + limitVal);
+
+      if (summaryEl) {
+        summaryEl.textContent = list.length
+          ? `Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${list.length} peserta • Tinjau kelengkapan berkas delegasi & ajuan hapus.`
+          : 'Menampilkan 0 dari 0 peserta sesuai filter/pencarian.';
+      }
+
+      if (pagerEl) {
+        if (list.length > limitVal) {
+          pagerEl.classList.remove('hidden');
+          pagerEl.innerHTML = `
+            <span class="text-pks-muted font-semibold">Halaman ${adminParticipantsPage} dari ${totalPages}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeAdminParticipantsPage(-1)" ${adminParticipantsPage <= 1 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] disabled:opacity-40 disabled:cursor-not-allowed">
+                ← Previous
+              </button>
+              <button type="button" onclick="changeAdminParticipantsPage(1)" ${adminParticipantsPage >= totalPages ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] disabled:opacity-40 disabled:cursor-not-allowed">
+                Next →
+              </button>
+            </div>
+          `;
+        } else {
+          pagerEl.classList.add('hidden');
+          pagerEl.innerHTML = '';
+        }
+      }
+
+      box.innerHTML = pageItems.length
+        ? pageItems.map(({ p, idx }) => {
           const isVerified = p.status === 'Terverifikasi' && Boolean(p.regId);
           const admPhotoSrc = getParticipantPhotoSrc(p);
           const photoThumb = admPhotoSrc
