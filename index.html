@@ -909,10 +909,11 @@
                 <option value="UNIT_ASC">Asal DPD / Unit (A → Z)</option>
                 <option value="UNIT_DESC">Asal DPD / Unit (Z → A)</option>
               </select>
-              <select id="pan-filter-status" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs">
+              <select id="pan-filter-status" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-semibold text-pks-darkMaroon">
                 <option value="">Semua Status</option>
                 <option value="Ditinjau">Ditinjau</option>
                 <option value="Terverifikasi">Terverifikasi</option>
+                <option value="AJUAN_HAPUS">Ajuan Hapus Koordinator</option>
               </select>
               <select id="pan-filter-limit" onchange="panitiaVerifPage = 1; renderPanitiaParticipants();" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] font-semibold text-pks-darkMaroon text-xs">
                 <option value="10" selected>Tampilkan: 10</option>
@@ -5312,7 +5313,8 @@ const ANONYMOUS_ANIMALS = [
           if (p.status === 'Dihapus') return false;
           if (unitFilter && p.unit !== unitFilter) return false;
           if (komFilter && p.commissionId !== komFilter) return false;
-          if (statusFilter && p.status !== statusFilter) return false;
+          if (statusFilter === 'AJUAN_HAPUS' && !p.deleteRequested) return false;
+          if (statusFilter && statusFilter !== 'AJUAN_HAPUS' && p.status !== statusFilter) return false;
           if (q && !String(p.name).toLowerCase().includes(q) && !String(p.regId || '').toLowerCase().includes(q)) return false;
           return true;
         });
@@ -5367,23 +5369,37 @@ const ANONYMOUS_ANIMALS = [
         ? pageItems.map(({ p, idx }) => {
           const pPhotoSrc = getParticipantPhotoSrc(p);
           const hasUploadedPhoto = Boolean(p.photoDataUrl || p.photoUrl);
+          const delReqBadge = p.deleteRequested
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Ajuan Hapus</span>`
+            : '';
+          const delReqNote = p.deleteRequested && p.deleteReason
+            ? `<p class="text-[11px] text-rose-700 font-semibold mt-0.5 truncate">Alasan hapus: ${escapeHtml(p.deleteReason)}</p>`
+            : '';
           return `
-          <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder flex flex-wrap items-center justify-between gap-2">
+          <div class="p-3.5 rounded-2xl ${p.deleteRequested ? 'bg-rose-50/40 border-rose-200' : 'bg-[#FFFDFB] border-pks-warmBorder'} border flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${pPhotoSrc}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" class="w-11 h-11 rounded-xl object-cover border border-[#E5CEBC] shrink-0" />
               <div class="min-w-0">
-                <p class="text-sm font-bold text-pks-darkMaroon truncate">${escapeHtml(p.name)} <span class="text-xs font-normal text-pks-muted">(${escapeHtml(p.unit)})</span></p>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-sm font-bold text-pks-darkMaroon truncate">${escapeHtml(p.name)} <span class="text-xs font-normal text-pks-muted">(${escapeHtml(p.unit)})</span></p>
+                  ${delReqBadge}
+                </div>
                 <p class="text-xs text-pks-muted truncate">${escapeHtml(p.commissionName)} • ${escapeHtml(p.bidang)} • ${p.status === 'Terverifikasi' && p.regId ? `<strong class="text-pks-darkMaroon font-mono">${escapeHtml(p.regId)}</strong>` : '<span class="text-amber-800 font-semibold">Menunggu Verifikasi (Belum ada No. Reg)</span>'}</p>
+                ${delReqNote}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openParticipantCardPreviewModal(${idx}, true)" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Pratinjau Kartu</button>
+              <button type="button" onclick="openParticipantDetailModal(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Detail</button>
               <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">
                 ${hasUploadedPhoto ? 'Ganti Foto' : 'Upload Foto'}
                 <input type="file" accept="image/*" onchange="replacePanitiaParticipantPhoto(${idx}, event)" class="hidden" />
               </label>
               <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(p.status)}</span>
-              ${p.status !== 'Terverifikasi' ? `<button type="button" onclick="verifyParticipantByIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Verifikasi</button>` : ''}
+              ${p.deleteRequested ? `<button type="button" onclick="rejectDeleteRequestByIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Tolak Hapus</button>` : ''}
+              ${p.deleteRequested
+                ? `<button type="button" onclick="markParticipantDeleted(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Setujui Hapus</button>`
+                : (p.status !== 'Terverifikasi' ? `<button type="button" onclick="verifyParticipantByIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Verifikasi</button>` : '')}
             </div>
           </div>
         `;
@@ -6711,6 +6727,24 @@ const ANONYMOUS_ANIMALS = [
       } catch (err) {
         console.warn('Gagal memindahkan peserta terhapus ke Google Sheet:', err);
       }
+    }
+
+    function rejectDeleteRequestByIndex(index) {
+      const p = appState.participants[index];
+      if (!p) return;
+      p.deleteRequested = false;
+      p.deleteReason = '';
+      p.deleteRequestedAt = '';
+      p.deleteRequestedBy = '';
+      saveState();
+      if (typeof closeParticipantDetailModal === 'function') closeParticipantDetailModal();
+      renderAdminParticipants();
+      renderPanitiaInputHistory();
+      renderPanitiaParticipants();
+      renderPanitiaHistory();
+      renderCollectorWorkspace();
+      if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
+      showToast(`Ajuan penghapusan untuk ${p.name} ditolak.`, 'info');
     }
 
     async function restoreDeletedParticipantByIndex(index) {
@@ -8271,10 +8305,38 @@ const ANONYMOUS_ANIMALS = [
     const PORTAL_CHANNEL_NAME = 'rakerwil_pks_jateng_2026_realtime_v1';
     let portalBroadcastChannel = null;
     let isApplyingExternalState = false;
+    let pendingDeferredViewRefresh = false;
     let lastRealtimePollAt = 0;
 
-    function refreshActiveViewsFromState() {
+    function isUserActivelyEditingOrViewingModal() {
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl !== document.body) {
+        const tag = String(activeEl.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+          return true;
+        }
+      }
+      const openModalIds = [
+        'participant-detail-modal',
+        'card-preview-modal',
+        'surat-tugas-preview-modal',
+        'collector-password-modal',
+        'collector-delete-request-modal',
+        'panitia-projector-modal'
+      ];
+      return openModalIds.some(id => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden'));
+      });
+    }
+
+    function refreshActiveViewsFromState(force = false) {
       if (isApplyingExternalState) return;
+      if (!force && isUserActivelyEditingOrViewingModal()) {
+        pendingDeferredViewRefresh = true;
+        return;
+      }
+      pendingDeferredViewRefresh = false;
       isApplyingExternalState = true;
       try {
         applyBrandingAndMateriVisibility();
@@ -8346,11 +8408,23 @@ const ANONYMOUS_ANIMALS = [
         }
       });
 
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          if (pendingDeferredViewRefresh && !isUserActivelyEditingOrViewingModal()) {
+            refreshActiveViewsFromState(false);
+          }
+        }, 120);
+      });
+
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           loadState();
-          refreshActiveViewsFromState();
-          if (Date.now() - lastRealtimePollAt > 2500) {
+          if (!isUserActivelyEditingOrViewingModal()) {
+            refreshActiveViewsFromState();
+          } else {
+            pendingDeferredViewRefresh = true;
+          }
+          if (Date.now() - lastRealtimePollAt > 5000) {
             lastRealtimePollAt = Date.now();
             syncAllDataFromGoogleSheet(false);
           }
@@ -8378,10 +8452,10 @@ const ANONYMOUS_ANIMALS = [
       lastRealtimePollAt = Date.now();
       syncAllDataFromGoogleSheet(false);
       setInterval(() => {
-        if (document.hidden) return;
+        if (document.hidden || isUserActivelyEditingOrViewingModal()) return;
         lastRealtimePollAt = Date.now();
         syncAllDataFromGoogleSheet(false);
-      }, 5000);
+      }, 20000);
     };
   </script>
 </body>
