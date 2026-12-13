@@ -795,7 +795,6 @@
                   <option value="Anggota Ahli">Anggota Ahli</option>
                   <option value="Anggota Dewasa">Anggota Dewasa</option>
                   <option value="Anggota Madya">Anggota Madya</option>
-                  <option value="Anggota Muda">Anggota Muda</option>
                 </select>
               </div>
 
@@ -1199,15 +1198,15 @@
   <!-- MODAL PRATINJAU KARTU PESERTA (SAAT DITINJAU & TERVERIFIKASI)         -->
   <!-- ===================================================================== -->
   <div id="card-preview-modal" class="fixed inset-0 z-50 hidden bg-black/65 flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl my-auto">
-      <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl my-auto flex flex-col max-h-[92vh]">
+      <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between shrink-0">
         <div>
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">PRATINJAU IDENTITAS PESERTA</p>
           <h3 class="text-base font-extrabold">Kartu Delegasi Rakerwil 2026</h3>
         </div>
         <button type="button" onclick="closeCardPreviewModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
-      <div id="card-preview-modal-body" class="p-5"></div>
+      <div id="card-preview-modal-body" class="p-5 overflow-y-auto"></div>
       <div id="card-preview-modal-footer" class="px-5 py-3.5 bg-[#FFFDFB] border-t border-pks-warmBorder flex items-center justify-between gap-2"></div>
     </div>
   </div>
@@ -3434,12 +3433,29 @@ const ANONYMOUS_ANIMALS = [
       `;
     }
 
+    function findUnitSuratTugasFallback(p) {
+      if (!p) return null;
+      if (p.pdfUrl || p.pdfDataUrl) return p;
+      const pUnit = String(p.unit || '').trim().toLowerCase();
+      if (!pUnit) return null;
+      const sibling = (appState.participants || []).find(item =>
+        item && item.status !== 'Dihapus' &&
+        String(item.unit || '').trim().toLowerCase() === pUnit &&
+        (item.pdfUrl || item.pdfDataUrl)
+      );
+      return sibling || p;
+    }
+
     function buildSuratTugasCardBlockHtml(p, index) {
-      const hasFile = Boolean((p && (p.pdfUrl || p.pdfDataUrl)) || (p && p.pdfFileName && p.pdfFileName !== '-'));
+      const targetDoc = findUnitSuratTugasFallback(p);
+      const hasFile = Boolean((targetDoc && (targetDoc.pdfUrl || targetDoc.pdfDataUrl)) || (targetDoc && targetDoc.pdfFileName && targetDoc.pdfFileName !== '-'));
       if (!hasFile) return '';
-      const fileName = (p && p.pdfFileName && p.pdfFileName !== '-') ? p.pdfFileName : 'Surat Tugas (PDF)';
-      const previewSrc = getSuratTugasPreviewSrc(p);
-      const extLink = getSuratTugasExternalLink(p);
+      const fileName = (targetDoc && targetDoc.pdfFileName && targetDoc.pdfFileName !== '-') ? targetDoc.pdfFileName : 'Surat Tugas (PDF)';
+      const previewSrc = getSuratTugasPreviewSrc(targetDoc);
+      const extLink = getSuratTugasExternalLink(targetDoc);
+      const targetIdx = (targetDoc && targetDoc !== p)
+        ? Math.max(0, (appState.participants || []).indexOf(targetDoc))
+        : index;
       return `
         <div class="mt-4 rounded-2xl border border-[#E5CEBC] bg-[#FFFDFB] p-3.5 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3449,7 +3465,7 @@ const ANONYMOUS_ANIMALS = [
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${previewSrc
-                ? `<button type="button" onclick="openSuratTugasPreviewModal('participant', ${index})" class="px-2.5 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Preview</button>`
+                ? `<button type="button" onclick="openSuratTugasPreviewModal('participant', ${targetIdx})" class="px-2.5 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Preview</button>`
                 : ''}
               ${extLink
                 ? `<a href="${escapeHtml(extLink)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Buka Link ↗</a>`
@@ -3780,9 +3796,10 @@ const ANONYMOUS_ANIMALS = [
       } else if (sourceType === 'participant' && index >= 0) {
         const p = appState.participants[index];
         if (!p) return;
-        fileName = p.pdfFileName || 'Surat Tugas.pdf';
-        previewSrc = getSuratTugasPreviewSrc(p);
-        extLink = getSuratTugasExternalLink(p);
+        const targetDoc = findUnitSuratTugasFallback(p) || p;
+        fileName = (targetDoc.pdfFileName && targetDoc.pdfFileName !== '-') ? targetDoc.pdfFileName : 'Surat Tugas.pdf';
+        previewSrc = getSuratTugasPreviewSrc(targetDoc);
+        extLink = getSuratTugasExternalLink(targetDoc);
         unitLabel = p.unit || '';
       }
 
@@ -4133,7 +4150,6 @@ const ANONYMOUS_ANIMALS = [
                       <option value="Anggota Ahli" ${draft.jenjang === 'Anggota Ahli' ? 'selected' : ''}>Anggota Ahli</option>
                       <option value="Anggota Dewasa" ${draft.jenjang === 'Anggota Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
                       <option value="Anggota Madya" ${draft.jenjang === 'Anggota Madya' ? 'selected' : ''}>Anggota Madya</option>
-                      <option value="Anggota Muda" ${draft.jenjang === 'Anggota Muda' ? 'selected' : ''}>Anggota Muda</option>
                     </select>
                   </div>
 
@@ -6268,7 +6284,6 @@ const ANONYMOUS_ANIMALS = [
               <option value="Anggota Ahli" ${p.jenjang === 'Anggota Ahli' || p.jenjang === 'Ahli' ? 'selected' : ''}>Anggota Ahli</option>
               <option value="Anggota Dewasa" ${p.jenjang === 'Anggota Dewasa' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
               <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
-              <option value="Anggota Muda" ${p.jenjang === 'Anggota Muda' || p.jenjang === 'Muda' ? 'selected' : ''}>Anggota Muda</option>
             </select>
           </div>
           <div>
@@ -6294,11 +6309,18 @@ const ANONYMOUS_ANIMALS = [
           </div>
           <div class="sm:col-span-2 text-[11px] text-pks-muted pt-1 border-t border-pks-warmBorder flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span><b>Surat Tugas PDF:</b> ${escapeHtml(p.pdfFileName || '-')}</span>
-              ${(p.pdfUrl || p.pdfDataUrl)
-                ? `<button type="button" onclick="openSuratTugasPreviewModal('participant', ${index})" class="px-2.5 py-0.5 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Preview</button>
-                   <a href="${escapeHtml(getSuratTugasExternalLink(p))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-lg font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Buka Link ↗</a>`
-                : ''}
+              ${(() => {
+                const stDoc = findUnitSuratTugasFallback(p) || p;
+                const stName = (stDoc.pdfFileName && stDoc.pdfFileName !== '-') ? stDoc.pdfFileName : '-';
+                const hasSt = Boolean(stDoc.pdfUrl || stDoc.pdfDataUrl);
+                return `
+                  <span><b>Surat Tugas PDF:</b> ${escapeHtml(stName)}</span>
+                  ${hasSt
+                    ? `<button type="button" onclick="openSuratTugasPreviewModal('participant', ${index})" class="px-2.5 py-0.5 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Preview</button>
+                       <a href="${escapeHtml(getSuratTugasExternalLink(stDoc))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-lg font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon">Buka Link ↗</a>`
+                    : ''}
+                `;
+              })()}
             </div>
             <span><b>Waktu Daftar:</b> ${escapeHtml(p.createdAt || '-')}</span>
           </div>
@@ -6481,7 +6503,6 @@ const ANONYMOUS_ANIMALS = [
               <option value="Anggota Ahli" ${p.jenjang === 'Anggota Ahli' || p.jenjang === 'Ahli' ? 'selected' : ''}>Anggota Ahli</option>
               <option value="Anggota Dewasa" ${p.jenjang === 'Anggota Dewasa' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
               <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
-              <option value="Anggota Muda" ${p.jenjang === 'Anggota Muda' || p.jenjang === 'Muda' ? 'selected' : ''}>Anggota Muda</option>
             </select>
           </div>
           <div>
