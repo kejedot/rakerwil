@@ -795,6 +795,7 @@
                   <option value="Anggota Ahli">Anggota Ahli</option>
                   <option value="Anggota Dewasa">Anggota Dewasa</option>
                   <option value="Anggota Madya">Anggota Madya</option>
+                  <option value="Anggota Penggerak">Anggota Penggerak</option>
                 </select>
               </div>
 
@@ -809,7 +810,6 @@
                 <select id="pan-jabatan" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs sm:text-sm">
                   <option value="">-- Pilih Jabatan --</option>
                   <option value="Ketua">Ketua</option>
-                  <option value="Wakil Ketua">Wakil Ketua</option>
                   <option value="Wakil Ketua">Wakil Ketua</option>
                   <option value="Sekretaris">Sekretaris</option>
                   <option value="Wakil Sekretaris">Wakil Sekretaris</option>
@@ -1033,6 +1033,33 @@
                 </thead>
                 <tbody id="pan-rekap-komisi-tbody" class="divide-y divide-pks-warmBorder"></tbody>
                 <tfoot id="pan-rekap-komisi-tfoot" class="border-t-2 border-[#E5CEBC] bg-[#FFF7F0] font-extrabold text-pks-darkMaroon"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rekap Peserta Komisi Dari Unit DPW -->
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Peserta Komisi Dari Unit DPW</h4>
+                <p class="text-[11px] text-pks-muted">Rincian peserta per komisi sidang khusus unit tingkat Wilayah (DPW).</p>
+              </div>
+              <span id="pan-rekap-dpw-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">DPW: 0 Peserta</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                    <th class="py-2.5 px-3 font-extrabold">No</th>
+                    <th class="py-2.5 px-3 font-extrabold">Nama Komisi</th>
+                    <th class="py-2.5 px-3 font-extrabold">Ruangan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center text-emerald-800">Terverifikasi</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center text-amber-800">Ditinjau</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Total DPW</th>
+                  </tr>
+                </thead>
+                <tbody id="pan-rekap-dpw-tbody" class="divide-y divide-pks-warmBorder"></tbody>
+                <tfoot id="pan-rekap-dpw-tfoot" class="border-t-2 border-[#E5CEBC] bg-[#FFF7F0] font-extrabold text-pks-darkMaroon"></tfoot>
               </table>
             </div>
           </div>
@@ -4178,6 +4205,7 @@ const ANONYMOUS_ANIMALS = [
                       <option value="Anggota Ahli" ${draft.jenjang === 'Anggota Ahli' ? 'selected' : ''}>Anggota Ahli</option>
                       <option value="Anggota Dewasa" ${draft.jenjang === 'Anggota Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
                       <option value="Anggota Madya" ${draft.jenjang === 'Anggota Madya' ? 'selected' : ''}>Anggota Madya</option>
+                      <option value="Anggota Penggerak" ${draft.jenjang === 'Anggota Penggerak' ? 'selected' : ''}>Anggota Penggerak</option>
                     </select>
                   </div>
 
@@ -4195,7 +4223,6 @@ const ANONYMOUS_ANIMALS = [
                     <select onchange="updateCollectorSlotField('${slotKey}', 'jabatan', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5CEBC] bg-white">
                       <option value="">-- Pilih Jabatan --</option>
                       <option value="Ketua" ${draft.jabatan === 'Ketua' ? 'selected' : ''}>Ketua</option>
-                      <option value="Wakil Ketua" ${draft.jabatan === 'Wakil Ketua' ? 'selected' : ''}>Wakil Ketua</option>
                       <option value="Wakil Ketua" ${draft.jabatan === 'Wakil Ketua' ? 'selected' : ''}>Wakil Ketua</option>
                       <option value="Sekretaris" ${draft.jabatan === 'Sekretaris' ? 'selected' : ''}>Sekretaris</option>
                       <option value="Wakil Sekretaris" ${draft.jabatan === 'Wakil Sekretaris' ? 'selected' : ''}>Wakil Sekretaris</option>
@@ -5730,6 +5757,58 @@ const ANONYMOUS_ANIMALS = [
           `;
         }
       }
+
+      // Tabel Rekap Peserta Komisi Dari Unit DPW
+      const dpwTbody = document.getElementById('pan-rekap-dpw-tbody');
+      const dpwTfoot = document.getElementById('pan-rekap-dpw-tfoot');
+      const dpwBadge = document.getElementById('pan-rekap-dpw-badge');
+      if (dpwTbody) {
+        const dpwList = list.filter(p => {
+          const lvl = String((p && p.level) || '').trim().toLowerCase();
+          const unitStr = String((p && p.unit) || '').trim().toLowerCase();
+          return lvl === 'wilayah' || unitStr.indexOf('dpw') === 0;
+        });
+
+        if (dpwBadge) {
+          dpwBadge.textContent = `DPW: ${dpwList.length} Peserta`;
+        }
+
+        let sumDpwVerif = 0;
+        let sumDpwDitinjau = 0;
+        let sumDpwTotal = 0;
+
+        dpwTbody.innerHTML = targetCommissions.map((k, idx) => {
+          const items = dpwList.filter(p => p.commissionId === k.id || p.commissionName === k.name);
+          const verif = items.filter(p => p.status === 'Terverifikasi').length;
+          const ditinjau = items.filter(p => p.status !== 'Terverifikasi').length;
+          const tot = items.length;
+          sumDpwVerif += verif;
+          sumDpwDitinjau += ditinjau;
+          sumDpwTotal += tot;
+
+          return `
+            <tr class="hover:bg-[#FFFDFB]">
+              <td class="py-2.5 px-3 text-pks-muted font-semibold">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-pks-darkMaroon">${escapeHtml(k.name)}</td>
+              <td class="py-2.5 px-3 text-pks-muted">${escapeHtml(k.room || '-')}</td>
+              <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">${verif}</span></td>
+              <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">${ditinjau}</span></td>
+              <td class="py-2.5 px-3 text-center font-extrabold text-pks-darkMaroon">${tot}</td>
+            </tr>
+          `;
+        }).join('');
+
+        if (dpwTfoot) {
+          dpwTfoot.innerHTML = `
+            <tr>
+              <td colspan="3" class="py-2.5 px-3 text-right">TOTAL KESELURUHAN KOMISI (UNIT DPW)</td>
+              <td class="py-2.5 px-3 text-center text-emerald-900">${sumDpwVerif}</td>
+              <td class="py-2.5 px-3 text-center text-amber-900">${sumDpwDitinjau}</td>
+              <td class="py-2.5 px-3 text-center">${sumDpwTotal}</td>
+            </tr>
+          `;
+        }
+      }
     }
 
     let panitiaSelectedCardIds = new Set();
@@ -6353,6 +6432,7 @@ const ANONYMOUS_ANIMALS = [
               <option value="Anggota Ahli" ${p.jenjang === 'Anggota Ahli' || p.jenjang === 'Ahli' ? 'selected' : ''}>Anggota Ahli</option>
               <option value="Anggota Dewasa" ${p.jenjang === 'Anggota Dewasa' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
               <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
+              <option value="Anggota Penggerak" ${p.jenjang === 'Anggota Penggerak' || p.jenjang === 'Penggerak' ? 'selected' : ''}>Anggota Penggerak</option>
             </select>
           </div>
           <div>
@@ -6572,6 +6652,7 @@ const ANONYMOUS_ANIMALS = [
               <option value="Anggota Ahli" ${p.jenjang === 'Anggota Ahli' || p.jenjang === 'Ahli' ? 'selected' : ''}>Anggota Ahli</option>
               <option value="Anggota Dewasa" ${p.jenjang === 'Anggota Dewasa' || p.jenjang === 'Dewasa' ? 'selected' : ''}>Anggota Dewasa</option>
               <option value="Anggota Madya" ${p.jenjang === 'Anggota Madya' || p.jenjang === 'Madya' ? 'selected' : ''}>Anggota Madya</option>
+              <option value="Anggota Penggerak" ${p.jenjang === 'Anggota Penggerak' || p.jenjang === 'Penggerak' ? 'selected' : ''}>Anggota Penggerak</option>
             </select>
           </div>
           <div>
@@ -6579,7 +6660,6 @@ const ANONYMOUS_ANIMALS = [
             <select id="edit-p-jabatan" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white">
               <option value="">-- Pilih Jabatan --</option>
               <option value="Ketua" ${p.jabatan === 'Ketua' ? 'selected' : ''}>Ketua</option>
-              <option value="Wakil Ketua" ${p.jabatan === 'Wakil Ketua' ? 'selected' : ''}>Wakil Ketua</option>
               <option value="Wakil Ketua" ${p.jabatan === 'Wakil Ketua' ? 'selected' : ''}>Wakil Ketua</option>
               <option value="Sekretaris" ${p.jabatan === 'Sekretaris' ? 'selected' : ''}>Sekretaris</option>
               <option value="Wakil Sekretaris" ${p.jabatan === 'Wakil Sekretaris' ? 'selected' : ''}>Wakil Sekretaris</option>
