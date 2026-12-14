@@ -8416,8 +8416,14 @@ const ANONYMOUS_ANIMALS = [
       await markChosenB3CardsAsPrinted(idsList);
     }
 
-    const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
-    let lastActivityTimestamp = Date.now();
+    const INACTIVITY_TIMEOUT_MS = 12 * 60 * 60 * 1000;
+    const SESSION_ACTIVITY_KEY = 'rakerwil_pks_jateng_2026_last_activity';
+    let lastActivityTimestamp = Number(localStorage.getItem(SESSION_ACTIVITY_KEY) || 0) || Date.now();
+
+    function getSharedLastActivityTimestamp() {
+      const stored = Number(localStorage.getItem(SESSION_ACTIVITY_KEY) || 0);
+      return Math.max(lastActivityTimestamp, stored);
+    }
 
     function hasAnyActiveSession() {
       return Boolean(appState.activeCollector || appState.isPanitiaLoggedIn || appState.isAdminLoggedIn);
@@ -8425,6 +8431,7 @@ const ANONYMOUS_ANIMALS = [
 
     function performAutoLogoutDueToInactivity() {
       if (!hasAnyActiveSession()) return;
+      if (Date.now() - getSharedLastActivityTimestamp() < INACTIVITY_TIMEOUT_MS) return;
       let loggedOutAny = false;
       if (appState.activeCollector) {
         appState.activeCollector = null;
@@ -8467,30 +8474,36 @@ const ANONYMOUS_ANIMALS = [
         renderCollectorWorkspace();
         renderPanitiaWorkspace();
         updateAdminModalView();
-        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.', 'info');
+        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 12 jam.', 'info');
       }
     }
 
     function touchSessionActivity() {
-      lastActivityTimestamp = Date.now();
+      const now = Date.now();
+      lastActivityTimestamp = now;
+      try {
+        localStorage.setItem(SESSION_ACTIVITY_KEY, String(now));
+      } catch (e) {}
     }
 
     function startInactivityAutoLogoutMonitor() {
-      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(evtName => {
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click', 'focus'].forEach(evtName => {
         window.addEventListener(evtName, touchSessionActivity, { passive: true });
       });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && hasAnyActiveSession()) {
-          if (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS) {
+          if (Date.now() - getSharedLastActivityTimestamp() >= INACTIVITY_TIMEOUT_MS) {
             performAutoLogoutDueToInactivity();
+          } else {
+            touchSessionActivity();
           }
         }
       });
       setInterval(() => {
-        if (hasAnyActiveSession() && (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS)) {
+        if (hasAnyActiveSession() && (Date.now() - getSharedLastActivityTimestamp() >= INACTIVITY_TIMEOUT_MS)) {
           performAutoLogoutDueToInactivity();
         }
-      }, 15000);
+      }, 60000);
     }
 
     const PORTAL_CHANNEL_NAME = 'rakerwil_pks_jateng_2026_realtime_v1';
@@ -8586,7 +8599,13 @@ const ANONYMOUS_ANIMALS = [
           portalBroadcastChannel = new BroadcastChannel(PORTAL_CHANNEL_NAME);
           portalBroadcastChannel.onmessage = (ev) => {
             if (!ev || !ev.data || ev.data.type !== 'state_updated') return;
+            const prevCol = appState.activeCollector;
+            const prevPan = appState.isPanitiaLoggedIn;
+            const prevAdm = appState.isAdminLoggedIn;
             loadState();
+            if (!appState.activeCollector && prevCol) appState.activeCollector = prevCol;
+            if (!appState.isPanitiaLoggedIn && prevPan) appState.isPanitiaLoggedIn = prevPan;
+            if (!appState.isAdminLoggedIn && prevAdm) appState.isAdminLoggedIn = prevAdm;
             refreshActiveViewsFromState();
           };
         }
@@ -8594,7 +8613,13 @@ const ANONYMOUS_ANIMALS = [
 
       window.addEventListener('storage', (ev) => {
         if (ev && ev.key === STORAGE_KEY) {
+          const prevCol = appState.activeCollector;
+          const prevPan = appState.isPanitiaLoggedIn;
+          const prevAdm = appState.isAdminLoggedIn;
           loadState();
+          if (!appState.activeCollector && prevCol) appState.activeCollector = prevCol;
+          if (!appState.isPanitiaLoggedIn && prevPan) appState.isPanitiaLoggedIn = prevPan;
+          if (!appState.isAdminLoggedIn && prevAdm) appState.isAdminLoggedIn = prevAdm;
           refreshActiveViewsFromState();
         }
       });
