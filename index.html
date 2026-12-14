@@ -895,6 +895,7 @@
 
         <!-- Tab Panitia 3: Daftar & Verifikasi -->
         <div id="panitia-tab-verifikasi" class="panitia-tab-panel hidden bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-4">
+          <div id="panitia-delete-requests-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"></div>
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-pks-darkMaroon">Daftar &amp; Verifikasi Peserta</h3>
@@ -1353,6 +1354,7 @@
         <div class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           <!-- TAB 1: VERIFIKASI & AJUAN HAPUS (GB3) -->
           <div id="admin-tab-panel-1" class="admin-tab-panel space-y-4">
+            <div id="admin-delete-requests-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="text-lg sm:text-xl font-extrabold text-pks-darkMaroon">Daftar Seluruh Peserta &amp; Ajuan Hapus</h4>
@@ -3214,6 +3216,14 @@ const ANONYMOUS_ANIMALS = [
                   mergedItem.photoDataUrl = localMatch.photoDataUrl;
                 }
 
+                const pendingDelReq = pendingDeleteReqUpdatesByKey.get(getParticipantSyncKey(mergedItem));
+                if (pendingDelReq && mergedItem.status !== 'Dihapus') {
+                  mergedItem.deleteRequested = Boolean(pendingDelReq.deleteRequested);
+                  mergedItem.deleteReason = pendingDelReq.deleteReason || '';
+                  mergedItem.deleteRequestedAt = pendingDelReq.deleteRequestedAt || '';
+                  mergedItem.deleteRequestedBy = pendingDelReq.deleteRequestedBy || '';
+                }
+
                 const pendingVerif = pendingVerificationsByKey.get(getParticipantSyncKey(mergedItem));
                 if (pendingVerif && mergedItem.status !== 'Terverifikasi') {
                   mergedItem.status = 'Terverifikasi';
@@ -4343,7 +4353,7 @@ const ANONYMOUS_ANIMALS = [
       collectorDeleteRequestIndex = null;
     }
 
-    function submitCollectorDeleteRequest(e) {
+    async function submitCollectorDeleteRequest(e) {
       e.preventDefault();
       const p = appState.participants[collectorDeleteRequestIndex];
       const col = appState.activeCollector;
@@ -4354,6 +4364,14 @@ const ANONYMOUS_ANIMALS = [
       }
       const requestedAt = new Date().toLocaleString('id-ID');
       const requestedBy = col.email || col.unit;
+      const syncKey = getParticipantSyncKey(p);
+      pendingDeleteReqUpdatesByKey.set(syncKey, {
+        deleteRequested: true,
+        deleteReason: reason,
+        deleteRequestedAt: requestedAt,
+        deleteRequestedBy: requestedBy,
+        updatedAt: Date.now()
+      });
       p.deleteRequested = true;
       p.deleteReason = reason;
       p.deleteRequestedAt = requestedAt;
@@ -4361,18 +4379,27 @@ const ANONYMOUS_ANIMALS = [
       saveState();
       closeCollectorDeleteRequestModal();
       renderCollectorWorkspace();
-      showToast('Permohonan penghapusan berhasil dikirim kepada Administrator.', 'success');
-      postToGas({
-        action: 'request_delete_participant',
-        internalId: p.internalId || '',
-        regId: p.regId || '',
-        name: p.name,
-        unit: p.unit,
-        deleteRequested: true,
-        deleteReason: reason,
-        deleteRequestedAt: requestedAt,
-        deleteRequestedBy: requestedBy
-      }).catch(() => {});
+      showToast('Permohonan penghapusan berhasil dikirim kepada Administrator & Panitia.', 'success');
+      try {
+        const res = await postToGas({
+          action: 'request_delete_participant',
+          internalId: p.internalId || '',
+          regId: p.regId || '',
+          name: p.name,
+          unit: p.unit,
+          deleteRequested: true,
+          deleteReason: reason,
+          deleteRequestedAt: requestedAt,
+          deleteRequestedBy: requestedBy
+        });
+        if (res && (res.success || res.offline)) {
+          pendingDeleteReqUpdatesByKey.delete(syncKey);
+        } else {
+          setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+        }
+      } catch (err) {
+        setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+      }
     }
 
     async function submitAllCollectorSlots() {
@@ -5387,6 +5414,18 @@ const ANONYMOUS_ANIMALS = [
 
       const startIdx = (panitiaVerifPage - 1) * limitVal;
       const pageItems = filtered.slice(startIdx, startIdx + limitVal);
+
+      const panPendingDelCount = appState.participants.filter(p => p && p.status !== 'Dihapus' && p.deleteRequested).length;
+      const panDelBanner = document.getElementById('panitia-delete-requests-banner');
+      if (panDelBanner) {
+        if (panPendingDelCount > 0) {
+          panDelBanner.classList.remove('hidden');
+          panDelBanner.innerHTML = `<span>⚠️ Terdapat <strong>${panPendingDelCount} permohonan penghapusan peserta</strong> dari pendaftar kolektif yang menunggu tindakan Panitia/Admin.</span><button type="button" onclick="document.getElementById('pan-filter-status').value='AJUAN_HAPUS'; panitiaVerifPage=1; renderPanitiaParticipants();" class="px-3 py-1 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-700">Lihat Ajuan Hapus</button>`;
+        } else {
+          panDelBanner.classList.add('hidden');
+          panDelBanner.innerHTML = '';
+        }
+      }
 
       const summaryEl = document.getElementById('pan-verifikasi-summary');
       if (summaryEl) {
@@ -6833,9 +6872,19 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
-    function rejectDeleteRequestByIndex(index) {
+    const pendingDeleteReqUpdatesByKey = new Map();
+
+    async function rejectDeleteRequestByIndex(index) {
       const p = appState.participants[index];
       if (!p) return;
+      const syncKey = getParticipantSyncKey(p);
+      pendingDeleteReqUpdatesByKey.set(syncKey, {
+        deleteRequested: false,
+        deleteReason: '',
+        deleteRequestedAt: '',
+        deleteRequestedBy: '',
+        updatedAt: Date.now()
+      });
       p.deleteRequested = false;
       p.deleteReason = '';
       p.deleteRequestedAt = '';
@@ -6849,6 +6898,22 @@ const ANONYMOUS_ANIMALS = [
       renderCollectorWorkspace();
       if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
       showToast(`Ajuan penghapusan untuk ${p.name} ditolak.`, 'info');
+      try {
+        const res = await postToGas({
+          action: 'reject_delete_request',
+          internalId: p.internalId || '',
+          regId: p.regId || '',
+          name: p.name,
+          unit: p.unit
+        });
+        if (res && (res.success || res.offline)) {
+          pendingDeleteReqUpdatesByKey.delete(syncKey);
+        } else {
+          setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+        }
+      } catch (err) {
+        setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+      }
     }
 
     async function restoreDeletedParticipantByIndex(index) {
@@ -6954,6 +7019,18 @@ const ANONYMOUS_ANIMALS = [
 
       const startIdx = (adminParticipantsPage - 1) * limitVal;
       const pageItems = list.slice(startIdx, startIdx + limitVal);
+
+      const admPendingDelCount = appState.participants.filter(p => p && p.status !== 'Dihapus' && p.deleteRequested).length;
+      const admDelBanner = document.getElementById('admin-delete-requests-banner');
+      if (admDelBanner) {
+        if (admPendingDelCount > 0) {
+          admDelBanner.classList.remove('hidden');
+          admDelBanner.innerHTML = `<span>⚠️ Terdapat <strong>${admPendingDelCount} permohonan penghapusan peserta</strong> dari pendaftar kolektif yang menunggu persetujuan.</span><button type="button" onclick="document.getElementById('admin-participant-filter').value='AJUAN_HAPUS'; adminParticipantsPage=1; renderAdminParticipants();" class="px-3 py-1 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-700">Filter Ajuan Hapus</button>`;
+        } else {
+          admDelBanner.classList.add('hidden');
+          admDelBanner.innerHTML = '';
+        }
+      }
 
       if (summaryEl) {
         summaryEl.textContent = list.length
