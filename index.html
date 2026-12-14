@@ -3224,11 +3224,20 @@ const ANONYMOUS_ANIMALS = [
                   mergedItem.deleteRequestedBy = pendingDelReq.deleteRequestedBy || '';
                 }
 
-                const pendingVerif = pendingVerificationsByKey.get(getParticipantSyncKey(mergedItem));
-                if (pendingVerif && mergedItem.status !== 'Terverifikasi') {
-                  mergedItem.status = 'Terverifikasi';
-                  if (pendingVerif.regId) mergedItem.regId = pendingVerif.regId;
-                  if (pendingVerif.verifiedAt) mergedItem.verifiedAt = pendingVerif.verifiedAt;
+                const syncKeyItem = getParticipantSyncKey(mergedItem);
+                const altNameKey = 'NAME:' + String(mergedItem.name || '').trim().toLowerCase() + '|UNIT:' + String(mergedItem.unit || '').trim().toLowerCase();
+                const pendingVerif = pendingVerificationsByKey.get(syncKeyItem) || pendingVerificationsByKey.get(altNameKey);
+                if (pendingVerif) {
+                  if (mergedItem.status === 'Terverifikasi') {
+                    if ((Date.now() - (pendingVerif.updatedAt || 0)) > 20000) {
+                      pendingVerificationsByKey.delete(syncKeyItem);
+                      pendingVerificationsByKey.delete(altNameKey);
+                    }
+                  } else {
+                    mergedItem.status = 'Terverifikasi';
+                    if (pendingVerif.regId) mergedItem.regId = pendingVerif.regId;
+                    if (pendingVerif.verifiedAt) mergedItem.verifiedAt = pendingVerif.verifiedAt;
+                  }
                 }
 
                 return mergedItem;
@@ -5342,6 +5351,14 @@ const ANONYMOUS_ANIMALS = [
       refreshActiveViewsFromState();
       showToast(`Peserta ${p.name} terverifikasi! Nomor Registrasi diterbitkan: ${p.regId}`, 'success');
 
+      const nameIdentityKey = 'NAME:' + String(p.name || '').trim().toLowerCase() + '|UNIT:' + String(p.unit || '').trim().toLowerCase();
+      pendingVerificationsByKey.set(nameIdentityKey, {
+        regId: p.regId,
+        status: 'Terverifikasi',
+        verifiedAt: p.verifiedAt,
+        updatedAt: Date.now()
+      });
+
       try {
         const res = await postToGas({
           action: 'update_status',
@@ -5357,14 +5374,26 @@ const ANONYMOUS_ANIMALS = [
             p.regId = String(res.regId).trim();
             saveState();
           }
-          pendingVerificationsByKey.delete(syncKey);
+          setTimeout(() => {
+            pendingVerificationsByKey.delete(syncKey);
+            pendingVerificationsByKey.delete(nameIdentityKey);
+          }, 25000);
         } else if (res && !res.offline) {
-          setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
+          showToast('Gagal menyimpan status verifikasi ke Google Sheet: ' + (res.message || 'Respons tidak berhasil'), 'error');
+          setTimeout(() => {
+            pendingVerificationsByKey.delete(syncKey);
+            pendingVerificationsByKey.delete(nameIdentityKey);
+          }, 30000);
         } else {
           pendingVerificationsByKey.delete(syncKey);
+          pendingVerificationsByKey.delete(nameIdentityKey);
         }
       } catch (err) {
-        setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
+        showToast('Gangguan jaringan saat menyimpan verifikasi ke Google Sheet: ' + err.message, 'error');
+        setTimeout(() => {
+          pendingVerificationsByKey.delete(syncKey);
+          pendingVerificationsByKey.delete(nameIdentityKey);
+        }, 30000);
       }
     }
 
