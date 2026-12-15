@@ -895,6 +895,7 @@
 
         <!-- Tab Panitia 3: Daftar & Verifikasi -->
         <div id="panitia-tab-verifikasi" class="panitia-tab-panel hidden bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-4">
+          <div id="panitia-delete-requests-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"></div>
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-pks-darkMaroon">Daftar &amp; Verifikasi Peserta</h3>
@@ -1353,6 +1354,7 @@
         <div class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           <!-- TAB 1: VERIFIKASI & AJUAN HAPUS (GB3) -->
           <div id="admin-tab-panel-1" class="admin-tab-panel space-y-4">
+            <div id="admin-delete-requests-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="text-lg sm:text-xl font-extrabold text-pks-darkMaroon">Daftar Seluruh Peserta &amp; Ajuan Hapus</h4>
@@ -2300,20 +2302,15 @@ const ANONYMOUS_ANIMALS = [
       return resolveParticipantPhotoUrl(raw, p);
     }
 
-    const drivePhotoBase64Cache = {};
-
     function extractGoogleDriveFileId(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str || str.startsWith('data:')) return '';
-      if (/\/folders\//i.test(str)) return '';
-      const byPath = str.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+      const byPath = str.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
       if (byPath && byPath[1]) return byPath[1];
       const byParam = str.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
       if (byParam && byParam[1]) return byParam[1];
       const byLh3 = str.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
       if (byLh3 && byLh3[1]) return byLh3[1];
-      const byGenericId = str.match(/\bid=([a-zA-Z0-9_-]{10,})/);
-      if (byGenericId && byGenericId[1]) return byGenericId[1];
       return '';
     }
 
@@ -2323,7 +2320,7 @@ const ANONYMOUS_ANIMALS = [
       if (str.startsWith('data:')) return str;
       const driveId = extractGoogleDriveFileId(str);
       if (driveId) {
-        return `https://lh3.googleusercontent.com/d/${driveId}=w600`;
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`;
       }
       if (/^https?:\/\//i.test(str)) return str;
       return getDefaultParticipantAvatar(fallbackParticipant || 'Peserta');
@@ -2333,11 +2330,10 @@ const ANONYMOUS_ANIMALS = [
       if (!imgEl) return;
       const stage = Number(imgEl.dataset.fallbackStage || 0);
       const currentSrc = imgEl.getAttribute('src') || '';
-      const rawAttr = imgEl.dataset.rawPhotoUrl || currentSrc;
-      const driveId = extractGoogleDriveFileId(rawAttr) || extractGoogleDriveFileId(currentSrc);
+      const driveId = extractGoogleDriveFileId(currentSrc);
       if (driveId && stage === 0) {
         imgEl.dataset.fallbackStage = '1';
-        imgEl.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`;
+        imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}=w600`;
         return;
       }
       if (driveId && stage === 1) {
@@ -2345,43 +2341,8 @@ const ANONYMOUS_ANIMALS = [
         imgEl.src = `https://drive.google.com/uc?export=view&id=${driveId}`;
         return;
       }
-      if (driveId && stage === 2) {
-        imgEl.dataset.fallbackStage = '3';
-        imgEl.src = `https://drive.google.com/uc?export=download&id=${driveId}`;
-        return;
-      }
       imgEl.onerror = null;
       imgEl.src = getDefaultParticipantAvatar(imgEl.dataset.fallbackSeed || imgEl.getAttribute('alt') || 'Peserta');
-    }
-
-    async function inlineDrivePhotosForPrintStage(stageEl) {
-      if (!stageEl) return;
-      const imgs = Array.from(stageEl.querySelectorAll('img'));
-      await Promise.all(imgs.map(async img => {
-        const src = String(img.getAttribute('src') || '').trim();
-        if (!src || src.startsWith('data:') || src.startsWith('blob:')) return;
-        const driveId = extractGoogleDriveFileId(src);
-        if (driveId && drivePhotoBase64Cache[driveId]) {
-          img.src = drivePhotoBase64Cache[driveId];
-          return;
-        }
-        try {
-          const resp = await fetch(src, { mode: 'cors' });
-          if (!resp.ok) return;
-          const blob = await resp.blob();
-          if (!blob || !blob.type.startsWith('image/')) return;
-          const dataUrl = await new Promise(resolve => {
-            const r = new FileReader();
-            r.onload = () => resolve(r.result);
-            r.onerror = () => resolve('');
-            r.readAsDataURL(blob);
-          });
-          if (dataUrl) {
-            if (driveId) drivePhotoBase64Cache[driveId] = dataUrl;
-            img.src = dataUrl;
-          }
-        } catch (e) {}
-      }));
     }
 
     function isJenjangVisibleOnCard() {
@@ -3122,35 +3083,7 @@ const ANONYMOUS_ANIMALS = [
           if (Array.isArray(data.rundown) && data.rundown.length) appState.rundown = data.rundown;
           if (Array.isArray(data.collectors) && data.collectors.length) {
             const prevCollectors = Array.isArray(appState.collectors) ? appState.collectors : [];
-            const pickColField = (obj, keys) => {
-              if (!obj || typeof obj !== 'object') return '';
-              const norm = {};
-              Object.keys(obj).forEach(k => {
-                const nk = String(k || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-                if (nk && !(nk in norm)) norm[nk] = obj[k];
-              });
-              for (let kIdx = 0; kIdx < keys.length; kIdx++) {
-                const cand = String(keys[kIdx] || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-                if (cand && norm[cand] !== undefined && norm[cand] !== null && String(norm[cand]).trim() !== '') {
-                  return String(norm[cand]).trim();
-                }
-              }
-              return '';
-            };
-            appState.collectors = data.collectors.map(rawRemoteCol => {
-              const rUnit = pickColField(rawRemoteCol, ['unit', 'Asal_DPD_Unit', 'Asal DPD Unit', 'Nama_DPD', 'Nama DPD', 'DPD', 'Unit']);
-              const rEmail = pickColField(rawRemoteCol, ['email', 'Email_Koordinator', 'Email Koordinator', 'Email']);
-              const rLevel = pickColField(rawRemoteCol, ['level', 'Tingkat', 'Level']) || 'Daerah';
-              const rPass = pickColField(rawRemoteCol, ['password', 'Kata_Sandi', 'Kata Sandi', 'Pass']);
-              const rLastLogin = pickColField(rawRemoteCol, ['lastLoginAt', 'Login_Terakhir', 'Login Terakhir']);
-              const remoteCol = {
-                ...rawRemoteCol,
-                unit: rUnit,
-                email: rEmail,
-                level: rLevel,
-                password: rPass,
-                lastLoginAt: rLastLogin
-              };
+            appState.collectors = data.collectors.map(remoteCol => {
               const localMatch = prevCollectors.find(lc =>
                 (remoteCol.email && lc.email && String(lc.email).toLowerCase() === String(remoteCol.email).toLowerCase()) ||
                 (remoteCol.unit && lc.unit && String(lc.unit).toLowerCase() === String(remoteCol.unit).toLowerCase())
@@ -3174,14 +3107,9 @@ const ANONYMOUS_ANIMALS = [
                 hasCustom = true;
               }
 
-              const resolvedPass = String(remoteCol.password || (localMatch && localMatch.password) || '123456').trim();
               return {
                 ...(localMatch || {}),
                 ...remoteCol,
-                unit: remoteCol.unit || (localMatch && localMatch.unit) || '',
-                email: remoteCol.email || (localMatch && localMatch.email) || '',
-                level: remoteCol.level || (localMatch && localMatch.level) || 'Daerah',
-                password: resolvedPass,
                 hasCustomQuotas: hasCustom,
                 commissionQuotas: finalQuotas
               };
@@ -3239,115 +3167,41 @@ const ANONYMOUS_ANIMALS = [
               });
             };
 
-            const pickField = (obj, keys) => {
-              if (!obj || typeof obj !== 'object') return '';
-              const norm = {};
-              Object.keys(obj).forEach(k => {
-                const nk = String(k || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-                if (nk && !(nk in norm)) norm[nk] = obj[k];
-              });
-              for (let kIdx = 0; kIdx < keys.length; kIdx++) {
-                const cand = String(keys[kIdx] || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-                if (cand && norm[cand] !== undefined && norm[cand] !== null && String(norm[cand]).trim() !== '') {
-                  return String(norm[cand]).trim();
-                }
-              }
-              return '';
-            };
-
             const activeList = data.participants
-              .filter(p => {
-                if (!p) return false;
-                const nm = pickField(p, ['name', 'Nama_Lengkap', 'Nama Lengkap', 'Nama']);
-                const st = pickField(p, ['status', 'Status_Verifikasi', 'Status Verifikasi']).toLowerCase();
-                return Boolean(nm) && st !== 'dihapus' && !isMarkedDeletedInServer(p);
-              })
+              .filter(p => p && String(p.name || '').trim() && !isMarkedDeletedInServer(p))
               .map((p, i) => {
-                const normName = pickField(p, ['name', 'Nama_Lengkap', 'Nama Lengkap', 'Nama']);
-                const normUnit = pickField(p, ['unit', 'Asal_DPD_Unit', 'Asal DPD Unit', 'Asal_DPD', 'DPD']);
-                const normReg = pickField(p, ['regId', 'No_Registrasi', 'No Registrasi', 'No_Reg']);
-                const normStatusRaw = pickField(p, ['status', 'Status_Verifikasi', 'Status Verifikasi']);
-                const normStatusLower = normStatusRaw.toLowerCase();
-                const isVerifiedServer = normStatusLower === 'terverifikasi' || normStatusLower === 'verified' || Boolean(normReg);
-                const normStatus = isVerifiedServer ? 'Terverifikasi' : (normStatusRaw || 'Ditinjau');
-
-                const normPhotoUrl = pickField(p, ['photoUrl', 'Link_Foto_Drive', 'Link Foto Drive', 'Link_Foto_Diri', 'Link Foto Diri', 'Link_Foto', 'Foto']);
-                const normPdfUrl = pickField(p, ['pdfUrl', 'Link_Surat_Tugas_PDF', 'Link Surat Tugas PDF', 'Link_Surat_Tugas', 'Surat_Tugas']);
-                const normPdfName = pickField(p, ['pdfFileName', 'Nama_File_PDF', 'Nama File PDF']);
-                const normGender = pickField(p, ['gender', 'Jenis_Kelamin', 'Jenis Kelamin']);
-                const normJenjangRaw = pickField(p, ['jenjang', 'Jenjang_Anggota', 'Jenjang Anggota']);
-                const normLevel = pickField(p, ['level', 'Tingkat_Delegasi', 'Tingkat Delegasi', 'Tingkat']) || 'Daerah';
-                const normCommId = pickField(p, ['commissionId', 'ID_Komisi', 'ID Komisi']);
-                const normCommName = pickField(p, ['commissionName', 'Nama_Komisi', 'Nama Komisi', 'Komisi']);
-                const normRoom = pickField(p, ['room', 'Ruangan_Sidang', 'Ruangan Sidang', 'Ruangan']);
-                const normBidang = pickField(p, ['bidang', 'Bidang']);
-                const normJabatan = pickField(p, ['jabatan', 'Jabatan']);
-                const normPhone = pickField(p, ['phone', 'Nomor_HP_WA', 'Nomor HP WA', 'No_HP', 'No HP']);
-                const normEmail = pickField(p, ['email', 'Email_Peserta', 'Email Peserta']);
-                const normPresensi = pickField(p, ['statusPresensi', 'Status_Presensi', 'Status Presensi']) || 'Belum Hadir';
-                const normRegBy = pickField(p, ['registeredBy', 'Didaftarkan_Oleh', 'Didaftarkan Oleh']);
-                const normCreatedAt = pickField(p, ['createdAt', 'Waktu_Daftar', 'Waktu Daftar']);
-                const normVerifiedAt = pickField(p, ['verifiedAt', 'Waktu_Verifikasi', 'Waktu Verifikasi']);
-                const normDelReason = pickField(p, ['deleteReason', 'Alasan_Hapus', 'Alasan Hapus']);
-                const normAjuanHapus = pickField(p, ['deleteRequested', 'Ajuan_Hapus', 'Ajuan Hapus']);
-
-                const isWilayahItem = normLevel.toLowerCase() === 'wilayah';
-                let cleanJenjang = normJenjangRaw;
-                if (cleanJenjang.toLowerCase() === 'anggota pelopor') {
+                const rawJenjang = String(p.jenjang || '').trim();
+                const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
+                let cleanJenjang = rawJenjang;
+                if (rawJenjang.toLowerCase() === 'anggota pelopor') {
                   cleanJenjang = isWilayahItem ? '' : 'Anggota Ahli';
                 }
-
                 const localMatch = prevParticipants.find(lp =>
                   lp && lp.status !== 'Dihapus' && (
-                    (normReg && lp.regId && String(lp.regId).trim() === normReg) ||
-                    (normName && String(lp.name || '').trim().toLowerCase() === normName.toLowerCase() &&
-                     (!normUnit || String(lp.unit || '').trim().toLowerCase() === normUnit.toLowerCase()))
+                    (p.regId && lp.regId && String(lp.regId).trim() === String(p.regId).trim()) ||
+                    (String(lp.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase() &&
+                     String(lp.unit || '').trim().toLowerCase() === String(p.unit || '').trim().toLowerCase())
                   )
                 );
 
-                const serverHasDelReq = p.deleteRequested === true ||
-                  String(normAjuanHapus || '').toLowerCase() === 'true' ||
-                  String(normAjuanHapus || '').toLowerCase() === 'menunggu' ||
-                  String(normAjuanHapus || '').toLowerCase() === 'ya';
-                const serverExplicitlyClearedDelReq = p.deleteRequested === false ||
-                  String(normAjuanHapus || '').toLowerCase() === 'false' ||
-                  String(normAjuanHapus || '').trim() === '-' ||
-                  String(normAjuanHapus || '').trim() === '';
-                const localHasDelReq = Boolean(localMatch && localMatch.deleteRequested && normStatus !== 'Dihapus');
-                const resolvedDelReq = normStatus === 'Dihapus'
+                const serverHasDelReq = p.deleteRequested === true || String(p.deleteRequested || '').toLowerCase() === 'true';
+                const serverExplicitlyClearedDelReq = p.deleteRequested === false || String(p.deleteRequested || '').toLowerCase() === 'false';
+                const localHasDelReq = Boolean(localMatch && localMatch.deleteRequested && p.status !== 'Dihapus');
+                const resolvedDelReq = p.status === 'Dihapus'
                   ? false
                   : (serverHasDelReq ? true : (serverExplicitlyClearedDelReq ? false : localHasDelReq));
 
                 const mergedItem = {
                   ...(localMatch || {}),
                   ...p,
-                  name: normName || (localMatch && localMatch.name) || '',
-                  unit: normUnit || (localMatch && localMatch.unit) || '',
-                  gender: normGender || (localMatch && localMatch.gender) || '',
-                  level: normLevel,
-                  commissionId: normCommId || (localMatch && localMatch.commissionId) || '',
-                  commissionName: normCommName || (localMatch && localMatch.commissionName) || '',
-                  room: normRoom || (localMatch && localMatch.room) || '',
-                  bidang: normBidang || (localMatch && localMatch.bidang) || '',
-                  jabatan: normJabatan || (localMatch && localMatch.jabatan) || '',
-                  phone: normPhone || (localMatch && localMatch.phone) || '',
-                  email: normEmail || (localMatch && localMatch.email) || '',
-                  photoUrl: normPhotoUrl || (localMatch && localMatch.photoUrl) || '',
-                  pdfUrl: normPdfUrl || (localMatch && localMatch.pdfUrl) || '',
-                  pdfFileName: normPdfName || (localMatch && localMatch.pdfFileName) || '-',
-                  status: normStatus,
-                  statusPresensi: normPresensi,
-                  registeredBy: normRegBy || (localMatch && localMatch.registeredBy) || '',
-                  createdAt: normCreatedAt || (localMatch && localMatch.createdAt) || '',
-                  verifiedAt: normVerifiedAt || (localMatch && localMatch.verifiedAt) || '',
                   deleteRequested: resolvedDelReq,
-                  deleteReason: resolvedDelReq ? (normDelReason || (localMatch && localMatch.deleteReason) || '') : '',
+                  deleteReason: resolvedDelReq ? (p.deleteReason || (localMatch && localMatch.deleteReason) || '') : '',
                   deleteRequestedAt: resolvedDelReq ? (p.deleteRequestedAt || (localMatch && localMatch.deleteRequestedAt) || '') : '',
                   deleteRequestedBy: resolvedDelReq ? (p.deleteRequestedBy || (localMatch && localMatch.deleteRequestedBy) || '') : '',
                   jenjang: cleanJenjang,
-                  photoDataUrl: normPhotoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
-                  internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (normReg || normName)),
-                  regId: isVerifiedServer ? (normReg || (localMatch && localMatch.regId) || '') : ''
+                  photoDataUrl: p.photoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
+                  internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
+                  regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
                 };
 
                 const pendingPhoto = pendingPhotoUpdatesByKey.get(getParticipantSyncKey(mergedItem));
@@ -3362,36 +3216,36 @@ const ANONYMOUS_ANIMALS = [
                   mergedItem.photoDataUrl = localMatch.photoDataUrl;
                 }
 
-                const pendingVerif = pendingVerificationsByKey.get(getParticipantSyncKey(mergedItem));
-                if (pendingVerif && mergedItem.status !== 'Terverifikasi') {
-                  mergedItem.status = 'Terverifikasi';
-                  if (pendingVerif.regId) mergedItem.regId = pendingVerif.regId;
-                  if (pendingVerif.verifiedAt) mergedItem.verifiedAt = pendingVerif.verifiedAt;
+                const pendingDelReq = pendingDeleteReqUpdatesByKey.get(getParticipantSyncKey(mergedItem));
+                if (pendingDelReq && mergedItem.status !== 'Dihapus') {
+                  mergedItem.deleteRequested = Boolean(pendingDelReq.deleteRequested);
+                  mergedItem.deleteReason = pendingDelReq.deleteReason || '';
+                  mergedItem.deleteRequestedAt = pendingDelReq.deleteRequestedAt || '';
+                  mergedItem.deleteRequestedBy = pendingDelReq.deleteRequestedBy || '';
+                }
+
+                const syncKeyItem = getParticipantSyncKey(mergedItem);
+                const altNameKey = 'NAME:' + String(mergedItem.name || '').trim().toLowerCase() + '|UNIT:' + String(mergedItem.unit || '').trim().toLowerCase();
+                const pendingVerif = pendingVerificationsByKey.get(syncKeyItem) || pendingVerificationsByKey.get(altNameKey);
+                if (pendingVerif) {
+                  if (mergedItem.status === 'Terverifikasi') {
+                    if ((Date.now() - (pendingVerif.updatedAt || 0)) > 20000) {
+                      pendingVerificationsByKey.delete(syncKeyItem);
+                      pendingVerificationsByKey.delete(altNameKey);
+                    }
+                  } else {
+                    mergedItem.status = 'Terverifikasi';
+                    if (pendingVerif.regId) mergedItem.regId = pendingVerif.regId;
+                    if (pendingVerif.verifiedAt) mergedItem.verifiedAt = pendingVerif.verifiedAt;
+                  }
                 }
 
                 return mergedItem;
               });
 
-            const isRemovedFromServer = (lp) => {
-              if (!lp) return false;
-              const lName = String(lp.name || '').trim().toLowerCase();
-              const lUnit = String(lp.unit || '').trim().toLowerCase();
-              const lReg = String(lp.regId || '').trim().toLowerCase();
-              if (isMarkedDeletedInServer(lp)) return true;
-              const inServerActive = data.participants.some(sp => {
-                if (!sp || String(sp.status || '').trim().toLowerCase() === 'dihapus') return false;
-                const sReg = String(sp.regId || '').trim().toLowerCase();
-                const sName = String(sp.name || '').trim().toLowerCase();
-                const sUnit = String(sp.unit || '').trim().toLowerCase();
-                if (lReg && sReg && lReg === sReg) return true;
-                return Boolean(lName && sName && lName === sName && (!lUnit || !sUnit || lUnit === sUnit));
-              });
-              return !inServerActive;
-            };
-
             const pendingLocalEntries = prevParticipants.filter(lp => {
               if (!lp || lp.status === 'Dihapus') return false;
-              if (isRemovedFromServer(lp)) return false;
+              if (isMarkedDeletedInServer(lp)) return false;
               const alreadyInServer = activeList.some(sp =>
                 (sp.regId && lp.regId && String(sp.regId).trim() === String(lp.regId).trim()) ||
                 (String(sp.name || '').trim().toLowerCase() === String(lp.name || '').trim().toLowerCase() &&
@@ -3403,11 +3257,7 @@ const ANONYMOUS_ANIMALS = [
               return isLocalTemp || isMidVerification;
             });
 
-            const purgedLocalDeleted = prevParticipants
-              .filter(lp => lp && lp.status === 'Dihapus' && !isRemovedFromServer(lp))
-              .map(lp => ({ ...lp, status: 'Terverifikasi', deletedAt: '' }));
-
-            appState.participants = pendingLocalEntries.concat(activeList, deletedList, purgedLocalDeleted);
+            appState.participants = pendingLocalEntries.concat(activeList, deletedList);
           }
           saveState();
           refreshActiveViewsFromState();
@@ -3857,6 +3707,7 @@ const ANONYMOUS_ANIMALS = [
         return;
       }
 
+      // Sinkronkan daftar koordinator terbaru dari Google Sheet (Koordinator_DPD) jika belum ada di lokal
       let matched = appState.collectors.find(c => String(c.email || '').trim().toLowerCase() === email);
       if (!matched && getGasUrl()) {
         try {
@@ -3866,15 +3717,11 @@ const ANONYMOUS_ANIMALS = [
       }
 
       if (!matched) {
-        matched = ALL_JATENG_COLLECTORS.find(c => String(c.email || '').trim().toLowerCase() === email);
-      }
-
-      if (!matched) {
         showToast('Email pendaftar kolektif tidak terdaftar di sistem.', 'error');
         return;
       }
 
-      const expectedPass = String(matched.password !== undefined && matched.password !== null && String(matched.password).trim() !== '' ? matched.password : '123456').trim();
+      const expectedPass = String(matched.password || '123456').trim();
       if (pass !== expectedPass) {
         showToast('Kata sandi pendaftar kolektif tidak sesuai.', 'error');
         return;
@@ -4515,7 +4362,7 @@ const ANONYMOUS_ANIMALS = [
       collectorDeleteRequestIndex = null;
     }
 
-    function submitCollectorDeleteRequest(e) {
+    async function submitCollectorDeleteRequest(e) {
       e.preventDefault();
       const p = appState.participants[collectorDeleteRequestIndex];
       const col = appState.activeCollector;
@@ -4526,28 +4373,42 @@ const ANONYMOUS_ANIMALS = [
       }
       const requestedAt = new Date().toLocaleString('id-ID');
       const requestedBy = col.email || col.unit;
+      const syncKey = getParticipantSyncKey(p);
+      pendingDeleteReqUpdatesByKey.set(syncKey, {
+        deleteRequested: true,
+        deleteReason: reason,
+        deleteRequestedAt: requestedAt,
+        deleteRequestedBy: requestedBy,
+        updatedAt: Date.now()
+      });
       p.deleteRequested = true;
       p.deleteReason = reason;
       p.deleteRequestedAt = requestedAt;
       p.deleteRequestedBy = requestedBy;
       saveState();
-      if (typeof broadcastRealtimeStateUpdate === 'function') {
-        try { broadcastRealtimeStateUpdate(); } catch (e) {}
-      }
       closeCollectorDeleteRequestModal();
       renderCollectorWorkspace();
       showToast('Permohonan penghapusan berhasil dikirim kepada Administrator & Panitia.', 'success');
-      postToGas({
-        action: 'request_delete_participant',
-        internalId: p.internalId || '',
-        regId: p.regId || '',
-        name: p.name,
-        unit: p.unit,
-        deleteRequested: true,
-        deleteReason: reason,
-        deleteRequestedAt: requestedAt,
-        deleteRequestedBy: requestedBy
-      }).catch(() => {});
+      try {
+        const res = await postToGas({
+          action: 'request_delete_participant',
+          internalId: p.internalId || '',
+          regId: p.regId || '',
+          name: p.name,
+          unit: p.unit,
+          deleteRequested: true,
+          deleteReason: reason,
+          deleteRequestedAt: requestedAt,
+          deleteRequestedBy: requestedBy
+        });
+        if (res && (res.success || res.offline)) {
+          pendingDeleteReqUpdatesByKey.delete(syncKey);
+        } else {
+          setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+        }
+      } catch (err) {
+        setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+      }
     }
 
     async function submitAllCollectorSlots() {
@@ -5403,51 +5264,26 @@ const ANONYMOUS_ANIMALS = [
           const sheet = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(sheet);
           const imported = [];
-          const pickCol = (rowObj, candidateKeys) => {
-            if (!rowObj || typeof rowObj !== 'object') return '';
-            const normMap = {};
-            Object.keys(rowObj).forEach(k => {
-              const nk = String(k || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-              if (nk && !(nk in normMap)) normMap[nk] = rowObj[k];
-            });
-            for (const cand of candidateKeys) {
-              const nc = String(cand || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-              if (nc && normMap[nc] !== undefined && normMap[nc] !== null && String(normMap[nc]).trim() !== '') {
-                return String(normMap[nc]).trim();
-              }
-            }
-            return '';
-          };
-
           rows.forEach((r, idx) => {
-            const name = pickCol(r, ['Nama_Lengkap', 'Nama Lengkap', 'Nama', 'name']);
+            const name = String(r.Nama_Lengkap || r.Nama || '').trim();
             if (!name) return;
-            const komName = pickCol(r, ['Komisi', 'Nama_Komisi', 'Komisi Sidang', 'commissionName']);
+            const komName = String(r.Komisi || '').trim();
             const komObj = appState.commissions.find(k => k.name.toLowerCase() === komName.toLowerCase()) || appState.commissions[0];
-            const photoUrlVal = pickCol(r, ['Link_Foto_Diri', 'Link Foto Diri', 'Link_Foto', 'Link Foto', 'Link_Foto_Drive', 'Foto', 'photoUrl']);
-            const pdfUrlVal = pickCol(r, ['Link_Surat_Tugas_PDF', 'Link Surat Tugas PDF', 'Link_Surat_Tugas', 'Link Surat Tugas', 'Surat_Tugas', 'Surat Tugas', 'pdfUrl']);
-            const pdfNameVal = pickCol(r, ['Nama_File_PDF', 'Nama File PDF', 'pdfFileName']) || (pdfUrlVal ? 'Surat_Tugas.pdf' : '-');
-            const lvlVal = pickCol(r, ['Tingkat_Delegasi', 'Tingkat Delegasi', 'Tingkat', 'level']) || 'Daerah';
-            const jenjangRaw = pickCol(r, ['Jenjang_Anggota', 'Jenjang Anggota', 'Jenjang', 'jenjang']);
-
             const entry = {
               internalId: 'TMP-' + (Date.now() + idx) + '-' + Math.floor(Math.random() * 1000),
               regId: '',
               name,
-              gender: pickCol(r, ['Jenis_Kelamin', 'Jenis Kelamin', 'Gender', 'gender']) || 'Laki-laki',
-              jenjang: jenjangRaw || (lvlVal.toLowerCase() === 'wilayah' ? '' : 'Anggota Ahli'),
-              level: lvlVal,
-              unit: pickCol(r, ['Asal_DPD_Unit', 'Asal DPD Unit', 'Asal_DPD', 'Asal DPD', 'Unit', 'DPD', 'unit']) || 'DPD Kota Semarang',
+              gender: String(r.Jenis_Kelamin || 'Laki-laki'),
+              jenjang: String(r.Jenjang_Anggota || '').trim() || (String(r.Tingkat_Delegasi || 'Daerah').trim().toLowerCase() === 'wilayah' ? '' : 'Anggota Ahli'),
+              level: String(r.Tingkat_Delegasi || 'Daerah'),
+              unit: String(r.Asal_DPD_Unit || 'DPD Kota Semarang'),
               commissionId: komObj.id,
               commissionName: komObj.name,
               room: komObj.room || '',
-              bidang: pickCol(r, ['Bidang', 'bidang']) || 'DPD',
-              jabatan: pickCol(r, ['Jabatan', 'jabatan']) || 'Anggota',
-              phone: normalizeIndonesianPhoneInput(pickCol(r, ['No_HP', 'No HP', 'Nomor_HP_WA', 'Nomor HP WA', 'No_WA', 'HP', 'phone']) || ''),
-              email: pickCol(r, ['Email', 'Email_Peserta', 'Email Peserta', 'email']) || '',
-              photoUrl: photoUrlVal,
-              pdfUrl: pdfUrlVal,
-              pdfFileName: pdfNameVal,
+              bidang: String(r.Bidang || 'DPD'),
+              jabatan: String(r.Jabatan || 'Anggota'),
+              phone: normalizeIndonesianPhoneInput(r.No_HP || ''),
+              email: String(r.Email || ''),
               status: 'Ditinjau',
               statusPresensi: 'Belum Hadir',
               registeredBy: 'panitia@pksjateng.id',
@@ -5515,6 +5351,14 @@ const ANONYMOUS_ANIMALS = [
       refreshActiveViewsFromState();
       showToast(`Peserta ${p.name} terverifikasi! Nomor Registrasi diterbitkan: ${p.regId}`, 'success');
 
+      const nameIdentityKey = 'NAME:' + String(p.name || '').trim().toLowerCase() + '|UNIT:' + String(p.unit || '').trim().toLowerCase();
+      pendingVerificationsByKey.set(nameIdentityKey, {
+        regId: p.regId,
+        status: 'Terverifikasi',
+        verifiedAt: p.verifiedAt,
+        updatedAt: Date.now()
+      });
+
       try {
         const res = await postToGas({
           action: 'update_status',
@@ -5530,14 +5374,26 @@ const ANONYMOUS_ANIMALS = [
             p.regId = String(res.regId).trim();
             saveState();
           }
-          pendingVerificationsByKey.delete(syncKey);
+          setTimeout(() => {
+            pendingVerificationsByKey.delete(syncKey);
+            pendingVerificationsByKey.delete(nameIdentityKey);
+          }, 25000);
         } else if (res && !res.offline) {
-          setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
+          showToast('Gagal menyimpan status verifikasi ke Google Sheet: ' + (res.message || 'Respons tidak berhasil'), 'error');
+          setTimeout(() => {
+            pendingVerificationsByKey.delete(syncKey);
+            pendingVerificationsByKey.delete(nameIdentityKey);
+          }, 30000);
         } else {
           pendingVerificationsByKey.delete(syncKey);
+          pendingVerificationsByKey.delete(nameIdentityKey);
         }
       } catch (err) {
-        setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
+        showToast('Gangguan jaringan saat menyimpan verifikasi ke Google Sheet: ' + err.message, 'error');
+        setTimeout(() => {
+          pendingVerificationsByKey.delete(syncKey);
+          pendingVerificationsByKey.delete(nameIdentityKey);
+        }, 30000);
       }
     }
 
@@ -5587,6 +5443,18 @@ const ANONYMOUS_ANIMALS = [
 
       const startIdx = (panitiaVerifPage - 1) * limitVal;
       const pageItems = filtered.slice(startIdx, startIdx + limitVal);
+
+      const panPendingDelCount = appState.participants.filter(p => p && p.status !== 'Dihapus' && p.deleteRequested).length;
+      const panDelBanner = document.getElementById('panitia-delete-requests-banner');
+      if (panDelBanner) {
+        if (panPendingDelCount > 0) {
+          panDelBanner.classList.remove('hidden');
+          panDelBanner.innerHTML = `<span>⚠️ Terdapat <strong>${panPendingDelCount} permohonan penghapusan peserta</strong> dari pendaftar kolektif yang menunggu tindakan Panitia/Admin.</span><button type="button" onclick="document.getElementById('pan-filter-status').value='AJUAN_HAPUS'; panitiaVerifPage=1; renderPanitiaParticipants();" class="px-3 py-1 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-700">Lihat Ajuan Hapus</button>`;
+        } else {
+          panDelBanner.classList.add('hidden');
+          panDelBanner.innerHTML = '';
+        }
+      }
 
       const summaryEl = document.getElementById('pan-verifikasi-summary');
       if (summaryEl) {
@@ -7033,9 +6901,19 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
-    function rejectDeleteRequestByIndex(index) {
+    const pendingDeleteReqUpdatesByKey = new Map();
+
+    async function rejectDeleteRequestByIndex(index) {
       const p = appState.participants[index];
       if (!p) return;
+      const syncKey = getParticipantSyncKey(p);
+      pendingDeleteReqUpdatesByKey.set(syncKey, {
+        deleteRequested: false,
+        deleteReason: '',
+        deleteRequestedAt: '',
+        deleteRequestedBy: '',
+        updatedAt: Date.now()
+      });
       p.deleteRequested = false;
       p.deleteReason = '';
       p.deleteRequestedAt = '';
@@ -7049,6 +6927,22 @@ const ANONYMOUS_ANIMALS = [
       renderCollectorWorkspace();
       if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
       showToast(`Ajuan penghapusan untuk ${p.name} ditolak.`, 'info');
+      try {
+        const res = await postToGas({
+          action: 'reject_delete_request',
+          internalId: p.internalId || '',
+          regId: p.regId || '',
+          name: p.name,
+          unit: p.unit
+        });
+        if (res && (res.success || res.offline)) {
+          pendingDeleteReqUpdatesByKey.delete(syncKey);
+        } else {
+          setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+        }
+      } catch (err) {
+        setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
+      }
     }
 
     async function restoreDeletedParticipantByIndex(index) {
@@ -7155,12 +7049,22 @@ const ANONYMOUS_ANIMALS = [
       const startIdx = (adminParticipantsPage - 1) * limitVal;
       const pageItems = list.slice(startIdx, startIdx + limitVal);
 
-      const pendingDelCount = appState.participants.filter(item => item && item.status !== 'Dihapus' && item.deleteRequested).length;
+      const admPendingDelCount = appState.participants.filter(p => p && p.status !== 'Dihapus' && p.deleteRequested).length;
+      const admDelBanner = document.getElementById('admin-delete-requests-banner');
+      if (admDelBanner) {
+        if (admPendingDelCount > 0) {
+          admDelBanner.classList.remove('hidden');
+          admDelBanner.innerHTML = `<span>⚠️ Terdapat <strong>${admPendingDelCount} permohonan penghapusan peserta</strong> dari pendaftar kolektif yang menunggu persetujuan.</span><button type="button" onclick="document.getElementById('admin-participant-filter').value='AJUAN_HAPUS'; adminParticipantsPage=1; renderAdminParticipants();" class="px-3 py-1 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-700">Filter Ajuan Hapus</button>`;
+        } else {
+          admDelBanner.classList.add('hidden');
+          admDelBanner.innerHTML = '';
+        }
+      }
+
       if (summaryEl) {
-        const delInfo = pendingDelCount > 0 ? ` • ${pendingDelCount} Ajuan Hapus menunggu tindakan` : '';
         summaryEl.textContent = list.length
-          ? `Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${list.length} peserta${delInfo}`
-          : `Menampilkan 0 dari 0 peserta sesuai filter/pencarian${delInfo}.`;
+          ? `Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${list.length} peserta • Tinjau kelengkapan berkas delegasi & ajuan hapus.`
+          : 'Menampilkan 0 dari 0 peserta sesuai filter/pencarian.';
       }
 
       if (pagerEl) {
@@ -7234,29 +7138,12 @@ const ANONYMOUS_ANIMALS = [
         : `<div class="p-6 rounded-2xl bg-white border border-pks-warmBorder text-center text-xs text-pks-muted">Tidak ada data peserta pada filter ini.</div>`;
     }
 
-    function formatPhoneForCsvExport(rawPhone) {
-      const cleaned = normalizeIndonesianPhoneInput(rawPhone || '');
-      if (!cleaned) return '';
-      // Format Excel formula teks `="08..."` agar angka 0 di depan tidak dihilangkan saat dibuka di Excel
-      const safe = cleaned.replace(/"/g, '""');
-      return `="${safe}"`;
-    }
-
     function exportParticipantsCsv() {
-      const rows = [['No_Reg', 'Nama', 'Asal_Unit', 'Komisi', 'Bidang', 'Jabatan', 'Nomor_HP_WA', 'Status']];
+      const rows = [['No_Reg', 'Nama', 'Asal_Unit', 'Komisi', 'Bidang', 'Jabatan', 'Status']];
       appState.participants.filter(p => p.status !== 'Dihapus').forEach(p => {
-        rows.push([
-          p.status === 'Terverifikasi' ? p.regId : '',
-          p.name,
-          p.unit,
-          p.commissionName,
-          p.bidang,
-          p.jabatan,
-          formatPhoneForCsvExport(p.phone),
-          p.status
-        ]);
+        rows.push([p.status === 'Terverifikasi' ? p.regId : '', p.name, p.unit, p.commissionName, p.bidang, p.jabatan, p.status]);
       });
-      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -7621,7 +7508,7 @@ const ANONYMOUS_ANIMALS = [
         applyBrandingAndMateriVisibility();
         const admModal = document.getElementById('admin-modal');
         if (appState.isAdminLoggedIn && admModal && !admModal.classList.contains('hidden')) {
-          renderAdminParticipants();
+          if (appState.activeAdminTab === 1) renderAdminParticipants();
         }
         showToast('Logo berhasil diperbarui.', 'success');
       };
@@ -8482,6 +8369,8 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
+    const drivePhotoBase64Cache = {};
+
     async function inlineDrivePhotosForPrintStage(stageEl) {
       const gasUrl = getGasUrl();
       if (!stageEl || !gasUrl) return;
@@ -8556,8 +8445,14 @@ const ANONYMOUS_ANIMALS = [
       await markChosenB3CardsAsPrinted(idsList);
     }
 
-    const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
-    let lastActivityTimestamp = Date.now();
+    const INACTIVITY_TIMEOUT_MS = 12 * 60 * 60 * 1000;
+    const SESSION_ACTIVITY_KEY = 'rakerwil_pks_jateng_2026_last_activity';
+    let lastActivityTimestamp = Number(localStorage.getItem(SESSION_ACTIVITY_KEY) || 0) || Date.now();
+
+    function getSharedLastActivityTimestamp() {
+      const stored = Number(localStorage.getItem(SESSION_ACTIVITY_KEY) || 0);
+      return Math.max(lastActivityTimestamp, stored);
+    }
 
     function hasAnyActiveSession() {
       return Boolean(appState.activeCollector || appState.isPanitiaLoggedIn || appState.isAdminLoggedIn);
@@ -8565,6 +8460,7 @@ const ANONYMOUS_ANIMALS = [
 
     function performAutoLogoutDueToInactivity() {
       if (!hasAnyActiveSession()) return;
+      if (Date.now() - getSharedLastActivityTimestamp() < INACTIVITY_TIMEOUT_MS) return;
       let loggedOutAny = false;
       if (appState.activeCollector) {
         appState.activeCollector = null;
@@ -8607,30 +8503,36 @@ const ANONYMOUS_ANIMALS = [
         renderCollectorWorkspace();
         renderPanitiaWorkspace();
         updateAdminModalView();
-        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.', 'info');
+        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 12 jam.', 'info');
       }
     }
 
     function touchSessionActivity() {
-      lastActivityTimestamp = Date.now();
+      const now = Date.now();
+      lastActivityTimestamp = now;
+      try {
+        localStorage.setItem(SESSION_ACTIVITY_KEY, String(now));
+      } catch (e) {}
     }
 
     function startInactivityAutoLogoutMonitor() {
-      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(evtName => {
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click', 'focus'].forEach(evtName => {
         window.addEventListener(evtName, touchSessionActivity, { passive: true });
       });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && hasAnyActiveSession()) {
-          if (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS) {
+          if (Date.now() - getSharedLastActivityTimestamp() >= INACTIVITY_TIMEOUT_MS) {
             performAutoLogoutDueToInactivity();
+          } else {
+            touchSessionActivity();
           }
         }
       });
       setInterval(() => {
-        if (hasAnyActiveSession() && (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS)) {
+        if (hasAnyActiveSession() && (Date.now() - getSharedLastActivityTimestamp() >= INACTIVITY_TIMEOUT_MS)) {
           performAutoLogoutDueToInactivity();
         }
-      }, 15000);
+      }, 60000);
     }
 
     const PORTAL_CHANNEL_NAME = 'rakerwil_pks_jateng_2026_realtime_v1';
@@ -8686,7 +8588,7 @@ const ANONYMOUS_ANIMALS = [
           renderPanitiaWorkspace();
           if (appState.isPanitiaLoggedIn) {
             if (appState.activePanitiaTab === 'input') renderPanitiaInputHistory();
-            renderPanitiaParticipants();
+            if (appState.activePanitiaTab === 'verifikasi') renderPanitiaParticipants();
             if (appState.activePanitiaTab === 'presensi') renderPanitiaManualAttendanceList();
             if (appState.activePanitiaTab === 'riwayat') renderPanitiaHistory();
             if (appState.activePanitiaTab === 'rekap' && typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
@@ -8726,7 +8628,13 @@ const ANONYMOUS_ANIMALS = [
           portalBroadcastChannel = new BroadcastChannel(PORTAL_CHANNEL_NAME);
           portalBroadcastChannel.onmessage = (ev) => {
             if (!ev || !ev.data || ev.data.type !== 'state_updated') return;
+            const prevCol = appState.activeCollector;
+            const prevPan = appState.isPanitiaLoggedIn;
+            const prevAdm = appState.isAdminLoggedIn;
             loadState();
+            if (!appState.activeCollector && prevCol) appState.activeCollector = prevCol;
+            if (!appState.isPanitiaLoggedIn && prevPan) appState.isPanitiaLoggedIn = prevPan;
+            if (!appState.isAdminLoggedIn && prevAdm) appState.isAdminLoggedIn = prevAdm;
             refreshActiveViewsFromState();
           };
         }
@@ -8734,7 +8642,13 @@ const ANONYMOUS_ANIMALS = [
 
       window.addEventListener('storage', (ev) => {
         if (ev && ev.key === STORAGE_KEY) {
+          const prevCol = appState.activeCollector;
+          const prevPan = appState.isPanitiaLoggedIn;
+          const prevAdm = appState.isAdminLoggedIn;
           loadState();
+          if (!appState.activeCollector && prevCol) appState.activeCollector = prevCol;
+          if (!appState.isPanitiaLoggedIn && prevPan) appState.isPanitiaLoggedIn = prevPan;
+          if (!appState.isAdminLoggedIn && prevAdm) appState.isAdminLoggedIn = prevAdm;
           refreshActiveViewsFromState();
         }
       });
@@ -8772,47 +8686,20 @@ const ANONYMOUS_ANIMALS = [
     };
 
     window.onload = function () {
-      try {
-        loadState();
-      } catch (e) {
-        console.warn('loadState warning:', e);
-      }
-      try {
-        if (typeof setupRealtimeSyncListeners === 'function') setupRealtimeSyncListeners();
-      } catch (e) {}
-      try {
-        if (typeof touchSessionActivity === 'function') touchSessionActivity();
-      } catch (e) {}
-      try {
-        if (typeof startInactivityAutoLogoutMonitor === 'function') startInactivityAutoLogoutMonitor();
-      } catch (e) {}
-      try {
-        applyBrandingAndMateriVisibility();
-      } catch (e) {}
-      try {
-        switchPage(appState.activePage || 'beranda');
-      } catch (e) {
-        document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
-        const b = document.getElementById('page-beranda');
-        if (b) b.classList.remove('hidden');
-      }
-      try {
-        closeBerandaDetailPanel();
-      } catch (e) {}
-      try {
-        startCountdownTimer();
-      } catch (e) {}
-      try {
-        if (typeof lastRealtimePollAt !== 'undefined') lastRealtimePollAt = Date.now();
-        syncAllDataFromGoogleSheet(false);
-      } catch (e) {}
+      loadState();
+      setupRealtimeSyncListeners();
+      touchSessionActivity();
+      startInactivityAutoLogoutMonitor();
+      applyBrandingAndMateriVisibility();
+      switchPage(appState.activePage || 'beranda');
+      closeBerandaDetailPanel();
+      startCountdownTimer();
+      lastRealtimePollAt = Date.now();
+      syncAllDataFromGoogleSheet(false);
       setInterval(() => {
-        try {
-          if (document.hidden) return;
-          if (typeof isUserActivelyEditingOrViewingModal === 'function' && isUserActivelyEditingOrViewingModal()) return;
-          if (typeof lastRealtimePollAt !== 'undefined') lastRealtimePollAt = Date.now();
-          syncAllDataFromGoogleSheet(false);
-        } catch (e) {}
+        if (document.hidden || isUserActivelyEditingOrViewingModal()) return;
+        lastRealtimePollAt = Date.now();
+        syncAllDataFromGoogleSheet(false);
       }, 20000);
     };
   </script>
