@@ -3166,7 +3166,7 @@ const ANONYMOUS_ANIMALS = [
             };
 
             const activeList = data.participants
-              .filter(p => p && String(p.name || '').trim() && !isMarkedDeletedInServer(p))
+              .filter(p => p && String(p.name || '').trim() && String(p.status || '').trim().toLowerCase() !== 'dihapus' && !isMarkedDeletedInServer(p))
               .map((p, i) => {
                 const rawJenjang = String(p.jenjang || '').trim();
                 const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
@@ -3224,9 +3224,26 @@ const ANONYMOUS_ANIMALS = [
                 return mergedItem;
               });
 
+            const isRemovedFromServer = (lp) => {
+              if (!lp) return false;
+              const lName = String(lp.name || '').trim().toLowerCase();
+              const lUnit = String(lp.unit || '').trim().toLowerCase();
+              const lReg = String(lp.regId || '').trim().toLowerCase();
+              if (isMarkedDeletedInServer(lp)) return true;
+              const inServerActive = data.participants.some(sp => {
+                if (!sp || String(sp.status || '').trim().toLowerCase() === 'dihapus') return false;
+                const sReg = String(sp.regId || '').trim().toLowerCase();
+                const sName = String(sp.name || '').trim().toLowerCase();
+                const sUnit = String(sp.unit || '').trim().toLowerCase();
+                if (lReg && sReg && lReg === sReg) return true;
+                return Boolean(lName && sName && lName === sName && (!lUnit || !sUnit || lUnit === sUnit));
+              });
+              return !inServerActive;
+            };
+
             const pendingLocalEntries = prevParticipants.filter(lp => {
               if (!lp || lp.status === 'Dihapus') return false;
-              if (isMarkedDeletedInServer(lp)) return false;
+              if (isRemovedFromServer(lp)) return false;
               const alreadyInServer = activeList.some(sp =>
                 (sp.regId && lp.regId && String(sp.regId).trim() === String(lp.regId).trim()) ||
                 (String(sp.name || '').trim().toLowerCase() === String(lp.name || '').trim().toLowerCase() &&
@@ -3238,7 +3255,11 @@ const ANONYMOUS_ANIMALS = [
               return isLocalTemp || isMidVerification;
             });
 
-            appState.participants = pendingLocalEntries.concat(activeList, deletedList);
+            const purgedLocalDeleted = prevParticipants
+              .filter(lp => lp && lp.status === 'Dihapus' && !isRemovedFromServer(lp))
+              .map(lp => ({ ...lp, status: 'Terverifikasi', deletedAt: '' }));
+
+            appState.participants = pendingLocalEntries.concat(activeList, deletedList, purgedLocalDeleted);
           }
           saveState();
           refreshActiveViewsFromState();
@@ -7062,12 +7083,29 @@ const ANONYMOUS_ANIMALS = [
         : `<div class="p-6 rounded-2xl bg-white border border-pks-warmBorder text-center text-xs text-pks-muted">Tidak ada data peserta pada filter ini.</div>`;
     }
 
+    function formatPhoneForCsvExport(rawPhone) {
+      const cleaned = normalizeIndonesianPhoneInput(rawPhone || '');
+      if (!cleaned) return '';
+      // Format Excel formula teks `="08..."` agar angka 0 di depan tidak dihilangkan saat dibuka di Excel
+      const safe = cleaned.replace(/"/g, '""');
+      return `="${safe}"`;
+    }
+
     function exportParticipantsCsv() {
-      const rows = [['No_Reg', 'Nama', 'Asal_Unit', 'Komisi', 'Bidang', 'Jabatan', 'Status']];
+      const rows = [['No_Reg', 'Nama', 'Asal_Unit', 'Komisi', 'Bidang', 'Jabatan', 'Nomor_HP_WA', 'Status']];
       appState.participants.filter(p => p.status !== 'Dihapus').forEach(p => {
-        rows.push([p.status === 'Terverifikasi' ? p.regId : '', p.name, p.unit, p.commissionName, p.bidang, p.jabatan, p.status]);
+        rows.push([
+          p.status === 'Terverifikasi' ? p.regId : '',
+          p.name,
+          p.unit,
+          p.commissionName,
+          p.bidang,
+          p.jabatan,
+          formatPhoneForCsvExport(p.phone),
+          p.status
+        ]);
       });
-      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
