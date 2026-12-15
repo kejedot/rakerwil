@@ -2303,7 +2303,7 @@ const ANONYMOUS_ANIMALS = [
     function extractGoogleDriveFileId(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str || str.startsWith('data:')) return '';
-      const byPath = str.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+      const byPath = str.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
       if (byPath && byPath[1]) return byPath[1];
       const byParam = str.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
       if (byParam && byParam[1]) return byParam[1];
@@ -3165,41 +3165,115 @@ const ANONYMOUS_ANIMALS = [
               });
             };
 
+            const pickField = (obj, keys) => {
+              if (!obj || typeof obj !== 'object') return '';
+              const norm = {};
+              Object.keys(obj).forEach(k => {
+                const nk = String(k || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                if (nk && !(nk in norm)) norm[nk] = obj[k];
+              });
+              for (let kIdx = 0; kIdx < keys.length; kIdx++) {
+                const cand = String(keys[kIdx] || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                if (cand && norm[cand] !== undefined && norm[cand] !== null && String(norm[cand]).trim() !== '') {
+                  return String(norm[cand]).trim();
+                }
+              }
+              return '';
+            };
+
             const activeList = data.participants
-              .filter(p => p && String(p.name || '').trim() && String(p.status || '').trim().toLowerCase() !== 'dihapus' && !isMarkedDeletedInServer(p))
+              .filter(p => {
+                if (!p) return false;
+                const nm = pickField(p, ['name', 'Nama_Lengkap', 'Nama Lengkap', 'Nama']);
+                const st = pickField(p, ['status', 'Status_Verifikasi', 'Status Verifikasi']).toLowerCase();
+                return Boolean(nm) && st !== 'dihapus' && !isMarkedDeletedInServer(p);
+              })
               .map((p, i) => {
-                const rawJenjang = String(p.jenjang || '').trim();
-                const isWilayahItem = String(p.level || '').trim().toLowerCase() === 'wilayah';
-                let cleanJenjang = rawJenjang;
-                if (rawJenjang.toLowerCase() === 'anggota pelopor') {
+                const normName = pickField(p, ['name', 'Nama_Lengkap', 'Nama Lengkap', 'Nama']);
+                const normUnit = pickField(p, ['unit', 'Asal_DPD_Unit', 'Asal DPD Unit', 'Asal_DPD', 'DPD']);
+                const normReg = pickField(p, ['regId', 'No_Registrasi', 'No Registrasi', 'No_Reg']);
+                const normStatusRaw = pickField(p, ['status', 'Status_Verifikasi', 'Status Verifikasi']);
+                const normStatusLower = normStatusRaw.toLowerCase();
+                const isVerifiedServer = normStatusLower === 'terverifikasi' || normStatusLower === 'verified' || Boolean(normReg);
+                const normStatus = isVerifiedServer ? 'Terverifikasi' : (normStatusRaw || 'Ditinjau');
+
+                const normPhotoUrl = pickField(p, ['photoUrl', 'Link_Foto_Drive', 'Link Foto Drive', 'Link_Foto_Diri', 'Link Foto Diri', 'Link_Foto', 'Foto']);
+                const normPdfUrl = pickField(p, ['pdfUrl', 'Link_Surat_Tugas_PDF', 'Link Surat Tugas PDF', 'Link_Surat_Tugas', 'Surat_Tugas']);
+                const normPdfName = pickField(p, ['pdfFileName', 'Nama_File_PDF', 'Nama File PDF']);
+                const normGender = pickField(p, ['gender', 'Jenis_Kelamin', 'Jenis Kelamin']);
+                const normJenjangRaw = pickField(p, ['jenjang', 'Jenjang_Anggota', 'Jenjang Anggota']);
+                const normLevel = pickField(p, ['level', 'Tingkat_Delegasi', 'Tingkat Delegasi', 'Tingkat']) || 'Daerah';
+                const normCommId = pickField(p, ['commissionId', 'ID_Komisi', 'ID Komisi']);
+                const normCommName = pickField(p, ['commissionName', 'Nama_Komisi', 'Nama Komisi', 'Komisi']);
+                const normRoom = pickField(p, ['room', 'Ruangan_Sidang', 'Ruangan Sidang', 'Ruangan']);
+                const normBidang = pickField(p, ['bidang', 'Bidang']);
+                const normJabatan = pickField(p, ['jabatan', 'Jabatan']);
+                const normPhone = pickField(p, ['phone', 'Nomor_HP_WA', 'Nomor HP WA', 'No_HP', 'No HP']);
+                const normEmail = pickField(p, ['email', 'Email_Peserta', 'Email Peserta']);
+                const normPresensi = pickField(p, ['statusPresensi', 'Status_Presensi', 'Status Presensi']) || 'Belum Hadir';
+                const normRegBy = pickField(p, ['registeredBy', 'Didaftarkan_Oleh', 'Didaftarkan Oleh']);
+                const normCreatedAt = pickField(p, ['createdAt', 'Waktu_Daftar', 'Waktu Daftar']);
+                const normVerifiedAt = pickField(p, ['verifiedAt', 'Waktu_Verifikasi', 'Waktu Verifikasi']);
+                const normDelReason = pickField(p, ['deleteReason', 'Alasan_Hapus', 'Alasan Hapus']);
+                const normAjuanHapus = pickField(p, ['deleteRequested', 'Ajuan_Hapus', 'Ajuan Hapus']);
+
+                const isWilayahItem = normLevel.toLowerCase() === 'wilayah';
+                let cleanJenjang = normJenjangRaw;
+                if (cleanJenjang.toLowerCase() === 'anggota pelopor') {
                   cleanJenjang = isWilayahItem ? '' : 'Anggota Ahli';
                 }
+
                 const localMatch = prevParticipants.find(lp =>
                   lp && lp.status !== 'Dihapus' && (
-                    (p.regId && lp.regId && String(lp.regId).trim() === String(p.regId).trim()) ||
-                    (String(lp.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase() &&
-                     String(lp.unit || '').trim().toLowerCase() === String(p.unit || '').trim().toLowerCase())
+                    (normReg && lp.regId && String(lp.regId).trim() === normReg) ||
+                    (normName && String(lp.name || '').trim().toLowerCase() === normName.toLowerCase() &&
+                     (!normUnit || String(lp.unit || '').trim().toLowerCase() === normUnit.toLowerCase()))
                   )
                 );
 
-                const serverHasDelReq = p.deleteRequested === true || String(p.deleteRequested || '').toLowerCase() === 'true';
-                const serverExplicitlyClearedDelReq = p.deleteRequested === false || String(p.deleteRequested || '').toLowerCase() === 'false';
-                const localHasDelReq = Boolean(localMatch && localMatch.deleteRequested && p.status !== 'Dihapus');
-                const resolvedDelReq = p.status === 'Dihapus'
+                const serverHasDelReq = p.deleteRequested === true ||
+                  String(normAjuanHapus || '').toLowerCase() === 'true' ||
+                  String(normAjuanHapus || '').toLowerCase() === 'menunggu' ||
+                  String(normAjuanHapus || '').toLowerCase() === 'ya';
+                const serverExplicitlyClearedDelReq = p.deleteRequested === false ||
+                  String(normAjuanHapus || '').toLowerCase() === 'false' ||
+                  String(normAjuanHapus || '').trim() === '-' ||
+                  String(normAjuanHapus || '').trim() === '';
+                const localHasDelReq = Boolean(localMatch && localMatch.deleteRequested && normStatus !== 'Dihapus');
+                const resolvedDelReq = normStatus === 'Dihapus'
                   ? false
                   : (serverHasDelReq ? true : (serverExplicitlyClearedDelReq ? false : localHasDelReq));
 
                 const mergedItem = {
                   ...(localMatch || {}),
                   ...p,
+                  name: normName || (localMatch && localMatch.name) || '',
+                  unit: normUnit || (localMatch && localMatch.unit) || '',
+                  gender: normGender || (localMatch && localMatch.gender) || '',
+                  level: normLevel,
+                  commissionId: normCommId || (localMatch && localMatch.commissionId) || '',
+                  commissionName: normCommName || (localMatch && localMatch.commissionName) || '',
+                  room: normRoom || (localMatch && localMatch.room) || '',
+                  bidang: normBidang || (localMatch && localMatch.bidang) || '',
+                  jabatan: normJabatan || (localMatch && localMatch.jabatan) || '',
+                  phone: normPhone || (localMatch && localMatch.phone) || '',
+                  email: normEmail || (localMatch && localMatch.email) || '',
+                  photoUrl: normPhotoUrl || (localMatch && localMatch.photoUrl) || '',
+                  pdfUrl: normPdfUrl || (localMatch && localMatch.pdfUrl) || '',
+                  pdfFileName: normPdfName || (localMatch && localMatch.pdfFileName) || '-',
+                  status: normStatus,
+                  statusPresensi: normPresensi,
+                  registeredBy: normRegBy || (localMatch && localMatch.registeredBy) || '',
+                  createdAt: normCreatedAt || (localMatch && localMatch.createdAt) || '',
+                  verifiedAt: normVerifiedAt || (localMatch && localMatch.verifiedAt) || '',
                   deleteRequested: resolvedDelReq,
-                  deleteReason: resolvedDelReq ? (p.deleteReason || (localMatch && localMatch.deleteReason) || '') : '',
+                  deleteReason: resolvedDelReq ? (normDelReason || (localMatch && localMatch.deleteReason) || '') : '',
                   deleteRequestedAt: resolvedDelReq ? (p.deleteRequestedAt || (localMatch && localMatch.deleteRequestedAt) || '') : '',
                   deleteRequestedBy: resolvedDelReq ? (p.deleteRequestedBy || (localMatch && localMatch.deleteRequestedBy) || '') : '',
                   jenjang: cleanJenjang,
-                  photoDataUrl: p.photoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
-                  internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (p.regId || p.name)),
-                  regId: p.status === 'Terverifikasi' ? (p.regId || '') : ''
+                  photoDataUrl: normPhotoUrl ? '' : ((localMatch && localMatch.photoDataUrl) || ''),
+                  internalId: (localMatch && localMatch.internalId) || p.internalId || ('SYNC-' + i + '-' + (normReg || normName)),
+                  regId: isVerifiedServer ? (normReg || (localMatch && localMatch.regId) || '') : ''
                 };
 
                 const pendingPhoto = pendingPhotoUpdatesByKey.get(getParticipantSyncKey(mergedItem));
