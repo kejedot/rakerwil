@@ -2300,9 +2300,13 @@ const ANONYMOUS_ANIMALS = [
       return resolveParticipantPhotoUrl(raw, p);
     }
 
+    const drivePhotoBase64Cache = {};
+
     function extractGoogleDriveFileId(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str || str.startsWith('data:')) return '';
+      // Jika link berupa folder Drive (/folders/<id>), bukan file gambar
+      if (/\/folders\//i.test(str)) return '';
       const byPath = str.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
       if (byPath && byPath[1]) return byPath[1];
       const byParam = str.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
@@ -2318,7 +2322,7 @@ const ANONYMOUS_ANIMALS = [
       if (str.startsWith('data:')) return str;
       const driveId = extractGoogleDriveFileId(str);
       if (driveId) {
-        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`;
+        return `https://lh3.googleusercontent.com/d/${driveId}=w600`;
       }
       if (/^https?:\/\//i.test(str)) return str;
       return getDefaultParticipantAvatar(fallbackParticipant || 'Peserta');
@@ -2328,10 +2332,11 @@ const ANONYMOUS_ANIMALS = [
       if (!imgEl) return;
       const stage = Number(imgEl.dataset.fallbackStage || 0);
       const currentSrc = imgEl.getAttribute('src') || '';
-      const driveId = extractGoogleDriveFileId(currentSrc);
+      const rawAttr = imgEl.dataset.rawPhotoUrl || currentSrc;
+      const driveId = extractGoogleDriveFileId(rawAttr) || extractGoogleDriveFileId(currentSrc);
       if (driveId && stage === 0) {
         imgEl.dataset.fallbackStage = '1';
-        imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}=w600`;
+        imgEl.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`;
         return;
       }
       if (driveId && stage === 1) {
@@ -2339,8 +2344,43 @@ const ANONYMOUS_ANIMALS = [
         imgEl.src = `https://drive.google.com/uc?export=view&id=${driveId}`;
         return;
       }
+      if (driveId && stage === 2) {
+        imgEl.dataset.fallbackStage = '3';
+        imgEl.src = `https://drive.google.com/uc?export=download&id=${driveId}`;
+        return;
+      }
       imgEl.onerror = null;
       imgEl.src = getDefaultParticipantAvatar(imgEl.dataset.fallbackSeed || imgEl.getAttribute('alt') || 'Peserta');
+    }
+
+    async function inlineDrivePhotosForPrintStage(stageEl) {
+      if (!stageEl) return;
+      const imgs = Array.from(stageEl.querySelectorAll('img'));
+      await Promise.all(imgs.map(async img => {
+        const src = String(img.getAttribute('src') || '').trim();
+        if (!src || src.startsWith('data:') || src.startsWith('blob:')) return;
+        const driveId = extractGoogleDriveFileId(src);
+        if (driveId && drivePhotoBase64Cache[driveId]) {
+          img.src = drivePhotoBase64Cache[driveId];
+          return;
+        }
+        try {
+          const resp = await fetch(src, { mode: 'cors' });
+          if (!resp.ok) return;
+          const blob = await resp.blob();
+          if (!blob || !blob.type.startsWith('image/')) return;
+          const dataUrl = await new Promise(resolve => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = () => resolve('');
+            r.readAsDataURL(blob);
+          });
+          if (dataUrl) {
+            if (driveId) drivePhotoBase64Cache[driveId] = dataUrl;
+            img.src = dataUrl;
+          }
+        } catch (e) {}
+      }));
     }
 
     function isJenjangVisibleOnCard() {
