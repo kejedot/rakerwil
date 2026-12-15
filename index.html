@@ -8445,8 +8445,6 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
-    const drivePhotoBase64Cache = {};
-
     async function inlineDrivePhotosForPrintStage(stageEl) {
       const gasUrl = getGasUrl();
       if (!stageEl || !gasUrl) return;
@@ -8737,20 +8735,47 @@ const ANONYMOUS_ANIMALS = [
     };
 
     window.onload = function () {
-      loadState();
-      setupRealtimeSyncListeners();
-      touchSessionActivity();
-      startInactivityAutoLogoutMonitor();
-      applyBrandingAndMateriVisibility();
-      switchPage(appState.activePage || 'beranda');
-      closeBerandaDetailPanel();
-      startCountdownTimer();
-      lastRealtimePollAt = Date.now();
-      syncAllDataFromGoogleSheet(false);
-      setInterval(() => {
-        if (document.hidden || isUserActivelyEditingOrViewingModal()) return;
-        lastRealtimePollAt = Date.now();
+      try {
+        loadState();
+      } catch (e) {
+        console.warn('loadState warning:', e);
+      }
+      try {
+        if (typeof setupRealtimeSyncListeners === 'function') setupRealtimeSyncListeners();
+      } catch (e) {}
+      try {
+        if (typeof touchSessionActivity === 'function') touchSessionActivity();
+      } catch (e) {}
+      try {
+        if (typeof startInactivityAutoLogoutMonitor === 'function') startInactivityAutoLogoutMonitor();
+      } catch (e) {}
+      try {
+        applyBrandingAndMateriVisibility();
+      } catch (e) {}
+      try {
+        switchPage(appState.activePage || 'beranda');
+      } catch (e) {
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+        const b = document.getElementById('page-beranda');
+        if (b) b.classList.remove('hidden');
+      }
+      try {
+        closeBerandaDetailPanel();
+      } catch (e) {}
+      try {
+        startCountdownTimer();
+      } catch (e) {}
+      try {
+        if (typeof lastRealtimePollAt !== 'undefined') lastRealtimePollAt = Date.now();
         syncAllDataFromGoogleSheet(false);
+      } catch (e) {}
+      setInterval(() => {
+        try {
+          if (document.hidden) return;
+          if (typeof isUserActivelyEditingOrViewingModal === 'function' && isUserActivelyEditingOrViewingModal()) return;
+          if (typeof lastRealtimePollAt !== 'undefined') lastRealtimePollAt = Date.now();
+          syncAllDataFromGoogleSheet(false);
+        } catch (e) {}
       }, 20000);
     };
   </script>
