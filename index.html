@@ -2305,7 +2305,6 @@ const ANONYMOUS_ANIMALS = [
     function extractGoogleDriveFileId(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str || str.startsWith('data:')) return '';
-      // Jika link berupa folder Drive (/folders/<id>), bukan file gambar
       if (/\/folders\//i.test(str)) return '';
       const byPath = str.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
       if (byPath && byPath[1]) return byPath[1];
@@ -2313,6 +2312,8 @@ const ANONYMOUS_ANIMALS = [
       if (byParam && byParam[1]) return byParam[1];
       const byLh3 = str.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
       if (byLh3 && byLh3[1]) return byLh3[1];
+      const byGenericId = str.match(/\bid=([a-zA-Z0-9_-]{10,})/);
+      if (byGenericId && byGenericId[1]) return byGenericId[1];
       return '';
     }
 
@@ -3121,7 +3122,35 @@ const ANONYMOUS_ANIMALS = [
           if (Array.isArray(data.rundown) && data.rundown.length) appState.rundown = data.rundown;
           if (Array.isArray(data.collectors) && data.collectors.length) {
             const prevCollectors = Array.isArray(appState.collectors) ? appState.collectors : [];
-            appState.collectors = data.collectors.map(remoteCol => {
+            const pickColField = (obj, keys) => {
+              if (!obj || typeof obj !== 'object') return '';
+              const norm = {};
+              Object.keys(obj).forEach(k => {
+                const nk = String(k || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                if (nk && !(nk in norm)) norm[nk] = obj[k];
+              });
+              for (let kIdx = 0; kIdx < keys.length; kIdx++) {
+                const cand = String(keys[kIdx] || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                if (cand && norm[cand] !== undefined && norm[cand] !== null && String(norm[cand]).trim() !== '') {
+                  return String(norm[cand]).trim();
+                }
+              }
+              return '';
+            };
+            appState.collectors = data.collectors.map(rawRemoteCol => {
+              const rUnit = pickColField(rawRemoteCol, ['unit', 'Asal_DPD_Unit', 'Asal DPD Unit', 'Nama_DPD', 'Nama DPD', 'DPD', 'Unit']);
+              const rEmail = pickColField(rawRemoteCol, ['email', 'Email_Koordinator', 'Email Koordinator', 'Email']);
+              const rLevel = pickColField(rawRemoteCol, ['level', 'Tingkat', 'Level']) || 'Daerah';
+              const rPass = pickColField(rawRemoteCol, ['password', 'Kata_Sandi', 'Kata Sandi', 'Pass']);
+              const rLastLogin = pickColField(rawRemoteCol, ['lastLoginAt', 'Login_Terakhir', 'Login Terakhir']);
+              const remoteCol = {
+                ...rawRemoteCol,
+                unit: rUnit,
+                email: rEmail,
+                level: rLevel,
+                password: rPass,
+                lastLoginAt: rLastLogin
+              };
               const localMatch = prevCollectors.find(lc =>
                 (remoteCol.email && lc.email && String(lc.email).toLowerCase() === String(remoteCol.email).toLowerCase()) ||
                 (remoteCol.unit && lc.unit && String(lc.unit).toLowerCase() === String(remoteCol.unit).toLowerCase())
@@ -3145,9 +3174,14 @@ const ANONYMOUS_ANIMALS = [
                 hasCustom = true;
               }
 
+              const resolvedPass = String(remoteCol.password || (localMatch && localMatch.password) || '123456').trim();
               return {
                 ...(localMatch || {}),
                 ...remoteCol,
+                unit: remoteCol.unit || (localMatch && localMatch.unit) || '',
+                email: remoteCol.email || (localMatch && localMatch.email) || '',
+                level: remoteCol.level || (localMatch && localMatch.level) || 'Daerah',
+                password: resolvedPass,
                 hasCustomQuotas: hasCustom,
                 commissionQuotas: finalQuotas
               };
@@ -3823,7 +3857,6 @@ const ANONYMOUS_ANIMALS = [
         return;
       }
 
-      // Sinkronkan daftar koordinator terbaru dari Google Sheet (Koordinator_DPD) jika belum ada di lokal
       let matched = appState.collectors.find(c => String(c.email || '').trim().toLowerCase() === email);
       if (!matched && getGasUrl()) {
         try {
@@ -3833,11 +3866,15 @@ const ANONYMOUS_ANIMALS = [
       }
 
       if (!matched) {
+        matched = ALL_JATENG_COLLECTORS.find(c => String(c.email || '').trim().toLowerCase() === email);
+      }
+
+      if (!matched) {
         showToast('Email pendaftar kolektif tidak terdaftar di sistem.', 'error');
         return;
       }
 
-      const expectedPass = String(matched.password || '123456').trim();
+      const expectedPass = String(matched.password !== undefined && matched.password !== null && String(matched.password).trim() !== '' ? matched.password : '123456').trim();
       if (pass !== expectedPass) {
         showToast('Kata sandi pendaftar kolektif tidak sesuai.', 'error');
         return;
