@@ -895,7 +895,6 @@
 
         <!-- Tab Panitia 3: Daftar & Verifikasi -->
         <div id="panitia-tab-verifikasi" class="panitia-tab-panel hidden bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-4">
-          <div id="panitia-delete-requests-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"></div>
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-pks-darkMaroon">Daftar &amp; Verifikasi Peserta</h3>
@@ -1354,7 +1353,6 @@
         <div class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           <!-- TAB 1: VERIFIKASI & AJUAN HAPUS (GB3) -->
           <div id="admin-tab-panel-1" class="admin-tab-panel space-y-4">
-            <div id="admin-delete-requests-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="text-lg sm:text-xl font-extrabold text-pks-darkMaroon">Daftar Seluruh Peserta &amp; Ajuan Hapus</h4>
@@ -3216,28 +3214,11 @@ const ANONYMOUS_ANIMALS = [
                   mergedItem.photoDataUrl = localMatch.photoDataUrl;
                 }
 
-                const pendingDelReq = pendingDeleteReqUpdatesByKey.get(getParticipantSyncKey(mergedItem));
-                if (pendingDelReq && mergedItem.status !== 'Dihapus') {
-                  mergedItem.deleteRequested = Boolean(pendingDelReq.deleteRequested);
-                  mergedItem.deleteReason = pendingDelReq.deleteReason || '';
-                  mergedItem.deleteRequestedAt = pendingDelReq.deleteRequestedAt || '';
-                  mergedItem.deleteRequestedBy = pendingDelReq.deleteRequestedBy || '';
-                }
-
-                const syncKeyItem = getParticipantSyncKey(mergedItem);
-                const altNameKey = 'NAME:' + String(mergedItem.name || '').trim().toLowerCase() + '|UNIT:' + String(mergedItem.unit || '').trim().toLowerCase();
-                const pendingVerif = pendingVerificationsByKey.get(syncKeyItem) || pendingVerificationsByKey.get(altNameKey);
-                if (pendingVerif) {
-                  if (mergedItem.status === 'Terverifikasi') {
-                    if ((Date.now() - (pendingVerif.updatedAt || 0)) > 20000) {
-                      pendingVerificationsByKey.delete(syncKeyItem);
-                      pendingVerificationsByKey.delete(altNameKey);
-                    }
-                  } else {
-                    mergedItem.status = 'Terverifikasi';
-                    if (pendingVerif.regId) mergedItem.regId = pendingVerif.regId;
-                    if (pendingVerif.verifiedAt) mergedItem.verifiedAt = pendingVerif.verifiedAt;
-                  }
+                const pendingVerif = pendingVerificationsByKey.get(getParticipantSyncKey(mergedItem));
+                if (pendingVerif && mergedItem.status !== 'Terverifikasi') {
+                  mergedItem.status = 'Terverifikasi';
+                  if (pendingVerif.regId) mergedItem.regId = pendingVerif.regId;
+                  if (pendingVerif.verifiedAt) mergedItem.verifiedAt = pendingVerif.verifiedAt;
                 }
 
                 return mergedItem;
@@ -4362,7 +4343,7 @@ const ANONYMOUS_ANIMALS = [
       collectorDeleteRequestIndex = null;
     }
 
-    async function submitCollectorDeleteRequest(e) {
+    function submitCollectorDeleteRequest(e) {
       e.preventDefault();
       const p = appState.participants[collectorDeleteRequestIndex];
       const col = appState.activeCollector;
@@ -4373,42 +4354,28 @@ const ANONYMOUS_ANIMALS = [
       }
       const requestedAt = new Date().toLocaleString('id-ID');
       const requestedBy = col.email || col.unit;
-      const syncKey = getParticipantSyncKey(p);
-      pendingDeleteReqUpdatesByKey.set(syncKey, {
-        deleteRequested: true,
-        deleteReason: reason,
-        deleteRequestedAt: requestedAt,
-        deleteRequestedBy: requestedBy,
-        updatedAt: Date.now()
-      });
       p.deleteRequested = true;
       p.deleteReason = reason;
       p.deleteRequestedAt = requestedAt;
       p.deleteRequestedBy = requestedBy;
       saveState();
+      if (typeof broadcastRealtimeStateUpdate === 'function') {
+        try { broadcastRealtimeStateUpdate(); } catch (e) {}
+      }
       closeCollectorDeleteRequestModal();
       renderCollectorWorkspace();
       showToast('Permohonan penghapusan berhasil dikirim kepada Administrator & Panitia.', 'success');
-      try {
-        const res = await postToGas({
-          action: 'request_delete_participant',
-          internalId: p.internalId || '',
-          regId: p.regId || '',
-          name: p.name,
-          unit: p.unit,
-          deleteRequested: true,
-          deleteReason: reason,
-          deleteRequestedAt: requestedAt,
-          deleteRequestedBy: requestedBy
-        });
-        if (res && (res.success || res.offline)) {
-          pendingDeleteReqUpdatesByKey.delete(syncKey);
-        } else {
-          setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
-        }
-      } catch (err) {
-        setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
-      }
+      postToGas({
+        action: 'request_delete_participant',
+        internalId: p.internalId || '',
+        regId: p.regId || '',
+        name: p.name,
+        unit: p.unit,
+        deleteRequested: true,
+        deleteReason: reason,
+        deleteRequestedAt: requestedAt,
+        deleteRequestedBy: requestedBy
+      }).catch(() => {});
     }
 
     async function submitAllCollectorSlots() {
@@ -5264,26 +5231,51 @@ const ANONYMOUS_ANIMALS = [
           const sheet = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(sheet);
           const imported = [];
+          const pickCol = (rowObj, candidateKeys) => {
+            if (!rowObj || typeof rowObj !== 'object') return '';
+            const normMap = {};
+            Object.keys(rowObj).forEach(k => {
+              const nk = String(k || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+              if (nk && !(nk in normMap)) normMap[nk] = rowObj[k];
+            });
+            for (const cand of candidateKeys) {
+              const nc = String(cand || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+              if (nc && normMap[nc] !== undefined && normMap[nc] !== null && String(normMap[nc]).trim() !== '') {
+                return String(normMap[nc]).trim();
+              }
+            }
+            return '';
+          };
+
           rows.forEach((r, idx) => {
-            const name = String(r.Nama_Lengkap || r.Nama || '').trim();
+            const name = pickCol(r, ['Nama_Lengkap', 'Nama Lengkap', 'Nama', 'name']);
             if (!name) return;
-            const komName = String(r.Komisi || '').trim();
+            const komName = pickCol(r, ['Komisi', 'Nama_Komisi', 'Komisi Sidang', 'commissionName']);
             const komObj = appState.commissions.find(k => k.name.toLowerCase() === komName.toLowerCase()) || appState.commissions[0];
+            const photoUrlVal = pickCol(r, ['Link_Foto_Diri', 'Link Foto Diri', 'Link_Foto', 'Link Foto', 'Link_Foto_Drive', 'Foto', 'photoUrl']);
+            const pdfUrlVal = pickCol(r, ['Link_Surat_Tugas_PDF', 'Link Surat Tugas PDF', 'Link_Surat_Tugas', 'Link Surat Tugas', 'Surat_Tugas', 'Surat Tugas', 'pdfUrl']);
+            const pdfNameVal = pickCol(r, ['Nama_File_PDF', 'Nama File PDF', 'pdfFileName']) || (pdfUrlVal ? 'Surat_Tugas.pdf' : '-');
+            const lvlVal = pickCol(r, ['Tingkat_Delegasi', 'Tingkat Delegasi', 'Tingkat', 'level']) || 'Daerah';
+            const jenjangRaw = pickCol(r, ['Jenjang_Anggota', 'Jenjang Anggota', 'Jenjang', 'jenjang']);
+
             const entry = {
               internalId: 'TMP-' + (Date.now() + idx) + '-' + Math.floor(Math.random() * 1000),
               regId: '',
               name,
-              gender: String(r.Jenis_Kelamin || 'Laki-laki'),
-              jenjang: String(r.Jenjang_Anggota || '').trim() || (String(r.Tingkat_Delegasi || 'Daerah').trim().toLowerCase() === 'wilayah' ? '' : 'Anggota Ahli'),
-              level: String(r.Tingkat_Delegasi || 'Daerah'),
-              unit: String(r.Asal_DPD_Unit || 'DPD Kota Semarang'),
+              gender: pickCol(r, ['Jenis_Kelamin', 'Jenis Kelamin', 'Gender', 'gender']) || 'Laki-laki',
+              jenjang: jenjangRaw || (lvlVal.toLowerCase() === 'wilayah' ? '' : 'Anggota Ahli'),
+              level: lvlVal,
+              unit: pickCol(r, ['Asal_DPD_Unit', 'Asal DPD Unit', 'Asal_DPD', 'Asal DPD', 'Unit', 'DPD', 'unit']) || 'DPD Kota Semarang',
               commissionId: komObj.id,
               commissionName: komObj.name,
               room: komObj.room || '',
-              bidang: String(r.Bidang || 'DPD'),
-              jabatan: String(r.Jabatan || 'Anggota'),
-              phone: normalizeIndonesianPhoneInput(r.No_HP || ''),
-              email: String(r.Email || ''),
+              bidang: pickCol(r, ['Bidang', 'bidang']) || 'DPD',
+              jabatan: pickCol(r, ['Jabatan', 'jabatan']) || 'Anggota',
+              phone: normalizeIndonesianPhoneInput(pickCol(r, ['No_HP', 'No HP', 'Nomor_HP_WA', 'Nomor HP WA', 'No_WA', 'HP', 'phone']) || ''),
+              email: pickCol(r, ['Email', 'Email_Peserta', 'Email Peserta', 'email']) || '',
+              photoUrl: photoUrlVal,
+              pdfUrl: pdfUrlVal,
+              pdfFileName: pdfNameVal,
               status: 'Ditinjau',
               statusPresensi: 'Belum Hadir',
               registeredBy: 'panitia@pksjateng.id',
@@ -5351,14 +5343,6 @@ const ANONYMOUS_ANIMALS = [
       refreshActiveViewsFromState();
       showToast(`Peserta ${p.name} terverifikasi! Nomor Registrasi diterbitkan: ${p.regId}`, 'success');
 
-      const nameIdentityKey = 'NAME:' + String(p.name || '').trim().toLowerCase() + '|UNIT:' + String(p.unit || '').trim().toLowerCase();
-      pendingVerificationsByKey.set(nameIdentityKey, {
-        regId: p.regId,
-        status: 'Terverifikasi',
-        verifiedAt: p.verifiedAt,
-        updatedAt: Date.now()
-      });
-
       try {
         const res = await postToGas({
           action: 'update_status',
@@ -5374,26 +5358,14 @@ const ANONYMOUS_ANIMALS = [
             p.regId = String(res.regId).trim();
             saveState();
           }
-          setTimeout(() => {
-            pendingVerificationsByKey.delete(syncKey);
-            pendingVerificationsByKey.delete(nameIdentityKey);
-          }, 25000);
+          pendingVerificationsByKey.delete(syncKey);
         } else if (res && !res.offline) {
-          showToast('Gagal menyimpan status verifikasi ke Google Sheet: ' + (res.message || 'Respons tidak berhasil'), 'error');
-          setTimeout(() => {
-            pendingVerificationsByKey.delete(syncKey);
-            pendingVerificationsByKey.delete(nameIdentityKey);
-          }, 30000);
+          setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
         } else {
           pendingVerificationsByKey.delete(syncKey);
-          pendingVerificationsByKey.delete(nameIdentityKey);
         }
       } catch (err) {
-        showToast('Gangguan jaringan saat menyimpan verifikasi ke Google Sheet: ' + err.message, 'error');
-        setTimeout(() => {
-          pendingVerificationsByKey.delete(syncKey);
-          pendingVerificationsByKey.delete(nameIdentityKey);
-        }, 30000);
+        setTimeout(() => pendingVerificationsByKey.delete(syncKey), 15000);
       }
     }
 
@@ -5443,18 +5415,6 @@ const ANONYMOUS_ANIMALS = [
 
       const startIdx = (panitiaVerifPage - 1) * limitVal;
       const pageItems = filtered.slice(startIdx, startIdx + limitVal);
-
-      const panPendingDelCount = appState.participants.filter(p => p && p.status !== 'Dihapus' && p.deleteRequested).length;
-      const panDelBanner = document.getElementById('panitia-delete-requests-banner');
-      if (panDelBanner) {
-        if (panPendingDelCount > 0) {
-          panDelBanner.classList.remove('hidden');
-          panDelBanner.innerHTML = `<span>⚠️ Terdapat <strong>${panPendingDelCount} permohonan penghapusan peserta</strong> dari pendaftar kolektif yang menunggu tindakan Panitia/Admin.</span><button type="button" onclick="document.getElementById('pan-filter-status').value='AJUAN_HAPUS'; panitiaVerifPage=1; renderPanitiaParticipants();" class="px-3 py-1 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-700">Lihat Ajuan Hapus</button>`;
-        } else {
-          panDelBanner.classList.add('hidden');
-          panDelBanner.innerHTML = '';
-        }
-      }
 
       const summaryEl = document.getElementById('pan-verifikasi-summary');
       if (summaryEl) {
@@ -6901,19 +6861,9 @@ const ANONYMOUS_ANIMALS = [
       }
     }
 
-    const pendingDeleteReqUpdatesByKey = new Map();
-
-    async function rejectDeleteRequestByIndex(index) {
+    function rejectDeleteRequestByIndex(index) {
       const p = appState.participants[index];
       if (!p) return;
-      const syncKey = getParticipantSyncKey(p);
-      pendingDeleteReqUpdatesByKey.set(syncKey, {
-        deleteRequested: false,
-        deleteReason: '',
-        deleteRequestedAt: '',
-        deleteRequestedBy: '',
-        updatedAt: Date.now()
-      });
       p.deleteRequested = false;
       p.deleteReason = '';
       p.deleteRequestedAt = '';
@@ -6927,22 +6877,6 @@ const ANONYMOUS_ANIMALS = [
       renderCollectorWorkspace();
       if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
       showToast(`Ajuan penghapusan untuk ${p.name} ditolak.`, 'info');
-      try {
-        const res = await postToGas({
-          action: 'reject_delete_request',
-          internalId: p.internalId || '',
-          regId: p.regId || '',
-          name: p.name,
-          unit: p.unit
-        });
-        if (res && (res.success || res.offline)) {
-          pendingDeleteReqUpdatesByKey.delete(syncKey);
-        } else {
-          setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
-        }
-      } catch (err) {
-        setTimeout(() => pendingDeleteReqUpdatesByKey.delete(syncKey), 15000);
-      }
     }
 
     async function restoreDeletedParticipantByIndex(index) {
@@ -7049,22 +6983,12 @@ const ANONYMOUS_ANIMALS = [
       const startIdx = (adminParticipantsPage - 1) * limitVal;
       const pageItems = list.slice(startIdx, startIdx + limitVal);
 
-      const admPendingDelCount = appState.participants.filter(p => p && p.status !== 'Dihapus' && p.deleteRequested).length;
-      const admDelBanner = document.getElementById('admin-delete-requests-banner');
-      if (admDelBanner) {
-        if (admPendingDelCount > 0) {
-          admDelBanner.classList.remove('hidden');
-          admDelBanner.innerHTML = `<span>⚠️ Terdapat <strong>${admPendingDelCount} permohonan penghapusan peserta</strong> dari pendaftar kolektif yang menunggu persetujuan.</span><button type="button" onclick="document.getElementById('admin-participant-filter').value='AJUAN_HAPUS'; adminParticipantsPage=1; renderAdminParticipants();" class="px-3 py-1 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-700">Filter Ajuan Hapus</button>`;
-        } else {
-          admDelBanner.classList.add('hidden');
-          admDelBanner.innerHTML = '';
-        }
-      }
-
+      const pendingDelCount = appState.participants.filter(item => item && item.status !== 'Dihapus' && item.deleteRequested).length;
       if (summaryEl) {
+        const delInfo = pendingDelCount > 0 ? ` • ${pendingDelCount} Ajuan Hapus menunggu tindakan` : '';
         summaryEl.textContent = list.length
-          ? `Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${list.length} peserta • Tinjau kelengkapan berkas delegasi & ajuan hapus.`
-          : 'Menampilkan 0 dari 0 peserta sesuai filter/pencarian.';
+          ? `Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${list.length} peserta${delInfo}`
+          : `Menampilkan 0 dari 0 peserta sesuai filter/pencarian${delInfo}.`;
       }
 
       if (pagerEl) {
@@ -7508,7 +7432,7 @@ const ANONYMOUS_ANIMALS = [
         applyBrandingAndMateriVisibility();
         const admModal = document.getElementById('admin-modal');
         if (appState.isAdminLoggedIn && admModal && !admModal.classList.contains('hidden')) {
-          if (appState.activeAdminTab === 1) renderAdminParticipants();
+          renderAdminParticipants();
         }
         showToast('Logo berhasil diperbarui.', 'success');
       };
@@ -8445,14 +8369,8 @@ const ANONYMOUS_ANIMALS = [
       await markChosenB3CardsAsPrinted(idsList);
     }
 
-    const INACTIVITY_TIMEOUT_MS = 12 * 60 * 60 * 1000;
-    const SESSION_ACTIVITY_KEY = 'rakerwil_pks_jateng_2026_last_activity';
-    let lastActivityTimestamp = Number(localStorage.getItem(SESSION_ACTIVITY_KEY) || 0) || Date.now();
-
-    function getSharedLastActivityTimestamp() {
-      const stored = Number(localStorage.getItem(SESSION_ACTIVITY_KEY) || 0);
-      return Math.max(lastActivityTimestamp, stored);
-    }
+    const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
+    let lastActivityTimestamp = Date.now();
 
     function hasAnyActiveSession() {
       return Boolean(appState.activeCollector || appState.isPanitiaLoggedIn || appState.isAdminLoggedIn);
@@ -8460,7 +8378,6 @@ const ANONYMOUS_ANIMALS = [
 
     function performAutoLogoutDueToInactivity() {
       if (!hasAnyActiveSession()) return;
-      if (Date.now() - getSharedLastActivityTimestamp() < INACTIVITY_TIMEOUT_MS) return;
       let loggedOutAny = false;
       if (appState.activeCollector) {
         appState.activeCollector = null;
@@ -8503,36 +8420,30 @@ const ANONYMOUS_ANIMALS = [
         renderCollectorWorkspace();
         renderPanitiaWorkspace();
         updateAdminModalView();
-        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 12 jam.', 'info');
+        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.', 'info');
       }
     }
 
     function touchSessionActivity() {
-      const now = Date.now();
-      lastActivityTimestamp = now;
-      try {
-        localStorage.setItem(SESSION_ACTIVITY_KEY, String(now));
-      } catch (e) {}
+      lastActivityTimestamp = Date.now();
     }
 
     function startInactivityAutoLogoutMonitor() {
-      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click', 'focus'].forEach(evtName => {
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(evtName => {
         window.addEventListener(evtName, touchSessionActivity, { passive: true });
       });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && hasAnyActiveSession()) {
-          if (Date.now() - getSharedLastActivityTimestamp() >= INACTIVITY_TIMEOUT_MS) {
+          if (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS) {
             performAutoLogoutDueToInactivity();
-          } else {
-            touchSessionActivity();
           }
         }
       });
       setInterval(() => {
-        if (hasAnyActiveSession() && (Date.now() - getSharedLastActivityTimestamp() >= INACTIVITY_TIMEOUT_MS)) {
+        if (hasAnyActiveSession() && (Date.now() - lastActivityTimestamp >= INACTIVITY_TIMEOUT_MS)) {
           performAutoLogoutDueToInactivity();
         }
-      }, 60000);
+      }, 15000);
     }
 
     const PORTAL_CHANNEL_NAME = 'rakerwil_pks_jateng_2026_realtime_v1';
@@ -8588,7 +8499,7 @@ const ANONYMOUS_ANIMALS = [
           renderPanitiaWorkspace();
           if (appState.isPanitiaLoggedIn) {
             if (appState.activePanitiaTab === 'input') renderPanitiaInputHistory();
-            if (appState.activePanitiaTab === 'verifikasi') renderPanitiaParticipants();
+            renderPanitiaParticipants();
             if (appState.activePanitiaTab === 'presensi') renderPanitiaManualAttendanceList();
             if (appState.activePanitiaTab === 'riwayat') renderPanitiaHistory();
             if (appState.activePanitiaTab === 'rekap' && typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
@@ -8628,13 +8539,7 @@ const ANONYMOUS_ANIMALS = [
           portalBroadcastChannel = new BroadcastChannel(PORTAL_CHANNEL_NAME);
           portalBroadcastChannel.onmessage = (ev) => {
             if (!ev || !ev.data || ev.data.type !== 'state_updated') return;
-            const prevCol = appState.activeCollector;
-            const prevPan = appState.isPanitiaLoggedIn;
-            const prevAdm = appState.isAdminLoggedIn;
             loadState();
-            if (!appState.activeCollector && prevCol) appState.activeCollector = prevCol;
-            if (!appState.isPanitiaLoggedIn && prevPan) appState.isPanitiaLoggedIn = prevPan;
-            if (!appState.isAdminLoggedIn && prevAdm) appState.isAdminLoggedIn = prevAdm;
             refreshActiveViewsFromState();
           };
         }
@@ -8642,13 +8547,7 @@ const ANONYMOUS_ANIMALS = [
 
       window.addEventListener('storage', (ev) => {
         if (ev && ev.key === STORAGE_KEY) {
-          const prevCol = appState.activeCollector;
-          const prevPan = appState.isPanitiaLoggedIn;
-          const prevAdm = appState.isAdminLoggedIn;
           loadState();
-          if (!appState.activeCollector && prevCol) appState.activeCollector = prevCol;
-          if (!appState.isPanitiaLoggedIn && prevPan) appState.isPanitiaLoggedIn = prevPan;
-          if (!appState.isAdminLoggedIn && prevAdm) appState.isAdminLoggedIn = prevAdm;
           refreshActiveViewsFromState();
         }
       });
