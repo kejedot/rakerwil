@@ -50,6 +50,10 @@
       page-break-after: always;
       justify-content: center;
       align-content: center;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      font-size: 10pt;
+      line-height: 1.15;
     }
     .print-sheet-page.sheet-b3plus-portrait {
       width: 329mm;
@@ -86,10 +90,16 @@
     .b3-card-unit {
       width: 80mm;
       height: 105mm;
+      min-width: 80mm;
+      max-width: 80mm;
+      min-height: 105mm;
+      max-height: 105mm;
       position: relative;
       overflow: hidden;
       border: none;
       box-sizing: border-box;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     .b3-crop-mark {
       position: absolute;
@@ -129,6 +139,17 @@
         left: 0;
         top: 0;
         width: auto;
+        transform: none !important;
+      }
+      body.printing-b3-batch .print-sheet-page,
+      body.printing-panitia-batch .print-sheet-page {
+        margin: 0 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+      body.printing-b3-batch .print-sheet-page:last-child,
+      body.printing-panitia-batch .print-sheet-page:last-child {
+        page-break-after: auto;
       }
       body.printing-single-card * {
         visibility: hidden;
@@ -149,6 +170,32 @@
       }
     }
   </style>
+  <script>
+    function handleCardBgImageError(imgEl) {
+      if (!imgEl) return;
+      const currentSrc = String(imgEl.getAttribute('src') || '').trim();
+      if (!currentSrc) {
+        imgEl.onerror = null;
+        return;
+      }
+      const stage = Number(imgEl.dataset.bgFallbackStage || 0);
+      const driveMatch = currentSrc.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/) ||
+        currentSrc.match(/[?&]id=([a-zA-Z0-9_-]{10,})/) ||
+        currentSrc.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
+      const driveId = driveMatch ? driveMatch[1] : '';
+      if (driveId && stage === 0) {
+        imgEl.dataset.bgFallbackStage = '1';
+        imgEl.src = 'https://lh3.googleusercontent.com/d/' + driveId + '=w1600';
+        return;
+      }
+      if (driveId && stage === 1) {
+        imgEl.dataset.bgFallbackStage = '2';
+        imgEl.src = 'https://drive.google.com/uc?export=view&id=' + driveId;
+        return;
+      }
+      imgEl.onerror = null;
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col bg-pks-cream text-pks-darkMaroon">
   <!-- Header Navigasi Utama -->
@@ -170,6 +217,7 @@
         <button type="button" data-nav="kolektif" onclick="switchPage('kolektif')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-bold transition">Pendaftaran Kolektif</button>
         <button type="button" data-nav="kartu" onclick="switchPage('kartu')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-bold transition">Kartu &amp; QR Peserta</button>
         <button type="button" data-nav="lacak" onclick="switchPage('lacak')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-bold transition">Lacak Peserta</button>
+        <button type="button" data-nav="sidang" onclick="switchPage('sidang')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-bold transition">Sidang Komisi</button>
         <button type="button" data-nav="panitia" onclick="switchPage('panitia')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-bold transition">Panitia Rakerwil</button>
       </nav>
 
@@ -186,6 +234,7 @@
       <button type="button" data-nav="kolektif" onclick="switchPage('kolektif')" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Pendaftaran Kolektif</button>
       <button type="button" data-nav="kartu" onclick="switchPage('kartu')" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Kartu &amp; QR Peserta</button>
       <button type="button" data-nav="lacak" onclick="switchPage('lacak')" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Lacak Peserta</button>
+      <button type="button" data-nav="sidang" onclick="switchPage('sidang')" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Sidang Komisi</button>
       <button type="button" data-nav="panitia" onclick="switchPage('panitia')" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Panitia Rakerwil</button>
     </div>
   </header>
@@ -694,6 +743,114 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- =================================================================== -->
+    <!-- HALAMAN: SIDANG KOMISI PESERTA (LOGIN NO. REG + 4 DIGIT NO. HP)      -->
+    <!-- =================================================================== -->
+    <section id="page-sidang" class="page-section hidden space-y-6">
+      <div id="sidang-disabled-card" class="hidden max-w-lg mx-auto bg-white rounded-3xl p-7 border border-pks-warmBorder shadow-sm text-center space-y-3">
+        <span class="inline-block px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">MENU DINONAKTIFKAN</span>
+        <h2 class="text-xl font-extrabold text-pks-darkMaroon">Halaman Sidang Komisi Sedang Nonaktif</h2>
+        <p class="text-xs text-pks-muted leading-relaxed">Administrator saat ini menonaktifkan akses halaman Sidang Komisi untuk peserta. Silakan hubungi panitia untuk informasi lebih lanjut.</p>
+      </div>
+
+      <div id="sidang-login-card" class="max-w-md mx-auto bg-white rounded-3xl p-7 border border-pks-warmBorder shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <span class="inline-block px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE]">AKSES PESERTA</span>
+          <h2 class="text-2xl font-extrabold text-pks-darkMaroon">Masuk Sidang Komisi</h2>
+          <p class="text-xs text-pks-muted leading-relaxed">Gunakan <strong>Nomor Registrasi</strong> sebagai username dan <strong>4 angka terakhir Nomor HP/WA</strong> terdaftar sebagai kata sandi.</p>
+        </div>
+
+        <form onsubmit="handlePesertaSidangLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-pks-darkMaroon mb-1.5">Nomor Registrasi (Username) *</label>
+            <input id="sidang-login-regid" type="text" required placeholder="Contoh: 148944" class="w-full px-4 py-3 rounded-2xl border border-[#E5CEBC] bg-white text-sm focus:outline-none focus:border-pks-orange" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-pks-darkMaroon mb-1.5">4 Angka Terakhir No. HP (Password) *</label>
+            <div class="relative">
+              <input id="sidang-login-pass" type="password" inputmode="numeric" maxlength="4" required placeholder="Contoh: 7890" class="w-full px-4 py-3 pr-11 rounded-2xl border border-[#E5CEBC] bg-white text-sm focus:outline-none focus:border-pks-orange" />
+              <button type="button" onclick="togglePasswordField('sidang-login-pass')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-pks-muted hover:text-pks-darkMaroon">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl text-sm font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
+            Masuk ke Sidang Komisi
+          </button>
+        </form>
+      </div>
+
+      <div id="sidang-workspace" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pks-warmBorder shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800">PESERTA TERVERIFIKASI</span>
+              <span id="sidang-peserta-regid" class="font-mono text-xs font-bold text-pks-orange"></span>
+            </div>
+            <h3 id="sidang-peserta-name" class="text-lg sm:text-xl font-extrabold text-pks-darkMaroon">Nama Peserta</h3>
+            <p id="sidang-peserta-meta" class="text-xs text-pks-muted">Unit • Komisi</p>
+          </div>
+          <button type="button" onclick="logoutPesertaSidang()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            Logout Peserta
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-[#59160C] via-[#7C230D] to-[#A3330E] text-white p-6 sm:p-8 flex flex-col justify-between space-y-5 shadow-md">
+            <div class="space-y-2">
+              <h3 class="text-xl sm:text-2xl font-extrabold leading-snug">Materi Sidang Komisi Rakerwil PKS Jateng 2026</h3>
+              <p class="text-xs sm:text-sm text-white/90 leading-relaxed">Unduh materi atau buka presentasi tiap komisi di bawah ini. Anda dapat memberikan komentar atau pertanyaan langsung pada materi masing-masing komisi.</p>
+            </div>
+            <div>
+              <a id="sidang-all-excel-btn" href="#materi-all-excel" onclick="handleDownloadAllExcel(event)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-pks-orange hover:bg-[#D95314] text-white shadow-sm transition">
+                ↓ Unduh Excel Lengkap (8 Komisi)
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-3xl border border-pks-warmBorder shadow-sm overflow-hidden flex flex-col justify-between">
+            <div id="sidang-video-embed-box" class="flex-1 min-h-[210px] bg-gradient-to-br from-[#2B122B] via-[#1B1326] to-[#120E1A] text-white flex flex-col items-center justify-center p-6 text-center space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">▶ YouTube</span>
+                <span class="text-sm font-bold">Video pengantar Sidang Komisi</span>
+              </div>
+              <p class="text-xs text-white/75">Tautan video belum diatur.</p>
+            </div>
+            <div class="py-2.5 px-4 text-center text-xs font-medium text-pks-muted border-t border-pks-warmBorder bg-[#FFFDFB]">
+              Video pengantar Sidang Komisi
+            </div>
+          </div>
+        </div>
+
+        <div id="sidang-materi-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Modal Komentar & Pertanyaan Materi Komisi -->
+      <div id="materi-comment-modal" class="fixed inset-0 z-[75] hidden bg-black/65 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-pks-warmBorder flex flex-col max-h-[90vh]">
+          <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">DISKUSI &amp; TANYA JAWAB MATERI</p>
+              <h4 id="materi-comment-modal-title" class="text-base font-extrabold truncate">Komentar &amp; Pertanyaan</h4>
+            </div>
+            <button type="button" onclick="closeMateriCommentModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
+          </div>
+          <div class="p-5 overflow-y-auto flex-1 space-y-4">
+            <form onsubmit="submitMateriComment(event)" class="space-y-3">
+              <textarea id="materi-comment-input" required rows="3" maxlength="1000" placeholder="Tuliskan komentar atau pertanyaan Anda terkait materi sidang komisi ini..." class="w-full px-4 py-3 rounded-2xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs sm:text-sm focus:outline-none focus:border-pks-orange resize-y"></textarea>
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
+                  Kirim Komentar / Pertanyaan
+                </button>
+              </div>
+            </form>
+            <div class="border-t border-pks-warmBorder pt-4 space-y-2.5">
+              <p class="text-xs font-extrabold text-pks-darkMaroon">Daftar Komentar &amp; Pertanyaan (<span id="materi-comment-count">0</span>)</p>
+              <div id="materi-comment-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- HALAMAN 5: PANITIA RAKERWIL                                         -->
     <!-- =================================================================== -->
     <section id="page-panitia" class="page-section hidden space-y-6">
@@ -1101,7 +1258,43 @@
                 <tfoot id="pan-rekap-unit-tfoot" class="border-t-2 border-[#E5CEBC] bg-[#FFF7F0] font-extrabold text-pks-darkMaroon"></tfoot>
               </table>
             </div>
-          </div></div>
+          </div>
+
+          <!-- Rekap Jumlah Pengiriman Tiap Asal DPD/Unit Berdasarkan Bidang -->
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Jumlah Pengiriman Tiap Asal DPD/Unit Berdasarkan Bidang</h4>
+                <p class="text-[11px] text-pks-muted">Pilih nama <strong>Bidang</strong> pada dropdown untuk melihat jumlah perwakilan tiap DPD dan DPW.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-2">
+                  <label for="pan-rekap-bidang-dropdown" class="text-xs font-bold text-pks-darkMaroon">Bidang:</label>
+                  <select id="pan-rekap-bidang-dropdown" onchange="renderPanitiaRekapBidang()" class="px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-bold text-pks-darkMaroon min-w-[230px]"></select>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-pks-darkMaroon cursor-pointer">
+                  <input id="pan-rekap-bidang-only-filled" type="checkbox" onchange="renderPanitiaRekapBidang()" class="accent-pks-orange rounded" />
+                  <span>Hanya yang mengirim</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                    <th class="py-2.5 px-3 font-extrabold w-14">No</th>
+                    <th class="py-2.5 px-3 font-extrabold">Nama DPD / DPW</th>
+                    <th class="py-2.5 px-3 font-extrabold">Tingkat</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Jumlah Perwakilan (<span id="pan-rekap-bidang-col-label">Semua Bidang</span>)</th>
+                  </tr>
+                </thead>
+                <tbody id="pan-rekap-bidang-tbody" class="divide-y divide-pks-warmBorder"></tbody>
+                <tfoot id="pan-rekap-bidang-tfoot" class="border-t-2 border-[#E5CEBC] bg-[#FFF7F0] font-extrabold text-pks-darkMaroon"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
 
         <!-- Tab Panitia: Cetak Kartu (Tata Letak Tetap Diatur Admin) -->
         <div id="panitia-tab-cetak" class="panitia-tab-panel hidden space-y-5">
@@ -1714,6 +1907,13 @@
                 </label>
                 <label class="md:col-span-2 p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
                   <div>
+                    <p class="font-bold text-pks-darkMaroon">Aktifkan Menu Sidang Komisi untuk Peserta</p>
+                    <p class="text-[11px] text-pks-muted">Menampilkan menu "Sidang Komisi" di navigasi utama agar peserta dapat login memakai No. Registrasi &amp; 4 digit terakhir No. HP untuk melihat materi dan mengirim komentar/pertanyaan.</p>
+                  </div>
+                  <input id="chk-show-materi-peserta" type="checkbox" class="w-4 h-4 accent-pks-orange" />
+                </label>
+                <label class="md:col-span-2 p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
+                  <div>
                     <p class="font-bold text-pks-darkMaroon">Tampilkan Jenjang Anggota di Kartu Peserta (View / Hidden)</p>
                     <p class="text-[11px] text-pks-muted">Jika dicentang (View), jenjang anggota (mis. Anggota Ahli / Dewasa / Madya) ditampilkan pada Kartu Delegasi Resmi &amp; Pratinjau Kartu.</p>
                   </div>
@@ -1739,6 +1939,28 @@
               </div>
             </div>
 
+            <!-- Pengalih Profil Sheet Komisi & Bidang (Pengaturan Awal vs Sheet Baru / Revisi) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#F5D6BE] bg-[#FFFDFB] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-pks-orange">BACKUP &amp; VERSI SHEET GOOGLE SHEET</span>
+                  <h4 class="text-sm font-extrabold text-pks-darkMaroon">Sumber Data Komisi &amp; Bidang Unsur (Sheet Awal vs Sheet Baru)</h4>
+                  <p class="text-xs text-pks-muted">Simpan perubahan nama komisi &amp; unsur bidang ke sheet baru (<strong>Komisi_Revisi</strong> &amp; <strong>Bidang_Unsur_Revisi</strong>) agar sheet awal tetap utuh untuk sewaktu-waktu dikembalikan.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-white border border-[#E5CEBC] p-1 text-xs font-bold shrink-0">
+                  <button type="button" id="btn-profile-komisi-default" onclick="switchKomisiBidangProfile('default')" class="px-3.5 py-1.5 rounded-lg bg-pks-maroon text-white transition">Sheet Awal (Komisi)</button>
+                  <button type="button" id="btn-profile-komisi-revisi" onclick="switchKomisiBidangProfile('revisi')" class="px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition">Sheet Baru (Komisi_Revisi)</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-pks-warmBorder text-xs">
+                <span id="komisi-profile-status-text" class="font-semibold text-pks-darkMaroon">Aktif saat ini: Sheet Awal (Komisi)</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="copyDefaultToRevisiProfile()" class="px-3 py-1.5 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Salin Data Awal ke Sheet Baru</button>
+                  <button type="button" onclick="saveAllToNewRevisiSheets()" class="px-4 py-1.5 rounded-xl font-bold bg-emerald-700 text-white hover:bg-emerald-800">Simpan ke Sheet Baru (Komisi_Revisi &amp; Bidang_Unsur_Revisi)</button>
+                </div>
+              </div>
+            </div>
+
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-pks-warmBorder space-y-3">
               <div>
                 <h4 class="text-sm font-extrabold text-pks-darkMaroon">Daftar Komisi, Ruangan Sidang, Materi &amp; Kuota Standar per Daerah</h4>
@@ -1747,6 +1969,64 @@
               <div id="admin-commissions-editor" class="space-y-3"></div>
               <div class="flex justify-end">
                 <button type="button" onclick="saveAdminCommissions()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314]">Simpan Komisi &amp; Ruangan Sidang</button>
+              </div>
+            </div>
+
+            <!-- Pembuat Komisi & Pemetaan Bidang Unsur (Otomatis Masuk Komisi) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-pks-warmBorder space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-sm font-extrabold text-pks-darkMaroon">Buat Komisi &amp; Masukkan Bidang Unsur (Otomatis Masuk Komisi)</h4>
+                  <p class="text-xs text-pks-muted">Buat nama komisi baru lalu masukkan nama-nama <strong>Bidang</strong> ke komisi tersebut. Peserta yang memilih bidang tersebut otomatis diarahkan ke komisi yang dibuat.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-[#FFFDFB] border border-[#E5CEBC] p-1 text-xs font-bold">
+                  <button type="button" id="btn-bidang-menu-dpd" onclick="switchBidangUnsurMenu('Daerah')" class="px-3.5 py-1.5 rounded-lg bg-pks-orange text-white transition">Unsur DPD (Daerah)</button>
+                  <button type="button" id="btn-bidang-menu-dpw" onclick="switchBidangUnsurMenu('Wilayah')" class="px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition">Unsur DPW (Wilayah)</button>
+                </div>
+              </div>
+
+              <!-- Form Buat Komisi Baru -->
+              <div class="p-3.5 rounded-2xl border border-[#F5D6BE] bg-[#FFFDFB] grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs items-end">
+                <div class="md:col-span-4">
+                  <label class="block font-bold text-pks-darkMaroon mb-1">Nama Komisi Baru *</label>
+                  <input id="admin-create-komisi-name" type="text" placeholder="Contoh: Komisi Penguatan Basis" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block font-bold text-pks-darkMaroon mb-1">Ruangan Sidang</label>
+                  <input id="admin-create-komisi-room" type="text" placeholder="Contoh: Ruang Horison 3" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-bold text-pks-darkMaroon mb-1">Kuota / Daerah</label>
+                  <input id="admin-create-komisi-quota" type="number" min="0" max="50" value="2" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-bold" />
+                </div>
+                <div class="md:col-span-2">
+                  <button type="button" onclick="createNewCommissionFromBuilder()" class="w-full px-3.5 py-2 rounded-xl font-bold bg-pks-orange text-white hover:bg-[#D95314] transition">+ Buat Komisi</button>
+                </div>
+              </div>
+
+              <!-- Pilih Komisi Tujuan, Pilih Bidang dari Dropdown DPD/DPW, atau Ketik Bidang Baru -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 text-xs items-center">
+                <div class="md:col-span-3">
+                  <select id="admin-target-komisi-select" onchange="renderBidangUnsurMenu()" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-bold text-pks-darkMaroon"></select>
+                </div>
+                <div class="md:col-span-3">
+                  <select id="admin-pick-bidang-dropdown" onchange="handlePickBidangFromDropdown(this.value)" class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-white font-semibold text-pks-darkMaroon"></select>
+                </div>
+                <div class="md:col-span-3">
+                  <input id="admin-new-bidang-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addBidangToActiveUnsur();}" placeholder="Atau ketik nama bidang baru..." class="w-full px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB]" />
+                </div>
+                <div class="md:col-span-3 flex items-center gap-1.5">
+                  <button type="button" onclick="addBidangToActiveUnsur()" class="flex-1 px-3 py-2 rounded-xl font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon truncate">+ Masukkan ke Komisi</button>
+                  <button type="button" onclick="resetBidangActiveUnsurToDefault()" class="px-3 py-2 rounded-xl font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] shrink-0">Reset</button>
+                </div>
+              </div>
+
+              <div id="admin-bidang-unsur-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+
+              <div id="admin-bidang-unsur-list" class="space-y-2.5 text-xs"></div>
+
+              <div class="flex justify-end pt-1">
+                <button type="button" onclick="saveBidangUnsurSettings()" class="px-5 py-2 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314]">Simpan Komisi &amp; Bidang Unsur</button>
               </div>
             </div>
 
@@ -2041,6 +2321,56 @@
                       <div class="flex items-center gap-1.5">
                         <input id="b3-comm-color" type="color" value="#D95314" oninput="updateB3LayoutFromInputs()" onchange="updateB3LayoutFromInputs()" class="w-9 h-8 rounded-lg border border-[#E5CEBC] cursor-pointer shrink-0" />
                         <span id="b3-comm-color-hex" class="font-mono text-[10px] text-pks-muted uppercase">#D95314</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Nama Ruangan -->
+                <div class="bg-white rounded-2xl p-4 border border-pks-warmBorder space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-pks-darkMaroon">Nama Ruangan</span>
+                    <div class="flex items-center gap-3">
+                      <span id="b3-room-pos-label" class="font-mono text-[11px] text-pks-orange font-bold">X: 24% • Y: 82% • L: 41%</span>
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input id="b3-room-visible" type="checkbox" onchange="updateB3LayoutFromInputs()" class="accent-pks-orange" />
+                        <span class="font-bold text-pks-darkMaroon">Tampilkan</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Kiri X (%)</label>
+                      <input id="b3-room-x" type="range" min="0" max="85" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Posisi Atas Y (%)</label>
+                      <input id="b3-room-y" type="range" min="0" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Lebar Area (%)</label>
+                      <input id="b3-room-w" type="range" min="15" max="92" oninput="updateB3LayoutFromInputs()" class="w-full accent-pks-orange" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2.5 items-end">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Ukuran Font (pt)</label>
+                      <input id="b3-room-font-size" type="number" step="0.5" min="3" max="16" oninput="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC]" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Perataan</label>
+                      <select id="b3-room-align" onchange="updateB3LayoutFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#E5CEBC] bg-white">
+                        <option value="left">Rata Kiri (Left)</option>
+                        <option value="center">Rata Tengah (Center)</option>
+                        <option value="right">Rata Kanan (Right)</option>
+                        <option value="justify">Rata Kiri-Kanan (Justify)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1">Warna Teks</label>
+                      <div class="flex items-center gap-1.5">
+                        <input id="b3-room-color" type="color" value="#59160C" oninput="updateB3LayoutFromInputs()" onchange="updateB3LayoutFromInputs()" class="w-9 h-8 rounded-lg border border-[#E5CEBC] cursor-pointer shrink-0" />
+                        <span id="b3-room-color-hex" class="font-mono text-[10px] text-pks-muted uppercase">#59160C</span>
                       </div>
                     </div>
                   </div>
@@ -2472,14 +2802,12 @@ const ANONYMOUS_ANIMALS = [
     ];
 
     const DEFAULT_COMMISSIONS = [
-      { id: 'kom-1', name: 'Komisi Struktur dan Kapital', description: 'Ketua, Sekretaris dan Bendahara DPD', room: 'Ballroom (Lantai 1)', maxDelegates: 3, slidesCount: 5, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-2', name: 'Komisi Digital', description: 'Bidang Komunikasi dan Digital (Bidang Komdigi)', room: 'Ruang Horison 6 (Lantai 2)', maxDelegates: 1, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-3', name: 'Komisi Elektoral', description: 'BP3 dan Bidang Kepemudaan', room: 'Ruang Horison 10 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-4', name: 'Komisi Sosial', description: 'Bipeka, BPU, Bidnaker, Pendidikan & Kesehatan, Desa & Koperasi, Relawan & Saksi, Seni & Budaya, Disabilitas', room: 'Ruang Horison 7 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-5', name: 'Komisi Jaringan Strategis', description: 'Sekretaris MPD, Bidang Advokasi Partai, Bidang Polhukam', room: 'Ruang Horison 9 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-6', name: 'Komisi Anggota', description: 'Kaderisasi Anggota Partai, Kepanduan & Bela Negara, UMKM & Ekonomi Kreatif', room: 'Ruang Horison 8 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-7', name: 'Komisi MPW', description: 'Ketua MPD', room: 'Ruang Horison 2 (Lantai 1)', maxDelegates: 1, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
-      { id: 'kom-8', name: 'Komisi DSW', description: 'Ketua dan Sekretaris DED', room: 'Ruang Horison 1 (Lantai 1)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' }
+      { id: 'kom-1', name: 'Komisi DPW', description: 'Ketua, Sekretaris dan Bendahara DPD', room: 'Ballroom (Lantai 1)', maxDelegates: 3, slidesCount: 5, presentationUrl: '', pptxUrl: '', excelUrl: '' },
+      { id: 'kom-2', name: 'Komisi Elektoral', description: 'BP3 dan Bidang Kepemudaan', room: 'Ruang Horison 10 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
+      { id: 'kom-3', name: 'Komisi Citra Partai', description: 'Bidang Komunikasi dan Digital (Bidang Komdigi)', room: 'Ruang Horison 6 (Lantai 2)', maxDelegates: 1, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
+      { id: 'kom-4', name: 'Komisi Kaderisasi', description: 'Kaderisasi Anggota Partai, Kepanduan & Bela Negara, UMKM & Ekonomi Kreatif', room: 'Ruang Horison 8 (Lantai 2)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
+      { id: 'kom-5', name: 'Komisi MPW', description: 'Ketua MPD', room: 'Ruang Horison 2 (Lantai 1)', maxDelegates: 1, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' },
+      { id: 'kom-6', name: 'Komisi DSW', description: 'Ketua dan Sekretaris DED', room: 'Ruang Horison 1 (Lantai 1)', maxDelegates: 2, slidesCount: 0, presentationUrl: '', pptxUrl: '', excelUrl: '' }
     ];
 
     const FORM_FIELDS_META = [
@@ -2557,6 +2885,27 @@ const ANONYMOUS_ANIMALS = [
           suratTugas: false
         }
       },
+      activeKomisiBidangProfile: 'default',
+      komisiBidangProfiles: {
+        default: {
+          commissions: DEFAULT_COMMISSIONS.slice(),
+          bidangByLevel: {
+            Daerah: BIDANG_OPTIONS_DAERAH.slice(),
+            Wilayah: BIDANG_OPTIONS_WILAYAH.slice()
+          }
+        },
+        revisi: {
+          commissions: DEFAULT_COMMISSIONS.slice(),
+          bidangByLevel: {
+            Daerah: BIDANG_OPTIONS_DAERAH.slice(),
+            Wilayah: BIDANG_OPTIONS_WILAYAH.slice()
+          }
+        }
+      },
+      bidangByLevel: {
+        Daerah: BIDANG_OPTIONS_DAERAH.slice(),
+        Wilayah: BIDANG_OPTIONS_WILAYAH.slice()
+      },
       settings: {
         tagline: 'PKS MENDENGAR, BERGERAK, BERDAMPAK',
         title: 'Menuju Rakerwil PKS Jateng 2026',
@@ -2583,6 +2932,7 @@ const ANONYMOUS_ANIMALS = [
         defaultAvatarMode: 'animal',
         showMateriInKolektif: false,
         showMateriInPanitia: false,
+        showMateriInPeserta: true,
         showJenjangInCard: true,
         materiVideoUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
         materiAllExcelUrl: '',
@@ -2621,6 +2971,13 @@ const ANONYMOUS_ANIMALS = [
         b3CommFontSize: 5.0,
         b3CommAlign: 'left',
         b3CommColor: '#D95314',
+        b3RoomVisible: true,
+        b3RoomX: 24,
+        b3RoomY: 82,
+        b3RoomW: 41,
+        b3RoomFontSize: 4.8,
+        b3RoomAlign: 'left',
+        b3RoomColor: '#59160C',
         b3QrX: 67,
         b3QrY: 60,
         b3QrW: 29,
@@ -2642,6 +2999,8 @@ const ANONYMOUS_ANIMALS = [
       collectors: ALL_JATENG_COLLECTORS.slice(),
       participants: [],
       attendanceLogs: [],
+      activePesertaSidang: null,
+      materiComments: [],
       announcements: [
         { id: 'ann-1', title: 'Perubahan Password', date: '2 Desember 2026', listStyle: 'number', body: '1. Silakan ganti password Anda setelah login pertama kali (optional).\n2. Bila lupa password untuk login, harap menghubungi Panitia' },
         { id: 'ann-2', title: 'Batas Akhir Pengunggahan Surat Tugas DPD', date: '2 Desember 2026', listStyle: 'auto', body: 'Seluruh DPD Kabupaten/Kota dimohon melengkapi pendaftaran delegasi komisi beserta unggahan Surat Tugas resmi (PDF) sebelum tanggal 11 Desember 2026.' },
@@ -2654,6 +3013,15 @@ const ANONYMOUS_ANIMALS = [
         { time: '11.00 - 12.00', title: 'Sidang Komisi', pic: 'Ketua Komisi', listStyle: 'auto' }
       ]
     };
+
+    function getBidangOptionsForLevel(level) {
+      const key = String(level || '').trim().toLowerCase() === 'wilayah' ? 'Wilayah' : 'Daerah';
+      const customList = appState && appState.bidangByLevel && appState.bidangByLevel[key];
+      if (Array.isArray(customList) && customList.length) {
+        return customList.slice();
+      }
+      return key === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH.slice() : BIDANG_OPTIONS_DAERAH.slice();
+    }
 
     function resolveCardBgUrl(rawUrl) {
       const str = String(rawUrl || '').trim();
@@ -2683,55 +3051,78 @@ const ANONYMOUS_ANIMALS = [
       imgEl.onerror = null;
     }
 
+    function formatCardPt(ptVal, isInteractive) {
+      const numericPt = Math.max(2, Number(ptVal) || 6);
+      if (isInteractive) {
+        // Kanvas interaktif berukuran 256px x 336px vs fisik 80mm x 105mm (226.77pt x 297.64pt)
+        const pxVal = (numericPt * (256 / 226.77165)).toFixed(2);
+        return `${pxVal}px`;
+      }
+      // Gunakan satuan mm eksak (1pt = 0.35277778mm) agar tidak dipengaruhi skala halaman A3+ / B3+
+      const mmVal = (numericPt * 0.35277778).toFixed(3);
+      return `${mmVal}mm`;
+    }
+
     function buildSingleB3CardHtml(p, isInteractive = false) {
       const s = appState.settings;
       const roleLine = [p.jabatan, p.bidang].map(v => String(v || '').trim()).filter(v => v && v !== '-').join(' • ');
-      const photoBorder = s.b3PhotoBorderVisible !== false ? `1px solid ${s.b3PhotoBorderColor || '#F26522'}` : 'none';
-      const photoGlow = s.b3PhotoGlowEnabled !== false ? `0 0 8px ${s.b3PhotoGlowColor || '#F26522'}66` : 'none';
-      const qrBorder = s.b3QrBorderVisible !== false ? `1px solid ${s.b3QrBorderColor || '#F26522'}` : 'none';
-      const qrGlow = s.b3QrGlowEnabled !== false ? `0 0 8px ${s.b3QrGlowColor || '#F26522'}66` : 'none';
+      const borderWidth = isInteractive ? '1px' : '0.26mm';
+      const radiusCard = isInteractive ? '6px' : '1.6mm';
+      const photoBorder = s.b3PhotoBorderVisible !== false ? `${borderWidth} solid ${s.b3PhotoBorderColor || '#F26522'}` : 'none';
+      const photoGlow = s.b3PhotoGlowEnabled !== false ? `0 0 ${isInteractive ? '8px' : '2mm'} ${s.b3PhotoGlowColor || '#F26522'}66` : 'none';
+      const qrBorder = s.b3QrBorderVisible !== false ? `${borderWidth} solid ${s.b3QrBorderColor || '#F26522'}` : 'none';
+      const qrGlow = s.b3QrGlowEnabled !== false ? `0 0 ${isInteractive ? '8px' : '2mm'} ${s.b3QrGlowColor || '#F26522'}66` : 'none';
       const qrCodeVal = p.regId || 'DRAFT';
       const dragCls = isInteractive ? 'cursor-move hover:ring-2 hover:ring-pks-orange transition-shadow' : '';
       const textDragCls = isInteractive ? 'cursor-move hover:ring-1 hover:ring-dashed hover:ring-pks-orange rounded px-0.5 transition-shadow' : '';
 
       const resolvedBgUrl = resolveCardBgUrl(s.b3CustomBgUrl);
       const bgHtml = resolvedBgUrl
-        ? `<img src="${resolvedBgUrl}" alt="Latar B3" onerror="handleCardBgImageError(this)" style="width:100%;height:100%;object-fit:cover;" />`
+        ? `<img src="${resolvedBgUrl}" alt="Latar B3" onerror="handleCardBgImageError(this)" style="width:100%;height:100%;object-fit:cover;display:block;" />`
         : `<div style="width:100%;height:100%;background:linear-gradient(180deg,#59160C 0%,#7C230D 33%,#FFFBF7 33%,#FFFBF7 100%);">
              <div style="padding:7% 6%;text-align:center;color:#fff;">
-               <p style="font-size:4.2pt;font-weight:800;letter-spacing:0.12em;color:#FBB03B;">PARTAI KEADILAN SEJAHTERA</p>
-               <p style="font-size:8.5pt;font-weight:800;margin-top:2px;">RAKERWIL PKS JATENG 2026</p>
-               <p style="font-size:4pt;opacity:0.85;margin-top:2px;">${escapeHtml(s.dateText || '20 Desember 2026')} • ${escapeHtml(s.venueName || '')}</p>
+               <p style="font-size:${formatCardPt(4.2, isInteractive)};font-weight:800;letter-spacing:0.12em;color:#FBB03B;margin:0;line-height:1.15;">PARTAI KEADILAN SEJAHTERA</p>
+               <p style="font-size:${formatCardPt(8.5, isInteractive)};font-weight:800;margin-top:${isInteractive ? '2px' : '0.6mm'};margin-bottom:0;line-height:1.15;">RAKERWIL PKS JATENG 2026</p>
+               <p style="font-size:${formatCardPt(4.0, isInteractive)};opacity:0.85;margin-top:${isInteractive ? '2px' : '0.6mm'};margin-bottom:0;line-height:1.15;">${escapeHtml(s.dateText || '20 Desember 2026')} • ${escapeHtml(s.venueName || '')}</p>
              </div>
            </div>`;
 
       const resolvedPhoto = getParticipantPhotoSrc(p);
+      const qrBoxPad = isInteractive ? '4px' : '1.05mm';
+      const qrInnerPad = isInteractive ? '3px' : '0.8mm';
+      const regMarginTop = isInteractive ? '2px' : '0.55mm';
+      const badgePad = isInteractive ? '2px 8px' : '0.55mm 2.1mm';
 
       return `
-        <div class="absolute inset-0 pointer-events-none">${bgHtml}</div>
-        <div ${isInteractive ? 'data-b3-drag="photo" title="Geser Foto"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3PhotoX ?? 4}%;top:${s.b3PhotoY ?? 58}%;width:${s.b3PhotoW ?? 18}%;aspect-ratio:3/4;border:${photoBorder};box-shadow:${photoGlow};border-radius:6px;overflow:hidden;background:#FFF3EB;box-sizing:border-box;">
+        <div style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;">${bgHtml}</div>
+        <div ${isInteractive ? 'data-b3-drag="photo" title="Geser Foto"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3PhotoX ?? 4}%;top:${s.b3PhotoY ?? 58}%;width:${s.b3PhotoW ?? 18}%;aspect-ratio:3/4;border:${photoBorder};box-shadow:${photoGlow};border-radius:${radiusCard};overflow:hidden;background:#FFF3EB;box-sizing:border-box;">
           <img src="${resolvedPhoto}" alt="Foto" data-fallback-seed="${escapeHtml(p.name || 'Peserta')}" onerror="handleParticipantImageError(this)" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;" />
         </div>
-        <div ${isInteractive ? 'data-b3-drag="name" title="Geser Nama"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3NameX ?? 24}%;top:${s.b3NameY ?? 59}%;width:${s.b3NameW ?? 41}%;text-align:${s.b3NameAlign || 'left'};box-sizing:border-box;">
-          <p style="font-size:${s.b3NameFontSize || 6.5}pt;font-weight:800;color:${escapeHtml(s.b3NameColor || '#59160C')};line-height:1.15;word-break:break-word;margin:0;text-align:${s.b3NameAlign || 'left'};pointer-events:none;">${escapeHtml(p.name)}</p>
+        <div ${isInteractive ? 'data-b3-drag="name" title="Geser Nama"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3NameX ?? 24}%;top:${s.b3NameY ?? 59}%;width:${s.b3NameW ?? 41}%;text-align:${s.b3NameAlign || 'left'};box-sizing:border-box;overflow:visible;">
+          <p style="font-size:${formatCardPt(s.b3NameFontSize || 6.5, isInteractive)};font-weight:800;color:${escapeHtml(s.b3NameColor || '#59160C')};line-height:1.15;white-space:normal;word-break:normal;overflow-wrap:break-word;margin:0;text-align:${s.b3NameAlign || 'left'};pointer-events:none;">${escapeHtml(p.name)}</p>
         </div>
-        <div ${isInteractive ? 'data-b3-drag="role" title="Geser Jabatan & Bidang"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3RoleX ?? 24}%;top:${s.b3RoleY ?? 67}%;width:${s.b3RoleW ?? 41}%;text-align:${s.b3RoleAlign || 'left'};box-sizing:border-box;">
-          <p style="font-size:${s.b3RoleFontSize || 5.2}pt;font-weight:700;color:${escapeHtml(s.b3RoleColor || '#7C230D')};line-height:1.15;word-break:break-word;margin:0;text-align:${s.b3RoleAlign || 'left'};pointer-events:none;">${escapeHtml(roleLine)}</p>
+        <div ${isInteractive ? 'data-b3-drag="role" title="Geser Jabatan & Bidang"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3RoleX ?? 24}%;top:${s.b3RoleY ?? 67}%;width:${s.b3RoleW ?? 41}%;text-align:${s.b3RoleAlign || 'left'};box-sizing:border-box;overflow:visible;">
+          <p style="font-size:${formatCardPt(s.b3RoleFontSize || 5.2, isInteractive)};font-weight:700;color:${escapeHtml(s.b3RoleColor || '#7C230D')};line-height:1.15;white-space:normal;word-break:normal;overflow-wrap:break-word;margin:0;text-align:${s.b3RoleAlign || 'left'};pointer-events:none;">${escapeHtml(roleLine)}</p>
         </div>
-        <div ${isInteractive ? 'data-b3-drag="unit" title="Geser DPD / Unit"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3UnitX ?? 24}%;top:${s.b3UnitY ?? 72}%;width:${s.b3UnitW ?? 41}%;text-align:${s.b3UnitAlign || 'left'};box-sizing:border-box;">
-          <p style="font-size:${s.b3UnitFontSize || 4.8}pt;color:${escapeHtml(s.b3UnitColor || '#6E584F')};line-height:1.15;word-break:break-word;margin:0;text-align:${s.b3UnitAlign || 'left'};pointer-events:none;">${escapeHtml(p.unit)}</p>
+        <div ${isInteractive ? 'data-b3-drag="unit" title="Geser DPD / Unit"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3UnitX ?? 24}%;top:${s.b3UnitY ?? 72}%;width:${s.b3UnitW ?? 41}%;text-align:${s.b3UnitAlign || 'left'};box-sizing:border-box;overflow:visible;">
+          <p style="font-size:${formatCardPt(s.b3UnitFontSize || 4.8, isInteractive)};color:${escapeHtml(s.b3UnitColor || '#6E584F')};line-height:1.15;white-space:normal;word-break:normal;overflow-wrap:break-word;margin:0;text-align:${s.b3UnitAlign || 'left'};pointer-events:none;">${escapeHtml(p.unit)}</p>
         </div>
         ${s.b3CommVisible !== false
-          ? `<div ${isInteractive ? 'data-b3-drag="comm" title="Geser Nama Komisi"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3CommX ?? 24}%;top:${s.b3CommY ?? 77}%;width:${s.b3CommW ?? 41}%;text-align:${s.b3CommAlign || 'left'};box-sizing:border-box;">
-               <p style="font-size:${s.b3CommFontSize || 5.0}pt;font-weight:700;color:${escapeHtml(s.b3CommColor || '#D95314')};line-height:1.15;word-break:break-word;margin:0;text-align:${s.b3CommAlign || 'left'};pointer-events:none;">${escapeHtml(p.commissionName || p.commission || '')}</p>
+          ? `<div ${isInteractive ? 'data-b3-drag="comm" title="Geser Nama Komisi"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3CommX ?? 24}%;top:${s.b3CommY ?? 77}%;width:${s.b3CommW ?? 41}%;text-align:${s.b3CommAlign || 'left'};box-sizing:border-box;overflow:visible;">
+               <p style="font-size:${formatCardPt(s.b3CommFontSize || 5.0, isInteractive)};font-weight:700;color:${escapeHtml(s.b3CommColor || '#D95314')};line-height:1.15;white-space:normal;word-break:normal;overflow-wrap:break-word;margin:0;text-align:${s.b3CommAlign || 'left'};pointer-events:none;">${escapeHtml(p.commissionName || p.commission || '')}</p>
              </div>`
           : ''}
-        <div ${isInteractive ? 'data-b3-drag="qr" title="Geser QR Code"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3QrX ?? 67}%;top:${s.b3QrY ?? 60}%;width:${s.b3QrW ?? 29}%;background:#FFFFFF;border:${qrBorder};box-shadow:${qrGlow};border-radius:6px;padding:4px;text-align:center;box-sizing:border-box;">
-          <div class="b3-qr-target pointer-events-none" data-qr-payload="${escapeHtml((s.b3QrStyle || 'fast-6digit').startsWith('fast-6digit') ? qrCodeVal : `${qrCodeVal}|${p.name}|${p.unit}|${p.commissionName}`)}" data-qr-style="${escapeHtml(s.b3QrStyle || 'fast-6digit')}" style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box;background:#FFFFFF;"></div>
-          <p style="font-family:monospace;font-size:${s.b3RegFontSize || 8.5}pt;font-weight:800;color:${escapeHtml(s.b3RegColor || '#59160C')};margin-top:2px;pointer-events:none;">${escapeHtml(qrCodeVal)}</p>
+        ${s.b3RoomVisible !== false
+          ? `<div ${isInteractive ? 'data-b3-drag="room" title="Geser Nama Ruangan"' : ''} class="${textDragCls}" style="position:absolute;left:${s.b3RoomX ?? 24}%;top:${s.b3RoomY ?? 82}%;width:${s.b3RoomW ?? 41}%;text-align:${s.b3RoomAlign || 'left'};box-sizing:border-box;overflow:visible;">
+               <p style="font-size:${formatCardPt(s.b3RoomFontSize || 4.8, isInteractive)};font-weight:700;color:${escapeHtml(s.b3RoomColor || '#59160C')};line-height:1.15;white-space:normal;word-break:normal;overflow-wrap:break-word;margin:0;text-align:${s.b3RoomAlign || 'left'};pointer-events:none;">${escapeHtml(p.room || '')}</p>
+             </div>`
+          : ''}
+        <div ${isInteractive ? 'data-b3-drag="qr" title="Geser QR Code"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3QrX ?? 67}%;top:${s.b3QrY ?? 60}%;width:${s.b3QrW ?? 29}%;background:#FFFFFF;border:${qrBorder};box-shadow:${qrGlow};border-radius:${radiusCard};padding:${qrBoxPad};text-align:center;box-sizing:border-box;overflow:hidden;">
+          <div class="b3-qr-target pointer-events-none" data-qr-payload="${escapeHtml((s.b3QrStyle || 'fast-6digit').startsWith('fast-6digit') ? qrCodeVal : `${qrCodeVal}|${p.name}|${p.unit}|${p.commissionName}`)}" data-qr-style="${escapeHtml(s.b3QrStyle || 'fast-6digit')}" style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:${qrInnerPad};box-sizing:border-box;background:#FFFFFF;"></div>
+          <p style="font-family:monospace;font-size:${formatCardPt(s.b3RegFontSize || 8.5, isInteractive)};font-weight:800;color:${escapeHtml(s.b3RegColor || '#59160C')};line-height:1.1;margin-top:${regMarginTop};margin-bottom:0;pointer-events:none;">${escapeHtml(qrCodeVal)}</p>
         </div>
         ${s.b3BadgeVisible !== false
-          ? `<div ${isInteractive ? 'data-b3-drag="badge" title="Geser Badge PESERTA"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3BadgeX ?? 25}%;top:${s.b3BadgeY ?? 82}%;background:${escapeHtml(s.b3BadgeBgColor || '#59160C')};color:${escapeHtml(s.b3BadgeColor || '#FBB03B')};font-size:${s.b3BadgeFontSize || 6}pt;font-weight:800;letter-spacing:0.15em;padding:2px 8px;border-radius:999px;white-space:nowrap;">PESERTA</div>`
+          ? `<div ${isInteractive ? 'data-b3-drag="badge" title="Geser Badge PESERTA"' : ''} class="${dragCls}" style="position:absolute;left:${s.b3BadgeX ?? 25}%;top:${s.b3BadgeY ?? 82}%;background:${escapeHtml(s.b3BadgeBgColor || '#59160C')};color:${escapeHtml(s.b3BadgeColor || '#FBB03B')};font-size:${formatCardPt(s.b3BadgeFontSize || 6, isInteractive)};font-weight:800;letter-spacing:0.15em;line-height:1.1;padding:${badgePad};border-radius:999px;white-space:nowrap;">PESERTA</div>`
           : ''}
       `;
     }
@@ -2744,6 +3135,7 @@ const ANONYMOUS_ANIMALS = [
         role:  { xKey: 'b3RoleX',  yKey: 'b3RoleY',  xId: 'b3-role-x',  yId: 'b3-role-y',  maxX: 85, maxY: 92, defX: 24, defY: 67 },
         unit:  { xKey: 'b3UnitX',  yKey: 'b3UnitY',  xId: 'b3-unit-x',  yId: 'b3-unit-y',  maxX: 85, maxY: 92, defX: 24, defY: 72 },
         comm:  { xKey: 'b3CommX',  yKey: 'b3CommY',  xId: 'b3-comm-x',  yId: 'b3-comm-y',  maxX: 85, maxY: 92, defX: 24, defY: 77 },
+        room:  { xKey: 'b3RoomX',  yKey: 'b3RoomY',  xId: 'b3-room-x',  yId: 'b3-room-y',  maxX: 85, maxY: 92, defX: 24, defY: 82 },
         qr:    { xKey: 'b3QrX',    yKey: 'b3QrY',    xId: 'b3-qr-x',    yId: 'b3-qr-y',    maxX: 78, maxY: 78, defX: 67, defY: 60 },
         badge: { xKey: 'b3BadgeX', yKey: 'b3BadgeY', xId: 'b3-badge-x', yId: 'b3-badge-y', maxX: 85, maxY: 92, defX: 25, defY: 82 }
       };
@@ -2819,6 +3211,7 @@ const ANONYMOUS_ANIMALS = [
         bidang: 'DPW',
         jabatan: 'Ketua',
         commissionName: 'Komisi Struktur dan Kapital',
+        room: 'Ballroom (Lantai 1)',
         photoDataUrl: ''
       };
       stage.innerHTML = buildSingleB3CardHtml(sample, true);
@@ -2970,6 +3363,14 @@ const ANONYMOUS_ANIMALS = [
                 ...((parsed.requiredFieldsByLevel && parsed.requiredFieldsByLevel.Wilayah) || {})
               }
             },
+            bidangByLevel: {
+              Daerah: Array.isArray(parsed.bidangByLevel && parsed.bidangByLevel.Daerah) && parsed.bidangByLevel.Daerah.length
+                ? parsed.bidangByLevel.Daerah
+                : BIDANG_OPTIONS_DAERAH.slice(),
+              Wilayah: Array.isArray(parsed.bidangByLevel && parsed.bidangByLevel.Wilayah) && parsed.bidangByLevel.Wilayah.length
+                ? parsed.bidangByLevel.Wilayah
+                : BIDANG_OPTIONS_WILAYAH.slice()
+            },
             commissions: Array.isArray(parsed.commissions) && parsed.commissions.length ? parsed.commissions : appState.commissions,
             collectors: rawCollectors.map(normalizeCollectorQuotaState),
             activeCollector: parsed.activeCollector ? normalizeCollectorQuotaState(parsed.activeCollector) : null,
@@ -3031,6 +3432,7 @@ const ANONYMOUS_ANIMALS = [
               'b3RoleX', 'b3RoleY', 'b3RoleW', 'b3RoleFontSize',
               'b3UnitX', 'b3UnitY', 'b3UnitW', 'b3UnitFontSize',
               'b3CommX', 'b3CommY', 'b3CommW', 'b3CommFontSize',
+              'b3RoomX', 'b3RoomY', 'b3RoomW', 'b3RoomFontSize',
               'b3QrX', 'b3QrY', 'b3QrW', 'b3RegFontSize',
               'b3BadgeX', 'b3BadgeY', 'b3BadgeFontSize'
             ]);
@@ -3073,14 +3475,74 @@ const ANONYMOUS_ANIMALS = [
               }
             } catch (e) {}
           }
-          if (Array.isArray(data.commissions) && data.commissions.length) {
-            appState.commissions = data.commissions.map(k => ({
+          ensureKomisiBidangProfiles();
+          if (data.event && data.event.activeKomisiBidangProfile) {
+            appState.activeKomisiBidangProfile = data.event.activeKomisiBidangProfile === 'revisi' ? 'revisi' : 'default';
+          }
+          if (Array.isArray(data.commissionsDefault) && data.commissionsDefault.length) {
+            appState.komisiBidangProfiles.default.commissions = data.commissionsDefault.map(k => ({
               ...k,
               maxDelegates: (k.maxDelegates === '' || k.maxDelegates === null || k.maxDelegates === undefined) ? 1 : Number(k.maxDelegates)
             }));
           }
+          if (Array.isArray(data.commissionsRevisi) && data.commissionsRevisi.length) {
+            appState.komisiBidangProfiles.revisi.commissions = data.commissionsRevisi.map(k => ({
+              ...k,
+              maxDelegates: (k.maxDelegates === '' || k.maxDelegates === null || k.maxDelegates === undefined) ? 1 : Number(k.maxDelegates)
+            }));
+          }
+          if (data.bidangRevisi && typeof data.bidangRevisi === 'object') {
+            if (Array.isArray(data.bidangRevisi.Daerah) && data.bidangRevisi.Daerah.length) {
+              appState.komisiBidangProfiles.revisi.bidangByLevel.Daerah = data.bidangRevisi.Daerah.slice();
+            }
+            if (Array.isArray(data.bidangRevisi.Wilayah) && data.bidangRevisi.Wilayah.length) {
+              appState.komisiBidangProfiles.revisi.bidangByLevel.Wilayah = data.bidangRevisi.Wilayah.slice();
+            }
+          }
+          if (Array.isArray(data.commissions) && data.commissions.length) {
+            const nowMs = Date.now();
+            appState.commissions = data.commissions.map((k, idx) => {
+              const baseObj = {
+                ...k,
+                maxDelegates: (k.maxDelegates === '' || k.maxDelegates === null || k.maxDelegates === undefined) ? 1 : Number(k.maxDelegates)
+              };
+              const kKey = String(k.id || '').trim();
+              const persistedMap = getPersistentCommissionEditsMap();
+              const localEdit = pendingCommissionEditsById[kKey] || persistedMap[kKey];
+              if (localEdit && localEdit.name !== undefined) {
+                if (String(baseObj.name || '').trim() === String(localEdit.name || '').trim()) {
+                  delete persistedMap[kKey];
+                  delete pendingCommissionEditsById[kKey];
+                } else {
+                  return {
+                    ...baseObj,
+                    name: localEdit.name !== undefined ? localEdit.name : baseObj.name,
+                    room: localEdit.room !== undefined ? localEdit.room : baseObj.room,
+                    description: localEdit.description !== undefined ? localEdit.description : baseObj.description,
+                    maxDelegates: localEdit.maxDelegates !== undefined ? localEdit.maxDelegates : baseObj.maxDelegates,
+                    slidesCount: localEdit.slidesCount !== undefined ? localEdit.slidesCount : baseObj.slidesCount,
+                    presentationUrl: localEdit.presentationUrl !== undefined ? localEdit.presentationUrl : baseObj.presentationUrl,
+                    pptxUrl: localEdit.pptxUrl !== undefined ? localEdit.pptxUrl : baseObj.pptxUrl,
+                    excelUrl: localEdit.excelUrl !== undefined ? localEdit.excelUrl : baseObj.excelUrl
+                  };
+                }
+              }
+              return baseObj;
+            });
+            const curProf = appState.activeKomisiBidangProfile || 'default';
+            if (appState.komisiBidangProfiles && appState.komisiBidangProfiles[curProf]) {
+              appState.komisiBidangProfiles[curProf].commissions = JSON.parse(JSON.stringify(appState.commissions));
+            }
+          }
+          if (appState.activeKomisiBidangProfile === 'revisi' && appState.komisiBidangProfiles.revisi) {
+            appState.bidangByLevel = {
+              Daerah: appState.komisiBidangProfiles.revisi.bidangByLevel.Daerah.slice(),
+              Wilayah: appState.komisiBidangProfiles.revisi.bidangByLevel.Wilayah.slice()
+            };
+          }
           if (Array.isArray(data.announcements) && data.announcements.length) appState.announcements = data.announcements;
           if (Array.isArray(data.rundown) && data.rundown.length) appState.rundown = data.rundown;
+          if (Array.isArray(data.materiComments)) appState.materiComments = data.materiComments;
           if (Array.isArray(data.collectors) && data.collectors.length) {
             const prevCollectors = Array.isArray(appState.collectors) ? appState.collectors : [];
             appState.collectors = data.collectors.map(remoteCol => {
@@ -3289,6 +3751,10 @@ const ANONYMOUS_ANIMALS = [
       const btnPan = document.getElementById('btn-panitia-tab-materi');
       if (btnCol) btnCol.classList.toggle('hidden', !appState.settings.showMateriInKolektif);
       if (btnPan) btnPan.classList.toggle('hidden', !appState.settings.showMateriInPanitia);
+      const showPesertaSidang = appState.settings.showMateriInPeserta !== false && String(appState.settings.showMateriInPeserta).toLowerCase() !== 'false';
+      document.querySelectorAll('[data-nav="sidang"]').forEach(el => {
+        el.classList.toggle('hidden', !showPesertaSidang);
+      });
     }
 
     function applyMateriVisibility() {
@@ -3310,9 +3776,14 @@ const ANONYMOUS_ANIMALS = [
           : 'nav-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-bold text-pks-darkMaroon hover:bg-[#FFF0E5] transition';
       });
 
-      if (page === 'beranda') renderBeranda();
-      if (page === 'kolektif') renderCollectorWorkspace();
-      if (page === 'panitia') renderPanitiaWorkspace();
+      try {
+        if (page === 'beranda') renderBeranda();
+        if (page === 'kolektif') renderCollectorWorkspace();
+        if (page === 'sidang') renderPesertaSidangPage();
+        if (page === 'panitia') renderPanitiaWorkspace();
+      } catch (err) {
+        console.warn('Render warning on switchPage:', err);
+      }
     }
 
     function updateBerandaMapEmbed() {
@@ -4195,7 +4666,7 @@ const ANONYMOUS_ANIMALS = [
       }).join('');
 
       // Render Semua Komisi & Slot Utusan + Upload Foto Per Peserta (Gb 1)
-      const listBidang = col.level === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
+      const listBidang = getBidangOptionsForLevel(col.level);
       const allSlotsBox = document.getElementById('collector-all-commissions-slots');
       if (allSlotsBox) {
         allSlotsBox.innerHTML = appState.commissions.map((k, kIdx) => {
@@ -4491,9 +4962,21 @@ const ANONYMOUS_ANIMALS = [
           jenjang: String(d.jenjang || '').trim() || ((col.level || 'Daerah') === 'Wilayah' ? '' : 'Anggota Ahli'),
           level: col.level || 'Daerah',
           unit: col.unit,
-          commissionId: d.commissionId,
-          commissionName: d.commissionName,
-          room: d.room || '',
+          commissionId: (function() {
+            const bVal = d.bidang === 'Lainnya' ? String(d.bidangLainnya || '').trim() : (d.bidang || 'DPD');
+            const matchedKom = resolveCommissionByBidangName(bVal, appState.commissions.find(k => k.id === d.commissionId));
+            return matchedKom ? matchedKom.id : d.commissionId;
+          })(),
+          commissionName: (function() {
+            const bVal = d.bidang === 'Lainnya' ? String(d.bidangLainnya || '').trim() : (d.bidang || 'DPD');
+            const matchedKom = resolveCommissionByBidangName(bVal, appState.commissions.find(k => k.id === d.commissionId));
+            return matchedKom ? matchedKom.name : d.commissionName;
+          })(),
+          room: (function() {
+            const bVal = d.bidang === 'Lainnya' ? String(d.bidangLainnya || '').trim() : (d.bidang || 'DPD');
+            const matchedKom = resolveCommissionByBidangName(bVal, appState.commissions.find(k => k.id === d.commissionId));
+            return (matchedKom && matchedKom.room) || d.room || '';
+          })(),
           bidang: d.bidang === 'Lainnya' ? String(d.bidangLainnya || '').trim() : (d.bidang || 'DPD'),
           jabatan: d.jabatan || 'Anggota',
           phone: normalizeIndonesianPhoneInput(d.phone || ''),
@@ -4755,9 +5238,15 @@ const ANONYMOUS_ANIMALS = [
     function switchPanitiaTab(tab) {
       if (tab !== 'presensi') stopPanitiaQrCameraScanner();
       appState.activePanitiaTab = tab;
-      document.querySelectorAll('.panitia-tab-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.panitia-tab-panel').forEach(el => {
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      });
       const panel = document.getElementById(`panitia-tab-${tab}`);
-      if (panel) panel.classList.remove('hidden');
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.style.display = '';
+      }
 
       document.querySelectorAll('.panitia-tab-btn').forEach(btn => {
         const active = btn.getAttribute('data-panitia-tab') === tab;
@@ -4827,7 +5316,7 @@ const ANONYMOUS_ANIMALS = [
         unitSelect.value = prevUnitVal;
       }
 
-      const bidangs = level === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
+      const bidangs = getBidangOptionsForLevel(level);
       bidangSelect.innerHTML = `<option value="">-- Pilih Bidang --</option>` + bidangs.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
       if (prevBidangVal && [...bidangSelect.options].some(o => o.value === prevBidangVal)) {
         bidangSelect.value = prevBidangVal;
@@ -5090,6 +5579,7 @@ const ANONYMOUS_ANIMALS = [
         rekapKomFilter.innerHTML = `<option value="">Semua Komisi</option>` + appState.commissions.map(k => `<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('');
         rekapKomFilter.value = prevKom;
       }
+      populatePanitiaRekapBidangDropdown();
 
       populatePanitiaCetakUnitOptions();
       const cetakKomFilter = document.getElementById('pan-cetak-commission');
@@ -5180,9 +5670,27 @@ const ANONYMOUS_ANIMALS = [
         jenjang: String(document.getElementById('pan-jenjang').value || '').trim() || ((document.getElementById('pan-level').value || 'Daerah') === 'Wilayah' ? '' : 'Anggota Ahli'),
         level: document.getElementById('pan-level').value,
         unit: document.getElementById('pan-unit').value,
-        commissionId: komObj.id,
-        commissionName: komObj.name,
-        room: komObj.room || '',
+        commissionId: (function() {
+          const bVal = document.getElementById('pan-bidang').value === 'Lainnya'
+            ? document.getElementById('pan-bidang-lainnya').value.trim()
+            : (document.getElementById('pan-bidang').value || 'DPD');
+          const matchedKom = resolveCommissionByBidangName(bVal, komObj);
+          return matchedKom ? matchedKom.id : komObj.id;
+        })(),
+        commissionName: (function() {
+          const bVal = document.getElementById('pan-bidang').value === 'Lainnya'
+            ? document.getElementById('pan-bidang-lainnya').value.trim()
+            : (document.getElementById('pan-bidang').value || 'DPD');
+          const matchedKom = resolveCommissionByBidangName(bVal, komObj);
+          return matchedKom ? matchedKom.name : komObj.name;
+        })(),
+        room: (function() {
+          const bVal = document.getElementById('pan-bidang').value === 'Lainnya'
+            ? document.getElementById('pan-bidang-lainnya').value.trim()
+            : (document.getElementById('pan-bidang').value || 'DPD');
+          const matchedKom = resolveCommissionByBidangName(bVal, komObj);
+          return (matchedKom && matchedKom.room) || komObj.room || '';
+        })(),
         bidang: document.getElementById('pan-bidang').value === 'Lainnya'
           ? document.getElementById('pan-bidang-lainnya').value.trim()
           : (document.getElementById('pan-bidang').value || 'DPD'),
@@ -5523,7 +6031,15 @@ const ANONYMOUS_ANIMALS = [
           </div>
         `;
         }).join('')
-        : `<p class="text-xs text-pks-muted">Tidak ada peserta sesuai filter.</p>`;
+        : (function() {
+          if (q) {
+            const archivedHit = appState.participants.find(p => p && p.status === 'Dihapus' && String(p.name || '').toLowerCase().includes(q));
+            if (archivedHit) {
+              return `<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950">Data "<strong>${escapeHtml(archivedHit.name)}</strong>" (${escapeHtml(archivedHit.unit || '-')}) berstatus <strong>Dihapus</strong> / ada di arsip terhapus. Ubah filter status ke <strong>Arsip Terhapus</strong> untuk melihat atau memulihkannya.</div>`;
+            }
+          }
+          return `<p class="text-xs text-pks-muted">Tidak ada peserta sesuai filter.</p>`;
+        })();
     }
 
     function startPanitiaQrCameraScanner() {
@@ -5651,6 +6167,116 @@ const ANONYMOUS_ANIMALS = [
       });
     }
 
+    function getAllKnownBidangNames() {
+      const set = new Set();
+      const addList = arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          const val = String(item || '').trim();
+          if (val && val.toLowerCase() !== 'lainnya') set.add(val);
+        });
+      };
+      addList(BIDANG_OPTIONS_DAERAH);
+      addList(BIDANG_OPTIONS_WILAYAH);
+      addList(getBidangOptionsForLevel('Daerah'));
+      addList(getBidangOptionsForLevel('Wilayah'));
+      (appState.participants || []).forEach(p => {
+        if (!p || p.status === 'Dihapus') return;
+        const b = String(p.bidang || '').trim();
+        if (b && b !== '-') set.add(b);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+    }
+
+    function populatePanitiaRekapBidangDropdown() {
+      const sel = document.getElementById('pan-rekap-bidang-dropdown');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const allBidang = getAllKnownBidangNames();
+      sel.innerHTML = `<option value="">Semua Bidang</option>` +
+        allBidang.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function renderPanitiaRekapBidang() {
+      populatePanitiaRekapBidangDropdown();
+      const tbody = document.getElementById('pan-rekap-bidang-tbody');
+      const tfoot = document.getElementById('pan-rekap-bidang-tfoot');
+      const colLbl = document.getElementById('pan-rekap-bidang-col-label');
+      if (!tbody) return;
+
+      const selectedBidang = (document.getElementById('pan-rekap-bidang-dropdown')?.value || '').trim();
+      const onlyFilled = Boolean(document.getElementById('pan-rekap-bidang-only-filled')?.checked);
+      const statusFilter = document.getElementById('pan-rekap-status-filter')?.value || '';
+      const komFilter = document.getElementById('pan-rekap-commission-filter')?.value || '';
+
+      if (colLbl) {
+        colLbl.textContent = selectedBidang || 'Semua Bidang';
+      }
+
+      const activeParticipants = (appState.participants || []).filter(p => {
+        if (!p || p.status === 'Dihapus') return false;
+        if (statusFilter && p.status !== statusFilter) return false;
+        if (komFilter && p.commissionId !== komFilter && p.commissionName !== (appState.commissions.find(k => k.id === komFilter)?.name || '')) return false;
+        return true;
+      });
+
+      const knownUnits = (appState.collectors || []).map(c => ({
+        unit: String(c.unit || '').trim(),
+        level: String(c.level || 'Daerah').trim()
+      })).filter(u => u.unit);
+
+      const extraUnits = [...new Set(activeParticipants.map(p => String(p.unit || '').trim()).filter(u => u && !knownUnits.some(ku => ku.unit.toLowerCase() === u.toLowerCase())))]
+        .map(u => ({
+          unit: u,
+          level: u.toLowerCase().indexOf('dpw') === 0 ? 'Wilayah' : 'Daerah'
+        }));
+
+      const allUnits = knownUnits.concat(extraUnits);
+      const rowsHtml = [];
+      let totalPerwakilan = 0;
+
+      allUnits.forEach(uObj => {
+        const count = activeParticipants.filter(p => {
+          const sameUnit = String(p.unit || '').trim().toLowerCase() === uObj.unit.toLowerCase();
+          if (!sameUnit) return false;
+          if (!selectedBidang) return true;
+          return String(p.bidang || '').trim().toLowerCase() === selectedBidang.toLowerCase();
+        }).length;
+
+        if (onlyFilled && count === 0) return;
+
+        totalPerwakilan += count;
+        rowsHtml.push(`
+          <tr class="hover:bg-[#FFFDFB]">
+            <td class="py-2.5 px-3 text-pks-muted font-semibold">${rowsHtml.length + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-pks-darkMaroon">${escapeHtml(uObj.unit)}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${uObj.level === 'Wilayah' ? 'bg-purple-100 text-purple-800' : 'bg-[#FFF3EB] text-pks-orange'}">${escapeHtml(uObj.level)}</span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="inline-block min-w-[36px] px-2.5 py-0.5 rounded-full font-extrabold ${count > 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-stone-100 text-stone-500'}">${count}</span>
+            </td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rowsHtml.length
+        ? rowsHtml.join('')
+        : `<tr><td colspan="4" class="py-4 px-3 text-center text-pks-muted">Tidak ada data DPD / DPW sesuai filter.</td></tr>`;
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-2.5 px-3 text-right">TOTAL PERWAKILAN (${escapeHtml(selectedBidang || 'SEMUA BIDANG')})</td>
+            <td class="py-2.5 px-3 text-center text-pks-darkMaroon">${totalPerwakilan}</td>
+          </tr>
+        `;
+      }
+    }
+
     function renderPanitiaRekap() {
       const summaryBox = document.getElementById('pan-rekap-summary-cards');
       const komTbody = document.getElementById('pan-rekap-komisi-tbody');
@@ -5693,11 +6319,22 @@ const ANONYMOUS_ANIMALS = [
       let sumKomDitinjau = 0;
       let sumKomTotal = 0;
 
+      const countedKomParticipantKeys = new Set();
       komTbody.innerHTML = targetCommissions.map((k, idx) => {
-        const items = list.filter(p => p.commissionId === k.id || p.commissionName === k.name);
+        const kNameNorm = String(k.name || '').trim().toLowerCase();
+        const kIdNorm = String(k.id || '').trim().toLowerCase();
+        const items = list.filter(p => {
+          const pKomId = String(p.commissionId || '').trim().toLowerCase();
+          const pKomName = String(p.commissionName || '').trim().toLowerCase();
+          return (kIdNorm && pKomId === kIdNorm) || (kNameNorm && pKomName === kNameNorm);
+        });
         const verif = items.filter(p => p.status === 'Terverifikasi').length;
         const ditinjau = items.filter(p => p.status !== 'Terverifikasi').length;
         const tot = items.length;
+        items.forEach(p => {
+          const uniqKey = String(p.internalId || p.regId || (String(p.name || '').trim().toLowerCase() + '|' + String(p.unit || '').trim().toLowerCase()));
+          countedKomParticipantKeys.add(uniqKey);
+        });
         sumKomVerif += verif;
         sumKomDitinjau += ditinjau;
         sumKomTotal += tot;
@@ -5715,12 +6352,15 @@ const ANONYMOUS_ANIMALS = [
       }).join('');
 
       if (komTfoot) {
+        const finalKomTotal = (!komFilter && !unitFilter && !statusFilter) ? totalAll : (countedKomParticipantKeys.size || sumKomTotal);
+        const finalKomVerif = (!komFilter && !unitFilter && !statusFilter) ? totalVerif : sumKomVerif;
+        const finalKomDitinjau = (!komFilter && !unitFilter && !statusFilter) ? totalDitinjau : sumKomDitinjau;
         komTfoot.innerHTML = `
           <tr>
             <td colspan="3" class="py-2.5 px-3 text-right">TOTAL KESELURUHAN KOMISI</td>
-            <td class="py-2.5 px-3 text-center text-emerald-900">${sumKomVerif}</td>
-            <td class="py-2.5 px-3 text-center text-amber-900">${sumKomDitinjau}</td>
-            <td class="py-2.5 px-3 text-center">${sumKomTotal}</td>
+            <td class="py-2.5 px-3 text-center text-emerald-900">${finalKomVerif}</td>
+            <td class="py-2.5 px-3 text-center text-amber-900">${finalKomDitinjau}</td>
+            <td class="py-2.5 px-3 text-center">${finalKomTotal}</td>
           </tr>
         `;
       }
@@ -5901,6 +6541,8 @@ const ANONYMOUS_ANIMALS = [
           `;
         }
       }
+    
+      renderPanitiaRekapBidang();
     }
 
     let panitiaSelectedCardIds = new Set();
@@ -5931,7 +6573,8 @@ const ANONYMOUS_ANIMALS = [
         candidateCollectors = candidateCollectors.filter(c => String(c.level || '').trim().toLowerCase() !== 'wilayah');
       }
 
-      const unitList = [...new Set(candidateCollectors.map(c => c.unit).filter(Boolean))];
+      const unitList = [...new Set(candidateCollectors.map(c => c.unit).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b), 'id', { sensitivity: 'base' }));
       const placeholderText = selectedLevel === 'Wilayah'
         ? 'Semua Unit Wilayah (DPW)'
         : (selectedLevel === 'Daerah' ? 'Semua DPD Daerah' : 'Semua DPD / Unit');
@@ -6181,14 +6824,7 @@ const ANONYMOUS_ANIMALS = [
       const spec = getActiveB3PaperSpec();
       showToast(`Menyiapkan PDF ${spec.shortLabel}...`, 'info');
       await inlineDrivePhotosForPrintStage(stageEl);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: spec.orientation, unit: 'mm', format: [spec.widthMm, spec.heightMm] });
-      for (let i = 0; i < pageEls.length; i++) {
-        if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation);
-        const canvas = await html2canvas(pageEls[i], { scale: 2, useCORS: true, allowTaint: true });
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, spec.widthMm, spec.heightMm);
-      }
-      pdf.save(`Kartu_Peserta_Panitia_${spec.fileTag}_${Date.now()}.pdf`);
+      await renderSheetPagesToPdf(pageEls, spec, `Kartu_Peserta_Panitia_${spec.fileTag}_${Date.now()}.pdf`);
       await markChosenB3CardsAsPrinted(idsList);
       renderPanitiaCardSelectionList();
       showToast(`File PDF ${spec.shortLabel} berhasil diunduh.`, 'success');
@@ -6206,7 +6842,7 @@ const ANONYMOUS_ANIMALS = [
       }
       const stageEl = document.getElementById('pan-cetak-print-stage');
       await inlineDrivePhotosForPrintStage(stageEl);
-      dynStyle.textContent = `@media print { @page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0; } body.printing-panitia-batch #pan-cetak-print-stage { width: ${spec.widthMm}mm; } }`;
+      dynStyle.textContent = `@media print { @page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0; } body.printing-panitia-batch #pan-cetak-pan-layer { transform: none !important; padding: 0 !important; } body.printing-panitia-batch #pan-cetak-print-stage { width: ${spec.widthMm}mm !important; height: auto !important; transform: none !important; } }`;
       document.body.classList.add('printing-panitia-batch');
       window.print();
       setTimeout(() => document.body.classList.remove('printing-panitia-batch'), 600);
@@ -6256,6 +6892,220 @@ const ANONYMOUS_ANIMALS = [
       } else {
         window.open(url, '_blank', 'noopener,noreferrer');
       }
+    }
+
+    let activeCommentCommissionId = '';
+
+    function isPesertaSidangEnabled() {
+      const val = appState && appState.settings ? appState.settings.showMateriInPeserta : true;
+      return val !== false && String(val).toLowerCase() !== 'false';
+    }
+
+    function getLast4DigitsPhone(phoneStr) {
+      const digits = String(phoneStr || '').replace(/[^0-9]/g, '');
+      return digits.length >= 4 ? digits.slice(-4) : digits;
+    }
+
+    function handlePesertaSidangLogin(e) {
+      e.preventDefault();
+      if (!isPesertaSidangEnabled()) {
+        showToast('Halaman Sidang Komisi sedang dinonaktifkan oleh Administrator.', 'error');
+        return;
+      }
+      const regInput = String(document.getElementById('sidang-login-regid')?.value || '').trim().toLowerCase();
+      const passInput = String(document.getElementById('sidang-login-pass')?.value || '').trim();
+      if (!regInput || !passInput) {
+        showToast('Nomor Registrasi dan 4 angka terakhir No. HP wajib diisi.', 'error');
+        return;
+      }
+
+      const found = (appState.participants || []).find(p =>
+        p && p.status !== 'Dihapus' &&
+        String(p.regId || '').trim().toLowerCase() === regInput
+      );
+
+      if (!found) {
+        showToast('Nomor Registrasi tidak ditemukan atau belum terverifikasi.', 'error');
+        return;
+      }
+
+      const last4 = getLast4DigitsPhone(found.phone);
+      if (!last4 || passInput !== last4) {
+        showToast('Password salah. Gunakan 4 angka terakhir Nomor HP/WA yang terdaftar.', 'error');
+        return;
+      }
+
+      appState.activePesertaSidang = {
+        regId: found.regId,
+        name: found.name,
+        unit: found.unit,
+        commissionId: found.commissionId,
+        commissionName: found.commissionName
+      };
+      saveState();
+      renderPesertaSidangPage();
+      showToast(`Selamat datang, ${found.name}.`, 'success');
+    }
+
+    function logoutPesertaSidang() {
+      appState.activePesertaSidang = null;
+      const rEl = document.getElementById('sidang-login-regid');
+      const pEl = document.getElementById('sidang-login-pass');
+      if (rEl) rEl.value = '';
+      if (pEl) { pEl.value = ''; pEl.type = 'password'; }
+      saveState();
+      renderPesertaSidangPage();
+      showToast('Anda keluar dari halaman Sidang Komisi.', 'info');
+    }
+
+    function renderPesertaSidangPage() {
+      const disabledCard = document.getElementById('sidang-disabled-card');
+      const loginCard = document.getElementById('sidang-login-card');
+      const ws = document.getElementById('sidang-workspace');
+      if (!disabledCard || !loginCard || !ws) return;
+
+      if (!isPesertaSidangEnabled()) {
+        disabledCard.classList.remove('hidden');
+        loginCard.classList.add('hidden');
+        ws.classList.add('hidden');
+        return;
+      }
+      disabledCard.classList.add('hidden');
+
+      const active = appState.activePesertaSidang;
+      if (!active) {
+        loginCard.classList.remove('hidden');
+        ws.classList.add('hidden');
+        return;
+      }
+
+      loginCard.classList.add('hidden');
+      ws.classList.remove('hidden');
+
+      document.getElementById('sidang-peserta-regid').textContent = active.regId || '';
+      document.getElementById('sidang-peserta-name').textContent = active.name || '';
+      document.getElementById('sidang-peserta-meta').textContent = `${active.unit || '-'} • ${active.commissionName || '-'}`;
+
+      const allExcelBtn = document.getElementById('sidang-all-excel-btn');
+      if (allExcelBtn) {
+        if (appState.settings.materiAllExcelUrl) {
+          allExcelBtn.href = appState.settings.materiAllExcelUrl;
+          allExcelBtn.target = '_blank';
+          allExcelBtn.rel = 'noopener noreferrer';
+        } else {
+          allExcelBtn.href = '#materi-all-excel';
+          allExcelBtn.removeAttribute('target');
+        }
+      }
+
+      const videoBox = document.getElementById('sidang-video-embed-box');
+      if (videoBox) {
+        const embed = getYoutubeEmbedUrl(appState.settings.materiVideoUrl);
+        if (embed) {
+          videoBox.innerHTML = `<iframe src="${embed}" class="w-full h-full min-h-[210px]" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        } else {
+          videoBox.innerHTML = `<div class="space-y-1"><p class="text-sm font-bold">Video pengantar Sidang Komisi</p><p class="text-xs text-white/75">Tautan video belum diatur oleh Administrator.</p></div>`;
+        }
+      }
+
+      const box = document.getElementById('sidang-materi-list');
+      if (!box) return;
+      const comments = Array.isArray(appState.materiComments) ? appState.materiComments : [];
+      box.innerHTML = appState.commissions.map((k, idx) => {
+        const slides = Number(k.slidesCount || 0);
+        const roomLabel = k.room || 'Ruang Sidang';
+        const cCount = comments.filter(c => c.commissionId === k.id).length;
+        const pptxBtn = k.pptxUrl
+          ? `<a href="${escapeHtml(k.pptxUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl text-center text-xs font-bold border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] transition">↓ Unduh PPTX</a>`
+          : `<button type="button" onclick="showToast('File PPTX belum diunggah.', 'info')" class="w-full py-2 rounded-xl text-xs font-bold border border-[#E5CEBC] text-pks-muted bg-[#FFFDFB]">↓ Unduh PPTX</button>`;
+        const excelBtn = k.excelUrl
+          ? `<a href="${escapeHtml(k.excelUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl text-center text-xs font-bold border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] transition">↓ Unduh Excel</a>`
+          : `<button type="button" onclick="showToast('File Excel belum diunggah.', 'info')" class="w-full py-2 rounded-xl text-xs font-bold border border-[#E5CEBC] text-pks-muted bg-[#FFFDFB]">↓ Unduh Excel</button>`;
+        return `
+          <div class="bg-white rounded-3xl p-5 border border-pks-warmBorder shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-[#FFF3EB] text-pks-orange font-extrabold text-xs flex items-center justify-center shrink-0">K${idx + 1}</div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-extrabold text-pks-darkMaroon leading-snug">${escapeHtml(k.name)}</h4>
+                <p class="text-[11px] text-pks-muted mt-0.5">${slides} slide • ${escapeHtml(roomLabel)}</p>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <button type="button" onclick="openPanitiaProjector(${idx})" class="w-full py-2.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
+                Tampilkan Presentasi (Proyektor)
+              </button>
+              ${pptxBtn}
+              ${excelBtn}
+              <button type="button" onclick="openMateriCommentModal('${escapeHtml(k.id)}')" class="w-full py-2 rounded-xl text-xs font-bold bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE] hover:bg-[#FDE9DA] transition">
+                💬 Komentar / Pertanyaan (${cCount})
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openMateriCommentModal(commissionId) {
+      const k = appState.commissions.find(item => item.id === commissionId);
+      if (!k) return;
+      activeCommentCommissionId = commissionId;
+      document.getElementById('materi-comment-modal-title').textContent = `Diskusi: ${k.name}`;
+      document.getElementById('materi-comment-input').value = '';
+      renderMateriCommentsList();
+      document.getElementById('materi-comment-modal').classList.remove('hidden');
+    }
+
+    function closeMateriCommentModal() {
+      document.getElementById('materi-comment-modal').classList.add('hidden');
+      activeCommentCommissionId = '';
+    }
+
+    function renderMateriCommentsList() {
+      const listEl = document.getElementById('materi-comment-list');
+      const countEl = document.getElementById('materi-comment-count');
+      if (!listEl) return;
+      const items = (appState.materiComments || []).filter(c => c.commissionId === activeCommentCommissionId);
+      if (countEl) countEl.textContent = items.length;
+      listEl.innerHTML = items.length
+        ? items.map(c => `
+            <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder space-y-1 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-extrabold text-pks-darkMaroon">${escapeHtml(c.authorName)} <span class="font-normal text-pks-muted">(${escapeHtml(c.authorUnit || '-')})</span></p>
+                <span class="text-[10px] text-pks-muted">${escapeHtml(c.createdAt || '')}</span>
+              </div>
+              <p class="text-pks-darkMaroon leading-relaxed whitespace-pre-wrap">${escapeHtml(c.text)}</p>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-pks-muted text-center py-4">Belum ada komentar atau pertanyaan untuk materi komisi ini.</p>`;
+    }
+
+    function submitMateriComment(e) {
+      e.preventDefault();
+      const active = appState.activePesertaSidang;
+      if (!active) {
+        showToast('Silakan login terlebih dahulu sebagai peserta.', 'error');
+        return;
+      }
+      const text = (document.getElementById('materi-comment-input')?.value || '').trim();
+      if (!text || !activeCommentCommissionId) return;
+
+      if (!Array.isArray(appState.materiComments)) appState.materiComments = [];
+      const entry = {
+        id: 'CMT-' + Date.now(),
+        commissionId: activeCommentCommissionId,
+        authorRegId: active.regId,
+        authorName: active.name,
+        authorUnit: active.unit,
+        text,
+        createdAt: new Date().toLocaleString('id-ID')
+      };
+      appState.materiComments.unshift(entry);
+      saveState();
+      document.getElementById('materi-comment-input').value = '';
+      renderMateriCommentsList();
+      renderPesertaSidangPage();
+      showToast('Komentar / pertanyaan berhasil dikirim.', 'success');
+      postToGas({ action: 'add_materi_comment', comment: entry }).catch(() => {});
     }
 
     function renderPanitiaMateriList() {
@@ -6468,7 +7318,7 @@ const ANONYMOUS_ANIMALS = [
       const hasUploadedPhoto = Boolean(p.photoDataUrl || p.photoUrl);
 
       const currentLevel = p.level || 'Daerah';
-      const bidangList = currentLevel === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
+      const bidangList = getBidangOptionsForLevel(currentLevel);
       const hasCustomBidang = p.bidang && !bidangList.includes(p.bidang) && p.bidang !== 'Lainnya';
 
       body.innerHTML = `
@@ -6590,7 +7440,7 @@ const ANONYMOUS_ANIMALS = [
       const sel = document.getElementById('edit-p-bidang');
       if (!sel) return;
       const curVal = sel.value;
-      const list = levelVal === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
+      const list = getBidangOptionsForLevel(levelVal);
       sel.innerHTML = `<option value="">-- Kosongkan --</option>` +
         list.map(b => `<option value="${escapeHtml(b)}" ${curVal === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
       toggleEditModalOtherBidang();
@@ -6700,7 +7550,7 @@ const ANONYMOUS_ANIMALS = [
       const footer = document.getElementById('participant-detail-modal-footer');
       const detailPhotoSrc = getParticipantPhotoSrc(p);
       const currentLevel = p.level || col.level || 'Daerah';
-      const bidangList = currentLevel === 'Wilayah' ? BIDANG_OPTIONS_WILAYAH : BIDANG_OPTIONS_DAERAH;
+      const bidangList = getBidangOptionsForLevel(currentLevel);
       const hasCustomBidang = p.bidang && !bidangList.includes(p.bidang) && p.bidang !== 'Lainnya';
 
       body.innerHTML = `
@@ -7685,14 +8535,595 @@ const ANONYMOUS_ANIMALS = [
       renderPanitiaInputHistory();
     }
 
+    let activeBidangUnsurTab = 'Daerah';
+
+    function ensureCommissionBidangMap() {
+      if (!appState.commissionBidangMap || typeof appState.commissionBidangMap !== 'object') {
+        appState.commissionBidangMap = {};
+      }
+      // Seed default mappings from DEFAULT_COMMISSIONS description keywords if empty
+      if (Object.keys(appState.commissionBidangMap).length === 0) {
+        const defaultsMap = {
+          'kom-1': ['DPD', 'DPW'],
+          'kom-2': ['Bidang Komunikasi dan Digital'],
+          'kom-3': ['Bidang Pemenangan PEMILU dan PILKADA', 'Bidang Kepemudaan'],
+          'kom-4': [
+            'Bidang Perempuan dan Keluarga / Bipeka',
+            'Bidang Ekonomi, Keuangan, dan Industri',
+            'Bidang Ketenagakerjaan / Bidnaker',
+            'Bidang Pendidikan dan Kesehatan',
+            'Bidang Desa dan Koperasi',
+            'Bidang Relawan dan Saksi Wilayah',
+            'Bidang Seni dan Budaya',
+            'Bidang Pembinaan Masyarakat Rentan dan Disabilitas',
+            'Bidang Pembinaan Umat dan Kerukunan Beragama'
+          ],
+          'kom-5': ['MPD', 'Bidang Advokasi Partai', 'Bidang Politik, Hukum dan Keamanan'],
+          'kom-6': [
+            'Bidang Kaderisasi Anggota Partai',
+            'Bidang Kepanduan dan Bela Negara',
+            'Bidang Pemberdayaan UMKM dan Ekonomi Kreatif',
+            'Bidang Petani dan Nelayan',
+            'Bidang Energi, Lingkungan Hidup, dan Perubahan Iklim',
+            'Bidang Pelatihan dan Pengembangan Kepemimpinan Partai'
+          ],
+          'kom-7': ['MPW'],
+          'kom-8': ['DED', 'DSW']
+        };
+        appState.commissionBidangMap = defaultsMap;
+      }
+    }
+
+    function syncCommissionDescriptionsFromBidangMap() {
+      ensureCommissionBidangMap();
+      (appState.commissions || []).forEach(k => {
+        const mapped = appState.commissionBidangMap[k.id];
+        if (Array.isArray(mapped) && mapped.length) {
+          k.description = mapped.join(', ');
+        }
+      });
+    }
+
+    function resolveCommissionByBidangName(bidangName, fallbackKomObj) {
+      ensureCommissionBidangMap();
+      const targetBidang = String(bidangName || '').trim().toLowerCase();
+      if (targetBidang && targetBidang !== 'lainnya') {
+        for (const k of (appState.commissions || [])) {
+          const list = appState.commissionBidangMap[k.id] || [];
+          if (list.some(b => String(b || '').trim().toLowerCase() === targetBidang)) {
+            return k;
+          }
+        }
+      }
+      return fallbackKomObj || (appState.commissions && appState.commissions[0]) || null;
+    }
+
+    function createNewCommissionFromBuilder() {
+      const nameInp = document.getElementById('admin-create-komisi-name');
+      const roomInp = document.getElementById('admin-create-komisi-room');
+      const quotaInp = document.getElementById('admin-create-komisi-quota');
+      const newName = nameInp ? nameInp.value.trim() : '';
+      if (!newName) {
+        showToast('Masukkan nama komisi baru terlebih dahulu.', 'error');
+        if (nameInp) nameInp.focus();
+        return;
+      }
+      const roomVal = roomInp ? roomInp.value.trim() : '';
+      const quotaVal = quotaInp ? Math.max(0, Number(quotaInp.value) || 1) : 1;
+
+      const existingNums = (appState.commissions || [])
+        .map(k => {
+          const m = String(k.id || '').match(/^kom-(\d+)$/i);
+          return m ? parseInt(m[1], 10) : 0;
+        });
+      const nextNum = (existingNums.length ? Math.max.apply(null, existingNums) : 0) + 1;
+      const newId = 'kom-' + nextNum;
+
+      const newKom = {
+        id: newId,
+        name: newName,
+        description: '',
+        room: roomVal,
+        maxDelegates: quotaVal,
+        slidesCount: 0,
+        presentationUrl: '',
+        pptxUrl: '',
+        excelUrl: ''
+      };
+
+      appState.commissions.push(newKom);
+      ensureCommissionBidangMap();
+      appState.commissionBidangMap[newId] = [];
+
+      if (nameInp) nameInp.value = '';
+      if (roomInp) roomInp.value = '';
+
+      saveState();
+      populateTargetKomisiSelect(newId);
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+      renderBeranda();
+      renderPanitiaMateriList();
+      renderCollectorWorkspace();
+      showToast(`Komisi "${newName}" berhasil dibuat. Silakan masukkan bidang ke komisi ini.`, 'success');
+    }
+
+    function populateTargetKomisiSelect(forceSelectId = '') {
+      const sel = document.getElementById('admin-target-komisi-select');
+      if (!sel) return;
+      const prevVal = forceSelectId || sel.value;
+      sel.innerHTML = (appState.commissions || []).map((k, idx) =>
+        `<option value="${escapeHtml(k.id)}">Komisi ${idx + 1}: ${escapeHtml(k.name)}</option>`
+      ).join('');
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function populatePickBidangDropdown() {
+      const sel = document.getElementById('admin-pick-bidang-dropdown');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const dpdOpts = getBidangOptionsForLevel('Daerah').filter(b => b && String(b).toLowerCase() !== 'lainnya');
+      const dpwOpts = getBidangOptionsForLevel('Wilayah').filter(b => b && String(b).toLowerCase() !== 'lainnya');
+
+      const dpdHtml = dpdOpts.length
+        ? `<optgroup label="Unsur DPD (Daerah)">` + dpdOpts.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)} (DPD)</option>`).join('') + `</optgroup>`
+        : '';
+      const dpwHtml = dpwOpts.length
+        ? `<optgroup label="Unsur DPW (Wilayah)">` + dpwOpts.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)} (DPW)</option>`).join('') + `</optgroup>`
+        : '';
+
+      sel.innerHTML = `<option value="">-- Pilih Bidang (DPD &amp; DPW) --</option>` + dpdHtml + dpwHtml;
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function handlePickBidangFromDropdown(val) {
+      const clean = String(val || '').trim();
+      if (!clean) return;
+      const inp = document.getElementById('admin-new-bidang-input');
+      if (inp) inp.value = clean;
+      const targetKomId = document.getElementById('admin-target-komisi-select')?.value || (appState.commissions[0] && appState.commissions[0].id) || '';
+      if (targetKomId) {
+        assignBidangToCommission(clean, targetKomId);
+        saveState();
+        renderAdminCommissionsEditor();
+        renderBidangUnsurMenu();
+        const dd = document.getElementById('admin-pick-bidang-dropdown');
+        if (dd) dd.value = '';
+        if (inp) inp.value = '';
+        showToast(`Bidang "${clean}" dimasukkan ke komisi terpilih.`, 'success');
+      }
+    }
+
+    function assignBidangToCommission(bidangName, komId) {
+      ensureCommissionBidangMap();
+      const cleanBidang = String(bidangName || '').trim();
+      if (!cleanBidang || !komId) return;
+      // Hapus bidang ini dari pemetaan komisi lain agar 1 bidang konsisten ke 1 komisi tujuan
+      Object.keys(appState.commissionBidangMap).forEach(kId => {
+        appState.commissionBidangMap[kId] = (appState.commissionBidangMap[kId] || []).filter(
+          b => String(b || '').trim().toLowerCase() !== cleanBidang.toLowerCase()
+        );
+      });
+      if (!Array.isArray(appState.commissionBidangMap[komId])) {
+        appState.commissionBidangMap[komId] = [];
+      }
+      if (!appState.commissionBidangMap[komId].some(b => String(b || '').trim().toLowerCase() === cleanBidang.toLowerCase())) {
+        appState.commissionBidangMap[komId].push(cleanBidang);
+      }
+      syncCommissionDescriptionsFromBidangMap();
+    }
+
+    function switchBidangUnsurMenu(levelKey) {
+      activeBidangUnsurTab = levelKey === 'Wilayah' ? 'Wilayah' : 'Daerah';
+      const btnDpd = document.getElementById('btn-bidang-menu-dpd');
+      const btnDpw = document.getElementById('btn-bidang-menu-dpw');
+      if (btnDpd && btnDpw) {
+        if (activeBidangUnsurTab === 'Wilayah') {
+          btnDpw.className = 'px-3.5 py-1.5 rounded-lg bg-pks-orange text-white transition';
+          btnDpd.className = 'px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition';
+        } else {
+          btnDpd.className = 'px-3.5 py-1.5 rounded-lg bg-pks-orange text-white transition';
+          btnDpw.className = 'px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition';
+        }
+      }
+      renderBidangUnsurMenu();
+    }
+
+    function renderBidangUnsurMenu() {
+      if (!appState.bidangByLevel) {
+        appState.bidangByLevel = {
+          Daerah: BIDANG_OPTIONS_DAERAH.slice(),
+          Wilayah: BIDANG_OPTIONS_WILAYAH.slice()
+        };
+      }
+      ensureCommissionBidangMap();
+      populateTargetKomisiSelect();
+      populatePickBidangDropdown();
+
+      const targetKomId = document.getElementById('admin-target-komisi-select')?.value || (appState.commissions[0] && appState.commissions[0].id) || '';
+      const targetKomObj = (appState.commissions || []).find(k => k.id === targetKomId) || null;
+
+      const dpdList = getBidangOptionsForLevel('Daerah');
+      const dpwList = getBidangOptionsForLevel('Wilayah');
+      const dpdSet = new Set(dpdList.map(x => x.toLowerCase()));
+      const dpwSet = new Set(dpwList.map(x => x.toLowerCase()));
+      const khususDpd = dpdList.filter(x => !dpwSet.has(x.toLowerCase()));
+      const khususDpw = dpwList.filter(x => !dpdSet.has(x.toLowerCase()));
+
+      const sumBox = document.getElementById('admin-bidang-unsur-summary');
+      if (sumBox) {
+        const mappedInSelected = (appState.commissionBidangMap[targetKomId] || []);
+        sumBox.innerHTML = `
+          <div class="p-3.5 rounded-2xl border ${activeBidangUnsurTab === 'Daerah' ? 'border-pks-orange bg-[#FFF7F0]' : 'border-pks-warmBorder bg-[#FFFDFB]'} space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-pks-darkMaroon">Unsur DPD (Daerah)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF3EB] text-pks-orange">${dpdList.length} Pilihan</span>
+            </div>
+            <p class="text-[11px] text-pks-muted">Khusus DPD: <strong>${escapeHtml(khususDpd.join(', ') || '-')}</strong></p>
+          </div>
+          <div class="p-3.5 rounded-2xl border border-pks-warmBorder bg-[#FFFDFB] space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-pks-darkMaroon">Komisi Terpilih: ${escapeHtml(targetKomObj ? targetKomObj.name : '-')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${mappedInSelected.length} Bidang Masuk</span>
+            </div>
+            <p class="text-[11px] text-pks-muted">Bidang otomatis ke komisi ini: <strong>${escapeHtml(mappedInSelected.join(', ') || 'Belum ada')}</strong></p>
+          </div>
+        `;
+      }
+
+      const activeList = getBidangOptionsForLevel(activeBidangUnsurTab);
+      const otherSet = new Set(getBidangOptionsForLevel(activeBidangUnsurTab === 'Wilayah' ? 'Daerah' : 'Wilayah').map(x => x.toLowerCase()));
+      const listEl = document.getElementById('admin-bidang-unsur-list');
+      if (listEl) {
+        const groupedByKom = (appState.commissions || []).map(k => {
+          const items = (appState.commissionBidangMap[k.id] || []).filter(b =>
+            activeList.some(act => act.toLowerCase() === String(b || '').toLowerCase())
+          );
+          return { kom: k, items };
+        });
+
+        const mappedAllLower = new Set();
+        groupedByKom.forEach(g => g.items.forEach(b => mappedAllLower.add(String(b).toLowerCase())));
+        const unmappedItems = activeList.filter(b => !mappedAllLower.has(String(b).toLowerCase()));
+
+        let htmlOut = groupedByKom.filter(g => g.items.length > 0).map(g => `
+          <div class="p-3 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-pks-darkMaroon">${escapeHtml(g.kom.name)}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF3EB] text-pks-orange">${g.items.length} Bidang</span>
+                <button type="button" onclick="renameCommissionPrompt('${escapeHtml(g.kom.id)}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC]">Edit Nama</button>
+                <button type="button" onclick="deleteCommissionById('${escapeHtml(g.kom.id)}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus Komisi</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${g.items.map(b => {
+                const idx = activeList.findIndex(x => x.toLowerCase() === String(b).toLowerCase());
+                const isExclusive = !otherSet.has(String(b).toLowerCase());
+                return `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border ${isExclusive ? 'bg-[#FFF7F0] border-[#F5D6BE] text-pks-darkMaroon' : 'bg-white border-pks-warmBorder text-pks-darkMaroon'} font-semibold">
+                    <span>${escapeHtml(b)}</span>
+                    ${idx >= 0 ? `<button type="button" onclick="removeBidangFromActiveUnsur(${idx})" class="ml-0.5 text-rose-600 hover:text-rose-800 font-extrabold" title="Hapus">✕</button>` : ''}
+                  </span>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        if (unmappedItems.length > 0) {
+          htmlOut += `
+            <div class="p-3 rounded-2xl bg-stone-50 border border-pks-warmBorder space-y-2">
+              <p class="font-bold text-pks-muted text-[11px]">Bidang Belum Dipetakan ke Komisi Tertentu:</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${unmappedItems.map(b => {
+                  const idx = activeList.findIndex(x => x.toLowerCase() === String(b).toLowerCase());
+                  return `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-pks-warmBorder bg-white text-pks-darkMaroon font-semibold">
+                      <span>${escapeHtml(b)}</span>
+                      <button type="button" onclick="assignBidangToSelectedCommission('${escapeHtml(b)}')" class="text-[10px] px-1.5 py-0.5 rounded bg-pks-orange text-white font-bold">+ Masuk Komisi</button>
+                      ${idx >= 0 ? `<button type="button" onclick="removeBidangFromActiveUnsur(${idx})" class="text-rose-600 hover:text-rose-800 font-extrabold" title="Hapus">✕</button>` : ''}
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        listEl.innerHTML = htmlOut || '<p class="text-pks-muted">Belum ada bidang terdaftar.</p>';
+      }
+    }
+
+    function assignBidangToSelectedCommission(bidangName) {
+      const targetKomId = document.getElementById('admin-target-komisi-select')?.value || (appState.commissions[0] && appState.commissions[0].id) || '';
+      if (!targetKomId) return;
+      assignBidangToCommission(bidangName, targetKomId);
+      saveState();
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+      showToast(`Bidang "${bidangName}" dimasukkan ke komisi terpilih.`, 'success');
+    }
+
+    function addBidangToActiveUnsur() {
+      const inp = document.getElementById('admin-new-bidang-input');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) {
+        showToast('Masukkan nama bidang terlebih dahulu.', 'error');
+        return;
+      }
+      const targetKomId = document.getElementById('admin-target-komisi-select')?.value || (appState.commissions[0] && appState.commissions[0].id) || '';
+      const list = getBidangOptionsForLevel(activeBidangUnsurTab);
+      if (!list.some(x => x.toLowerCase() === val.toLowerCase())) {
+        list.push(val);
+        appState.bidangByLevel[activeBidangUnsurTab] = list;
+      }
+      if (targetKomId) {
+        assignBidangToCommission(val, targetKomId);
+      }
+      if (inp) inp.value = '';
+      saveState();
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+      showToast(`Bidang "${val}" ditambahkan dan otomatis masuk ke komisi terpilih.`, 'success');
+    }
+
+    function removeBidangFromActiveUnsur(idx) {
+      const list = getBidangOptionsForLevel(activeBidangUnsurTab);
+      if (idx < 0 || idx >= list.length) return;
+      const removed = list[idx];
+      list.splice(idx, 1);
+      appState.bidangByLevel[activeBidangUnsurTab] = list;
+      ensureCommissionBidangMap();
+      Object.keys(appState.commissionBidangMap).forEach(kId => {
+        appState.commissionBidangMap[kId] = (appState.commissionBidangMap[kId] || []).filter(
+          b => String(b || '').trim().toLowerCase() !== String(removed || '').trim().toLowerCase()
+        );
+      });
+      syncCommissionDescriptionsFromBidangMap();
+      saveState();
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+    }
+
+    function resetBidangActiveUnsurToDefault() {
+      appState.bidangByLevel[activeBidangUnsurTab] = activeBidangUnsurTab === 'Wilayah'
+        ? BIDANG_OPTIONS_WILAYAH.slice()
+        : BIDANG_OPTIONS_DAERAH.slice();
+      saveState();
+      renderBidangUnsurMenu();
+      showToast(`Daftar bidang ${activeBidangUnsurTab === 'Wilayah' ? 'DPW' : 'DPD'} dikembalikan ke bawaan.`, 'info');
+    }
+
+    async function saveBidangUnsurSettings() {
+      ensureCommissionBidangMap();
+      syncCommissionDescriptionsFromBidangMap();
+      ensureKomisiBidangProfiles();
+      const activeProfKey = appState.activeKomisiBidangProfile || 'default';
+      appState.komisiBidangProfiles[activeProfKey] = {
+        commissions: JSON.parse(JSON.stringify(appState.commissions)),
+        bidangByLevel: {
+          Daerah: getBidangOptionsForLevel('Daerah'),
+          Wilayah: getBidangOptionsForLevel('Wilayah')
+        }
+      };
+      saveState();
+      populatePanitiaUnitAndBidangOptions();
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+      renderBeranda();
+      renderPanitiaMateriList();
+      if (appState.activeCollector) renderCollectorWorkspace();
+      showToast('Komisi & daftar bidang unsur berhasil disimpan.', 'success');
+      try {
+        await postToGas({
+          action: 'save_komisi_bidang_revisi',
+          activateProfile: activeProfKey === 'revisi' ? 'revisi' : '',
+          commissions: appState.commissions,
+          bidangByLevel: {
+            Daerah: getBidangOptionsForLevel('Daerah'),
+            Wilayah: getBidangOptionsForLevel('Wilayah')
+          }
+        });
+      } catch (e) {}
+    }
+
+    function ensureKomisiBidangProfiles() {
+      if (!appState.komisiBidangProfiles || typeof appState.komisiBidangProfiles !== 'object') {
+        appState.komisiBidangProfiles = {};
+      }
+      if (!appState.komisiBidangProfiles.default) {
+        appState.komisiBidangProfiles.default = {
+          commissions: JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS)),
+          bidangByLevel: {
+            Daerah: BIDANG_OPTIONS_DAERAH.slice(),
+            Wilayah: BIDANG_OPTIONS_WILAYAH.slice()
+          }
+        };
+      }
+      if (!appState.komisiBidangProfiles.revisi) {
+        appState.komisiBidangProfiles.revisi = {
+          commissions: JSON.parse(JSON.stringify(appState.commissions || DEFAULT_COMMISSIONS)),
+          bidangByLevel: {
+            Daerah: getBidangOptionsForLevel('Daerah'),
+            Wilayah: getBidangOptionsForLevel('Wilayah')
+          }
+        };
+      }
+      if (!appState.activeKomisiBidangProfile) {
+        appState.activeKomisiBidangProfile = (appState.settings && appState.settings.activeKomisiBidangProfile === 'revisi')
+          ? 'revisi'
+          : 'default';
+      }
+    }
+
+    function updateKomisiBidangProfileUi(syncBadgeText = '') {
+      ensureKomisiBidangProfiles();
+      const isRevisi = appState.activeKomisiBidangProfile === 'revisi';
+      const btnDef = document.getElementById('btn-profile-komisi-default');
+      const btnRev = document.getElementById('btn-profile-komisi-revisi');
+      const statusTxt = document.getElementById('komisi-profile-status-text');
+      if (btnDef && btnRev) {
+        if (isRevisi) {
+          btnRev.className = 'px-3.5 py-1.5 rounded-lg bg-pks-orange text-white transition';
+          btnDef.className = 'px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition';
+        } else {
+          btnDef.className = 'px-3.5 py-1.5 rounded-lg bg-pks-maroon text-white transition';
+          btnRev.className = 'px-3.5 py-1.5 rounded-lg text-pks-darkMaroon hover:bg-[#FFF5EC] transition';
+        }
+      }
+      if (statusTxt) {
+        const extraNote = syncBadgeText ? ` • <span class="text-emerald-700 font-bold">${escapeHtml(syncBadgeText)}</span>` : '';
+        statusTxt.innerHTML = isRevisi
+          ? `Aktif saat ini: <strong class="text-pks-orange">Sheet Baru (Komisi_Revisi &amp; Bidang_Unsur_Revisi)</strong>${extraNote}`
+          : `Aktif saat ini: <strong class="text-pks-maroon">Sheet Awal (Komisi &amp; Bidang Bawaan)</strong>${extraNote}`;
+      }
+    }
+
+    async function switchKomisiBidangProfile(profileKey) {
+      ensureKomisiBidangProfiles();
+      const currentKey = appState.activeKomisiBidangProfile || 'default';
+      appState.komisiBidangProfiles[currentKey] = {
+        commissions: JSON.parse(JSON.stringify(appState.commissions)),
+        bidangByLevel: {
+          Daerah: getBidangOptionsForLevel('Daerah'),
+          Wilayah: getBidangOptionsForLevel('Wilayah')
+        }
+      };
+
+      const nextKey = profileKey === 'revisi' ? 'revisi' : 'default';
+      appState.activeKomisiBidangProfile = nextKey;
+      appState.settings.activeKomisiBidangProfile = nextKey;
+      const targetProf = appState.komisiBidangProfiles[nextKey];
+      if (targetProf) {
+        if (Array.isArray(targetProf.commissions) && targetProf.commissions.length) {
+          appState.commissions = JSON.parse(JSON.stringify(targetProf.commissions));
+        }
+        if (targetProf.bidangByLevel) {
+          appState.bidangByLevel = {
+            Daerah: Array.isArray(targetProf.bidangByLevel.Daerah) && targetProf.bidangByLevel.Daerah.length
+              ? targetProf.bidangByLevel.Daerah.slice()
+              : BIDANG_OPTIONS_DAERAH.slice(),
+            Wilayah: Array.isArray(targetProf.bidangByLevel.Wilayah) && targetProf.bidangByLevel.Wilayah.length
+              ? targetProf.bidangByLevel.Wilayah.slice()
+              : BIDANG_OPTIONS_WILAYAH.slice()
+          };
+        }
+      }
+
+      saveState();
+      updateKomisiBidangProfileUi();
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+      renderBeranda();
+      renderPanitiaMateriList();
+      populatePanitiaUnitAndBidangOptions();
+      if (appState.activeCollector) renderCollectorWorkspace();
+      showToast(
+        nextKey === 'revisi'
+          ? 'Beralih ke Sheet Baru (Komisi_Revisi & Bidang_Unsur_Revisi).'
+          : 'Kembali ke pengaturan Sheet Awal (Komisi).',
+        'success'
+      );
+      try {
+        await postToGas({
+          action: 'update_settings',
+          settings: { activeKomisiBidangProfile: nextKey }
+        });
+      } catch (e) {}
+    }
+
+    function copyDefaultToRevisiProfile() {
+      ensureKomisiBidangProfiles();
+      const src = appState.komisiBidangProfiles.default || {
+        commissions: DEFAULT_COMMISSIONS,
+        bidangByLevel: {
+          Daerah: BIDANG_OPTIONS_DAERAH,
+          Wilayah: BIDANG_OPTIONS_WILAYAH
+        }
+      };
+      appState.komisiBidangProfiles.revisi = {
+        commissions: JSON.parse(JSON.stringify(src.commissions || appState.commissions)),
+        bidangByLevel: {
+          Daerah: Array.isArray(src.bidangByLevel && src.bidangByLevel.Daerah) ? src.bidangByLevel.Daerah.slice() : BIDANG_OPTIONS_DAERAH.slice(),
+          Wilayah: Array.isArray(src.bidangByLevel && src.bidangByLevel.Wilayah) ? src.bidangByLevel.Wilayah.slice() : BIDANG_OPTIONS_WILAYAH.slice()
+        }
+      };
+      if (appState.activeKomisiBidangProfile === 'revisi') {
+        appState.commissions = JSON.parse(JSON.stringify(appState.komisiBidangProfiles.revisi.commissions));
+        appState.bidangByLevel = JSON.parse(JSON.stringify(appState.komisiBidangProfiles.revisi.bidangByLevel));
+        renderAdminCommissionsEditor();
+        renderBidangUnsurMenu();
+      }
+      saveState();
+      updateKomisiBidangProfileUi('Draf disalin dari Sheet Awal');
+      showToast('Data Sheet Awal berhasil disalin ke draf Sheet Baru (Revisi).', 'info');
+    }
+
+    async function saveAllToNewRevisiSheets() {
+      ensureKomisiBidangProfiles();
+      ensureCommissionBidangMap();
+      syncCommissionDescriptionsFromBidangMap();
+
+      const bidangPayload = {
+        Daerah: getBidangOptionsForLevel('Daerah'),
+        Wilayah: getBidangOptionsForLevel('Wilayah')
+      };
+
+      appState.activeKomisiBidangProfile = 'revisi';
+      appState.settings.activeKomisiBidangProfile = 'revisi';
+      appState.komisiBidangProfiles.revisi = {
+        commissions: JSON.parse(JSON.stringify(appState.commissions)),
+        bidangByLevel: {
+          Daerah: bidangPayload.Daerah.slice(),
+          Wilayah: bidangPayload.Wilayah.slice()
+        }
+      };
+      saveState();
+      updateKomisiBidangProfileUi('Menyimpan ke Google Sheet...');
+      renderBeranda();
+      renderPanitiaMateriList();
+      populatePanitiaUnitAndBidangOptions();
+      if (appState.activeCollector) renderCollectorWorkspace();
+      showToast('Menyimpan ke sheet baru (Komisi_Revisi & Bidang_Unsur_Revisi)...', 'info');
+
+      try {
+        const res = await postToGas({
+          action: 'save_komisi_bidang_revisi',
+          activateProfile: 'revisi',
+          commissions: appState.commissions,
+          bidangByLevel: bidangPayload
+        });
+        if (res && res.success) {
+          updateKomisiBidangProfileUi('Tersimpan di Komisi_Revisi & Bidang_Unsur_Revisi');
+          showToast('Berhasil disimpan ke sheet baru Komisi_Revisi & Bidang_Unsur_Revisi! Sheet awal tetap aman.', 'success');
+        } else {
+          updateKomisiBidangProfileUi('Tersimpan lokal (cek deploy GAS)');
+          showToast('Tersimpan di browser. Pastikan Code_Rakerwil_PKS_Jateng_2026_fixed_v28.js sudah di-deploy ulang di Apps Script.', 'info');
+        }
+      } catch (err) {
+        updateKomisiBidangProfileUi('Tersimpan lokal (gagal koneksi GAS)');
+        showToast('Gagal kirim ke Google Sheet: ' + err.message, 'error');
+      }
+    }
+
     function initAdminCommissionsAndFormTab() {
       document.getElementById('chk-show-materi-kolektif').checked = Boolean(appState.settings.showMateriInKolektif);
       document.getElementById('chk-show-materi-panitia').checked = Boolean(appState.settings.showMateriInPanitia);
+      const chkPeserta = document.getElementById('chk-show-materi-peserta');
+      if (chkPeserta) chkPeserta.checked = appState.settings.showMateriInPeserta !== false && String(appState.settings.showMateriInPeserta).toLowerCase() !== 'false';
       const chkJenjang = document.getElementById('chk-show-jenjang-in-card');
       if (chkJenjang) chkJenjang.checked = isJenjangVisibleOnCard();
       document.getElementById('set-materi-video').value = appState.settings.materiVideoUrl || '';
       document.getElementById('set-materi-all-excel').value = appState.settings.materiAllExcelUrl || '';
+      updateKomisiBidangProfileUi();
+      updateKomisiBidangProfileUi();
       renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
       renderAdminFormRequirements();
     }
 
@@ -7712,6 +9143,8 @@ const ANONYMOUS_ANIMALS = [
     function saveMateriVisibilitySettings() {
       appState.settings.showMateriInKolektif = document.getElementById('chk-show-materi-kolektif').checked;
       appState.settings.showMateriInPanitia = document.getElementById('chk-show-materi-panitia').checked;
+      const chkPesertaSave = document.getElementById('chk-show-materi-peserta');
+      if (chkPesertaSave) appState.settings.showMateriInPeserta = chkPesertaSave.checked;
       const chkJenjang = document.getElementById('chk-show-jenjang-in-card');
       if (chkJenjang) appState.settings.showJenjangInCard = chkJenjang.checked;
       appState.settings.materiVideoUrl = document.getElementById('set-materi-video').value.trim();
@@ -7727,49 +9160,197 @@ const ANONYMOUS_ANIMALS = [
       postToGas({ action: 'update_settings', settings: { showJenjangInCard: appState.settings.showJenjangInCard } });
     }
 
+    const pendingCommissionEditsById = {};
+
+    function getPersistentCommissionEditsMap() {
+      if (!appState.committedCommissionEdits || typeof appState.committedCommissionEdits !== 'object') {
+        appState.committedCommissionEdits = {};
+      }
+      return appState.committedCommissionEdits;
+    }
+
+    function updateCommissionFieldValue(idx, field, val) {
+      const kom = appState.commissions && appState.commissions[idx];
+      if (!kom) return;
+      kom[field] = val;
+      const kId = String(kom.id || '').trim();
+      const editSnapshot = {
+        name: kom.name,
+        room: kom.room,
+        description: kom.description,
+        maxDelegates: kom.maxDelegates,
+        slidesCount: kom.slidesCount,
+        presentationUrl: kom.presentationUrl,
+        pptxUrl: kom.pptxUrl,
+        excelUrl: kom.excelUrl,
+        updatedAt: Date.now()
+      };
+      if (kId) {
+        pendingCommissionEditsById[kId] = editSnapshot;
+        getPersistentCommissionEditsMap()[kId] = editSnapshot;
+      }
+      ensureKomisiBidangProfiles();
+      const profKey = appState.activeKomisiBidangProfile || 'default';
+      if (appState.komisiBidangProfiles[profKey]) {
+        appState.komisiBidangProfiles[profKey].commissions = JSON.parse(JSON.stringify(appState.commissions));
+      }
+      saveState();
+      if (field === 'name') {
+        try {
+          renderBidangUnsurMenu();
+          renderBeranda();
+        } catch (e) {}
+      }
+    }
+
+    let editingCommissionIndex = null;
+
+    function renameCommissionPrompt(komId) {
+      const idx = (appState.commissions || []).findIndex(k => k.id === komId);
+      if (idx === -1) return;
+      const cur = appState.commissions[idx];
+      const nextName = prompt('Ubah nama komisi:', cur.name || '');
+      if (nextName === null) return;
+      const clean = nextName.trim();
+      if (!clean) {
+        showToast('Nama komisi tidak boleh kosong.', 'error');
+        return;
+      }
+      cur.name = clean;
+      saveState();
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+      renderBeranda();
+      renderPanitiaMateriList();
+      renderCollectorWorkspace();
+      showToast(`Nama komisi diperbarui menjadi "${clean}".`, 'success');
+    }
+
+    function deleteCommissionById(komId) {
+      const idx = (appState.commissions || []).findIndex(k => k.id === komId);
+      if (idx === -1) return;
+      deleteCommissionAtIndex(idx);
+    }
+
+    function toggleEditCommissionRow(idx) {
+      editingCommissionIndex = (editingCommissionIndex === idx) ? null : idx;
+      renderAdminCommissionsEditor();
+      if (editingCommissionIndex !== null) {
+        const inp = document.getElementById(`kom-edit-name-${idx}`);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }
+    }
+
+    async function deleteCommissionAtIndex(idx) {
+      const target = appState.commissions[idx];
+      if (!target) return;
+      if (appState.commissions.length <= 1) {
+        showToast('Minimal harus ada 1 komisi yang aktif.', 'error');
+        return;
+      }
+      const komName = target.name || target.id;
+      if (!confirm(`Hapus komisi "${komName}"? Pemetaan bidang ke komisi ini juga akan dilepas.`)) {
+        return;
+      }
+
+      const removedId = target.id;
+      appState.commissions.splice(idx, 1);
+      if (editingCommissionIndex === idx) editingCommissionIndex = null;
+      else if (editingCommissionIndex !== null && editingCommissionIndex > idx) editingCommissionIndex -= 1;
+
+      if (appState.commissionBidangMap && appState.commissionBidangMap[removedId]) {
+        delete appState.commissionBidangMap[removedId];
+      }
+      if (appState.collectors) {
+        appState.collectors.forEach(c => {
+          if (c && c.commissionQuotas && c.commissionQuotas[removedId] !== undefined) {
+            delete c.commissionQuotas[removedId];
+          }
+        });
+      }
+
+      ensureKomisiBidangProfiles();
+      const activeProfKey = appState.activeKomisiBidangProfile || 'default';
+      appState.komisiBidangProfiles[activeProfKey].commissions = JSON.parse(JSON.stringify(appState.commissions));
+
+      saveState();
+      renderAdminCommissionsEditor();
+      renderBidangUnsurMenu();
+      renderBeranda();
+      renderPanitiaMateriList();
+      renderAdminCollectors();
+      renderCollectorWorkspace();
+      showToast(`Komisi "${komName}" dihapus.`, 'success');
+
+      try {
+        await postToGas({
+          action: 'delete_commission',
+          id: removedId,
+          name: komName,
+          targetSheet: activeProfKey === 'revisi' ? 'Komisi_Revisi' : 'Komisi'
+        });
+      } catch (err) {}
+    }
+
     function renderAdminCommissionsEditor() {
-      document.getElementById('admin-commissions-editor').innerHTML = appState.commissions.map((k, idx) => `
-        <div class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder space-y-3 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-pks-darkMaroon">Komisi ${idx + 1}</span>
-            <span class="text-[11px] text-pks-muted font-mono">${escapeHtml(k.id)}</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-            <div class="md:col-span-4">
-              <label class="block text-[11px] font-semibold mb-1">Nama Komisi</label>
-              <input type="text" value="${escapeHtml(k.name)}" onchange="appState.commissions[${idx}].name=this.value; saveState();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white font-semibold" />
-            </div>
-            <div class="md:col-span-4">
-              <label class="block text-[11px] font-semibold mb-1">Ruangan Sidang Komisi</label>
-              <input type="text" value="${escapeHtml(k.room || '')}" onchange="appState.commissions[${idx}].room=this.value; saveState();" placeholder="Contoh: Ballroom / Ruang Horison 6" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-[11px] font-semibold mb-1">Kuota / Daerah</label>
-              <input type="number" min="0" max="50" value="${Number(k.maxDelegates ?? 1)}" oninput="appState.commissions[${idx}].maxDelegates=Math.max(0, Number(this.value)||0); saveState(); renderCollectorWorkspace();" onchange="appState.commissions[${idx}].maxDelegates=Math.max(0, Number(this.value)||0); saveState(); renderAdminCollectors(); renderCollectorWorkspace();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white font-bold" />
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-[11px] font-semibold mb-1">Jumlah Slide</label>
-              <input type="number" min="0" max="200" value="${Number(k.slidesCount || 0)}" onchange="appState.commissions[${idx}].slidesCount=Number(this.value)||0; saveState();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />
-            </div>
-            <div class="md:col-span-12">
-              <label class="block text-[11px] font-semibold mb-1">Unsur Utusan Komisi</label>
-              <input type="text" value="${escapeHtml(k.description || '')}" onchange="appState.commissions[${idx}].description=this.value; saveState();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />
-            </div>
-            <div class="md:col-span-4">
-              <label class="block text-[11px] font-semibold mb-1">Link Presentasi / Preview</label>
-              <input type="url" value="${escapeHtml(k.presentationUrl || '')}" onchange="appState.commissions[${idx}].presentationUrl=this.value; saveState();" placeholder="https://..." class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />
-            </div>
-            <div class="md:col-span-4">
-              <label class="block text-[11px] font-semibold mb-1">Link File PPTX</label>
-              <input type="url" value="${escapeHtml(k.pptxUrl || '')}" onchange="appState.commissions[${idx}].pptxUrl=this.value; saveState();" placeholder="https://..." class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />
-            </div>
-            <div class="md:col-span-4">
-              <label class="block text-[11px] font-semibold mb-1">Link File Excel</label>
-              <input type="url" value="${escapeHtml(k.excelUrl || '')}" onchange="appState.commissions[${idx}].excelUrl=this.value; saveState();" placeholder="https://..." class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />
-            </div>
-          </div>
-        </div>
-      `).join('');
+      document.getElementById('admin-commissions-editor').innerHTML = appState.commissions.map((k, idx) => {
+        const isEditing = editingCommissionIndex === idx;
+        const cardBorder = isEditing ? 'bg-[#FFF7F0] border-pks-orange ring-1 ring-pks-orange/30' : 'bg-[#FFFDFB] border-pks-warmBorder';
+        const editBadge = isEditing ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pks-orange text-white">Mode Edit</span>' : '';
+        const editBtnText = isEditing ? 'Selesai Edit' : '✎ Edit';
+        return (
+          '<div class="p-4 rounded-2xl ' + cardBorder + ' border space-y-3 text-xs transition">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="font-extrabold text-pks-darkMaroon">Komisi ' + (idx + 1) + '</span>' +
+                '<span class="text-[11px] text-pks-muted font-mono">' + escapeHtml(k.id) + '</span>' +
+                editBadge +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button type="button" onclick="toggleEditCommissionRow(' + idx + ')" class="px-3 py-1 rounded-lg font-bold border border-[#E5CEBC] bg-white text-pks-darkMaroon hover:bg-[#FFF5EC] transition">' + editBtnText + '</button>' +
+                '<button type="button" onclick="deleteCommissionAtIndex(' + idx + ')" class="px-3 py-1 rounded-lg font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">🗑 Hapus</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">' +
+              '<div class="md:col-span-4">' +
+                '<label class="block text-[11px] font-semibold mb-1">Nama Komisi</label>' +
+                '<input id="kom-edit-name-' + idx + '" type="text" value="' + escapeHtml(k.name) + '" oninput="updateCommissionFieldValue(' + idx + ', \'name\', this.value);" onchange="updateCommissionFieldValue(' + idx + ', \'name\', this.value);" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white font-semibold" />' +
+              '</div>' +
+              '<div class="md:col-span-4">' +
+                '<label class="block text-[11px] font-semibold mb-1">Ruangan Sidang Komisi</label>' +
+                '<input type="text" value="' + escapeHtml(k.room || '') + '" onchange="appState.commissions[' + idx + '].room=this.value; saveState();" placeholder="Contoh: Ballroom / Ruang Horison 6" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+              '</div>' +
+              '<div class="md:col-span-2">' +
+                '<label class="block text-[11px] font-semibold mb-1">Kuota / Daerah</label>' +
+                '<input type="number" min="0" max="50" value="' + Number(k.maxDelegates ?? 1) + '" oninput="appState.commissions[' + idx + '].maxDelegates=Math.max(0, Number(this.value)||0); saveState(); renderCollectorWorkspace();" onchange="appState.commissions[' + idx + '].maxDelegates=Math.max(0, Number(this.value)||0); saveState(); renderAdminCollectors(); renderCollectorWorkspace();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white font-bold" />' +
+              '</div>' +
+              '<div class="md:col-span-2">' +
+                '<label class="block text-[11px] font-semibold mb-1">Jumlah Slide</label>' +
+                '<input type="number" min="0" max="200" value="' + Number(k.slidesCount || 0) + '" onchange="appState.commissions[' + idx + '].slidesCount=Number(this.value)||0; saveState();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+              '</div>' +
+              '<div class="md:col-span-12">' +
+                '<label class="block text-[11px] font-semibold mb-1">Unsur Utusan Komisi</label>' +
+                '<input type="text" value="' + escapeHtml(k.description || '') + '" onchange="appState.commissions[' + idx + '].description=this.value; saveState();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+              '</div>' +
+              '<div class="md:col-span-4">' +
+                '<label class="block text-[11px] font-semibold mb-1">Link Presentasi / Preview</label>' +
+                '<input type="url" value="' + escapeHtml(k.presentationUrl || '') + '" onchange="appState.commissions[' + idx + '].presentationUrl=this.value; saveState();" placeholder="https://..." class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+              '</div>' +
+              '<div class="md:col-span-4">' +
+                '<label class="block text-[11px] font-semibold mb-1">Link File PPTX</label>' +
+                '<input type="url" value="' + escapeHtml(k.pptxUrl || '') + '" onchange="appState.commissions[' + idx + '].pptxUrl=this.value; saveState();" placeholder="https://..." class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+              '</div>' +
+              '<div class="md:col-span-4">' +
+                '<label class="block text-[11px] font-semibold mb-1">Link File Excel</label>' +
+                '<input type="url" value="' + escapeHtml(k.excelUrl || '') + '" onchange="appState.commissions[' + idx + '].excelUrl=this.value; saveState();" placeholder="https://..." class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
     }
 
     async function saveAdminCommissions() {
@@ -7783,8 +9364,17 @@ const ANONYMOUS_ANIMALS = [
       renderAdminCollectors();
       renderCollectorWorkspace();
       showToast('Komisi, Ruangan Sidang & Kuota Standar Daerah disimpan.', 'success');
+      ensureKomisiBidangProfiles();
+      const activeProfKey = appState.activeKomisiBidangProfile || 'default';
+      appState.komisiBidangProfiles[activeProfKey].commissions = JSON.parse(JSON.stringify(appState.commissions));
+      saveState();
       try {
-        await postToGas({ action: 'update_commissions', commissions: appState.commissions });
+        await postToGas({
+          action: 'update_commissions',
+          targetSheet: activeProfKey === 'revisi' ? 'Komisi_Revisi' : 'Komisi',
+          commissions: appState.commissions
+        });
+        Object.keys(pendingCommissionEditsById).forEach(kId => delete pendingCommissionEditsById[kId]);
       } catch (err) {
         console.warn('Gagal simpan komisi ke Google Sheet:', err);
       }
@@ -8026,6 +9616,14 @@ const ANONYMOUS_ANIMALS = [
       document.getElementById('b3-comm-align').value = s.b3CommAlign || 'left';
       document.getElementById('b3-comm-color').value = s.b3CommColor || '#D95314';
 
+      document.getElementById('b3-room-visible').checked = s.b3RoomVisible !== false;
+      document.getElementById('b3-room-x').value = s.b3RoomX ?? 24;
+      document.getElementById('b3-room-y').value = s.b3RoomY ?? 82;
+      document.getElementById('b3-room-w').value = s.b3RoomW ?? 41;
+      document.getElementById('b3-room-font-size').value = s.b3RoomFontSize ?? 4.8;
+      document.getElementById('b3-room-align').value = s.b3RoomAlign || 'left';
+      document.getElementById('b3-room-color').value = s.b3RoomColor || '#59160C';
+
       document.getElementById('b3-qr-x').value = s.b3QrX ?? 67;
       document.getElementById('b3-qr-y').value = s.b3QrY ?? 60;
       document.getElementById('b3-qr-w').value = s.b3QrW ?? 29;
@@ -8050,13 +9648,12 @@ const ANONYMOUS_ANIMALS = [
       }
 
       const unitSel = document.getElementById('b3-filter-unit');
-      const uniqueUnits = [...new Set(appState.participants.filter(p => p.status !== 'Dihapus').map(p => p.unit))];
+      const uniqueUnits = [...new Set(appState.participants.filter(p => p.status !== 'Dihapus' && p.unit).map(p => String(p.unit).trim()))]
+        .sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
       unitSel.innerHTML = `<option value="ALL">Semua DPD/DPW</option>` +
         uniqueUnits.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
 
-      if (selectedB3RegIds.size === 0) {
-        appState.participants.filter(p => p.status === 'Terverifikasi' && p.regId).forEach(p => selectedB3RegIds.add(p.regId));
-      }
+      // Pilihan cetak defaultnya Uncheck (kosong saat awal dibuka)
       updateB3PosLabels();
       renderAdminB3SelectionList();
       renderB3InteractiveStage();
@@ -8069,12 +9666,14 @@ const ANONYMOUS_ANIMALS = [
       const roleLbl = document.getElementById('b3-role-pos-label');
       const unitLbl = document.getElementById('b3-unit-pos-label');
       const commLbl = document.getElementById('b3-comm-pos-label');
+      const roomLbl = document.getElementById('b3-room-pos-label');
       const qrLbl = document.getElementById('b3-qr-pos-label');
       if (photoLbl) photoLbl.textContent = `X: ${s.b3PhotoX ?? 4}% • Y: ${s.b3PhotoY ?? 58}% • L: ${s.b3PhotoW ?? 18}%`;
       if (nameLbl) nameLbl.textContent = `X: ${s.b3NameX ?? 24}% • Y: ${s.b3NameY ?? 59}% • L: ${s.b3NameW ?? 41}%`;
       if (roleLbl) roleLbl.textContent = `X: ${s.b3RoleX ?? 24}% • Y: ${s.b3RoleY ?? 67}% • L: ${s.b3RoleW ?? 41}%`;
       if (unitLbl) unitLbl.textContent = `X: ${s.b3UnitX ?? 24}% • Y: ${s.b3UnitY ?? 72}% • L: ${s.b3UnitW ?? 41}%`;
       if (commLbl) commLbl.textContent = `X: ${s.b3CommX ?? 24}% • Y: ${s.b3CommY ?? 77}% • L: ${s.b3CommW ?? 41}%`;
+      if (roomLbl) roomLbl.textContent = `X: ${s.b3RoomX ?? 24}% • Y: ${s.b3RoomY ?? 82}% • L: ${s.b3RoomW ?? 41}%`;
       if (qrLbl) qrLbl.textContent = `X: ${s.b3QrX ?? 67}% • Y: ${s.b3QrY ?? 60}% • L: ${s.b3QrW ?? 29}%`;
 
       const hexPairs = [
@@ -8082,6 +9681,7 @@ const ANONYMOUS_ANIMALS = [
         ['b3-role-color-hex', s.b3RoleColor || '#7C230D'],
         ['b3-unit-color-hex', s.b3UnitColor || '#6E584F'],
         ['b3-comm-color-hex', s.b3CommColor || '#D95314'],
+        ['b3-room-color-hex', s.b3RoomColor || '#59160C'],
         ['b3-reg-color-hex', s.b3RegColor || '#59160C'],
         ['b3-badge-color-hex', s.b3BadgeColor || '#FBB03B'],
         ['b3-badge-bg-color-hex', s.b3BadgeBgColor || '#59160C']
@@ -8143,6 +9743,7 @@ const ANONYMOUS_ANIMALS = [
       s.b3RoleX = 24; s.b3RoleY = 67; s.b3RoleW = 41; s.b3RoleFontSize = 5.2; s.b3RoleAlign = 'left'; s.b3RoleColor = '#7C230D';
       s.b3UnitX = 24; s.b3UnitY = 72; s.b3UnitW = 41; s.b3UnitFontSize = 4.8; s.b3UnitAlign = 'left'; s.b3UnitColor = '#6E584F';
       s.b3CommVisible = true; s.b3CommX = 24; s.b3CommY = 77; s.b3CommW = 41; s.b3CommFontSize = 5.0; s.b3CommAlign = 'left'; s.b3CommColor = '#D95314';
+      s.b3RoomVisible = true; s.b3RoomX = 24; s.b3RoomY = 82; s.b3RoomW = 41; s.b3RoomFontSize = 4.8; s.b3RoomAlign = 'left'; s.b3RoomColor = '#59160C';
       s.b3QrX = 67; s.b3QrY = 60; s.b3QrW = 29;
       s.b3QrStyle = 'fast-6digit'; s.b3RegFontSize = 8.5; s.b3RegColor = '#59160C';
       s.b3QrBorderVisible = true; s.b3QrBorderColor = '#F26522';
@@ -8213,6 +9814,14 @@ const ANONYMOUS_ANIMALS = [
       s.b3CommFontSize = Number(document.getElementById('b3-comm-font-size')?.value) || 5.0;
       s.b3CommAlign = document.getElementById('b3-comm-align')?.value || 'left';
       s.b3CommColor = document.getElementById('b3-comm-color')?.value || '#D95314';
+
+      s.b3RoomVisible = Boolean(document.getElementById('b3-room-visible')?.checked);
+      s.b3RoomX = Number(document.getElementById('b3-room-x')?.value ?? s.b3RoomX ?? 24);
+      s.b3RoomY = Number(document.getElementById('b3-room-y')?.value ?? s.b3RoomY ?? 82);
+      s.b3RoomW = Number(document.getElementById('b3-room-w')?.value ?? s.b3RoomW ?? 41);
+      s.b3RoomFontSize = Number(document.getElementById('b3-room-font-size')?.value) || 4.8;
+      s.b3RoomAlign = document.getElementById('b3-room-align')?.value || 'left';
+      s.b3RoomColor = document.getElementById('b3-room-color')?.value || '#59160C';
 
       s.b3QrX = Number(document.getElementById('b3-qr-x')?.value ?? s.b3QrX ?? 67);
       s.b3QrY = Number(document.getElementById('b3-qr-y')?.value ?? s.b3QrY ?? 60);
@@ -8403,6 +10012,60 @@ const ANONYMOUS_ANIMALS = [
       await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })));
     }
 
+    async function renderSheetPagesToPdf(pageEls, spec, fileName) {
+      // Gunakan host kloning terisolasi di posisi (0,0) tanpa parent scroll/transform agar ukuran mm dirender 1:1 secara presisi
+      const sandbox = document.createElement('div');
+      sandbox.style.cssText = 'position:fixed;left:-20000px;top:0;z-index:-9999;background:#FFFFFF;margin:0;padding:0;pointer-events:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;';
+      document.body.appendChild(sandbox);
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: spec.orientation,
+          unit: 'mm',
+          format: [spec.widthMm, spec.heightMm],
+          compress: true
+        });
+
+        // Jaga agar canvas tidak melebihi batas piksel browser pada lembar besar B3+/A3+ (483mm) namun tetap tajam (~200-240 DPI)
+        const renderScale = spec.sizeKey === 'b3plus' ? 2.2 : 2.5;
+
+        for (let i = 0; i < pageEls.length; i++) {
+          sandbox.innerHTML = '';
+          const clonedPage = pageEls[i].cloneNode(true);
+          clonedPage.style.margin = '0';
+          clonedPage.style.boxShadow = 'none';
+          clonedPage.style.transform = 'none';
+          clonedPage.style.width = `${spec.widthMm}mm`;
+          clonedPage.style.height = `${spec.heightMm}mm`;
+          sandbox.appendChild(clonedPage);
+
+          const pageW = Math.round(clonedPage.offsetWidth);
+          const pageH = Math.round(clonedPage.offsetHeight);
+
+          if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation);
+          const canvas = await html2canvas(clonedPage, {
+            scale: renderScale,
+            width: pageW,
+            height: pageH,
+            windowWidth: pageW,
+            windowHeight: pageH,
+            scrollX: 0,
+            scrollY: 0,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#FFFFFF',
+            logging: false
+          });
+          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
+        }
+
+        pdf.save(fileName);
+      } finally {
+        if (sandbox.parentNode) sandbox.parentNode.removeChild(sandbox);
+      }
+    }
+
     async function downloadAdminB3PdfFile() {
       const idsList = [...selectedB3RegIds];
       if (!idsList.length) return showToast('Pilih minimal 1 peserta untuk dicetak.', 'error');
@@ -8414,14 +10077,7 @@ const ANONYMOUS_ANIMALS = [
       const spec = getActiveB3PaperSpec();
       showToast(`Memuat foto peserta & menyiapkan PDF ${spec.shortLabel}...`, 'info');
       await inlineDrivePhotosForPrintStage(stageEl);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: spec.orientation, unit: 'mm', format: [spec.widthMm, spec.heightMm] });
-      for (let i = 0; i < pageEls.length; i++) {
-        if (i > 0) pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation);
-        const canvas = await html2canvas(pageEls[i], { scale: 2, useCORS: true, allowTaint: true });
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, spec.widthMm, spec.heightMm);
-      }
-      pdf.save(`Kartu_Peserta_Rakerwil_${spec.fileTag}_${Date.now()}.pdf`);
+      await renderSheetPagesToPdf(pageEls, spec, `Kartu_Peserta_Rakerwil_${spec.fileTag}_${Date.now()}.pdf`);
       await markChosenB3CardsAsPrinted(idsList);
       showToast(`File PDF ${spec.shortLabel} berhasil diunduh & kartu ditandai Sudah Dicetak.`, 'success');
     }
@@ -8438,7 +10094,7 @@ const ANONYMOUS_ANIMALS = [
       }
       const stageEl = document.getElementById('b3-batch-print-stage');
       await inlineDrivePhotosForPrintStage(stageEl);
-      dynStyle.textContent = `@media print { @page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0; } body.printing-b3-batch #b3-batch-print-stage { width: ${spec.widthMm}mm; } }`;
+      dynStyle.textContent = `@media print { @page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0; } body.printing-b3-batch #b3-batch-print-stage { width: ${spec.widthMm}mm !important; height: auto !important; transform: none !important; } }`;
       document.body.classList.add('printing-b3-batch');
       window.print();
       setTimeout(() => document.body.classList.remove('printing-b3-batch'), 600);
@@ -8684,6 +10340,18 @@ const ANONYMOUS_ANIMALS = [
         broadcastRealtimeStateUpdate();
       }
     };
+
+    window.addEventListener('error', function (ev) {
+      try {
+        console.error('Portal JS Error:', ev && ev.message ? ev.message : ev);
+      } catch (e) {}
+    });
+
+    window.addEventListener('unhandledrejection', function (ev) {
+      try {
+        console.error('Portal Promise Rejection:', ev && ev.reason ? ev.reason : ev);
+      } catch (e) {}
+    });
 
     window.onload = function () {
       loadState();
