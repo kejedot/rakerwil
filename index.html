@@ -3587,12 +3587,15 @@ const ANONYMOUS_ANIMALS = [
             : (Array.isArray(data.latestLogs) ? data.latestLogs : null);
           if (remoteLogs) {
             appState.attendanceLogs = remoteLogs
-              .filter(l => !l.result || String(l.result || l.hasilScan || '').toUpperCase() === 'VALID')
+              .filter(l => {
+                const hasil = String(l.Hasil_Scan || l.hasilScan || l.result || '').trim().toUpperCase();
+                return !hasil || hasil === 'VALID';
+              })
               .map(l => ({
-                regId: String(l.regId || l.noRegistrasi || '').trim(),
-                name: String(l.name || l.namaPeserta || '').trim(),
-                session: String(l.session || l.sesi || '').trim(),
-                timestamp: String(l.timestamp || l.waktuScan || '').trim()
+                regId: String(l.No_Registrasi || l.noRegistrasi || l.regId || '').trim(),
+                name: String(l.Nama_Peserta || l.namaPeserta || l.name || '').trim(),
+                session: String(l.Sesi_Presensi || l.sesiPresensi || l.sesi || l.session || '').trim(),
+                timestamp: String(l.Waktu_Scan || l.waktuScan || l.timestamp || '').trim()
               }))
               .filter(l => l.regId && l.session);
           }
