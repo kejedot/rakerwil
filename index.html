@@ -3582,6 +3582,20 @@ const ANONYMOUS_ANIMALS = [
           if (Array.isArray(data.announcements) && data.announcements.length) appState.announcements = data.announcements;
           if (Array.isArray(data.rundown) && data.rundown.length) appState.rundown = data.rundown;
           if (Array.isArray(data.materiComments)) appState.materiComments = data.materiComments;
+          const remoteLogs = Array.isArray(data.attendanceLogs)
+            ? data.attendanceLogs
+            : (Array.isArray(data.latestLogs) ? data.latestLogs : null);
+          if (remoteLogs) {
+            appState.attendanceLogs = remoteLogs
+              .filter(l => !l.result || String(l.result || l.hasilScan || '').toUpperCase() === 'VALID')
+              .map(l => ({
+                regId: String(l.regId || l.noRegistrasi || '').trim(),
+                name: String(l.name || l.namaPeserta || '').trim(),
+                session: String(l.session || l.sesi || '').trim(),
+                timestamp: String(l.timestamp || l.waktuScan || '').trim()
+              }))
+              .filter(l => l.regId && l.session);
+          }
           if (Array.isArray(data.collectors) && data.collectors.length) {
             const prevCollectors = Array.isArray(appState.collectors) ? appState.collectors : [];
             appState.collectors = data.collectors.map(remoteCol => {
