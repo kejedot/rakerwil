@@ -3592,10 +3592,10 @@ const ANONYMOUS_ANIMALS = [
                 return !hasil || hasil === 'VALID';
               })
               .map(l => ({
-                regId: String(l.No_Registrasi || l.noRegistrasi || l.regId || '').trim(),
+                regId: String(l.No_Registrasi || l.noRegistrasi || l.regId || l.id || '').trim(),
                 name: String(l.Nama_Peserta || l.namaPeserta || l.name || '').trim(),
                 session: String(l.Sesi_Presensi || l.sesiPresensi || l.sesi || l.session || '').trim(),
-                timestamp: String(l.Waktu_Scan || l.waktuScan || l.timestamp || '').trim()
+                timestamp: String(l.Waktu_Scan || l.waktuScan || l.timestamp || l.time || '').trim()
               }))
               .filter(l => l.regId && l.session);
           }
