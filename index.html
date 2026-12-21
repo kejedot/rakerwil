@@ -871,6 +871,7 @@
           <button type="button" data-panitia-tab="presensi" onclick="switchPanitiaTab('presensi')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Scan &amp; Catat Presensi QR</button>
           <button type="button" data-panitia-tab="riwayat" onclick="switchPanitiaTab('riwayat')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Riwayat Input</button>
           <button type="button" data-panitia-tab="rekap" onclick="switchPanitiaTab('rekap')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Rekap Jumlah Peserta</button>
+          <button type="button" data-panitia-tab="kehadiran" onclick="switchPanitiaTab('kehadiran')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Rekap Kehadiran</button>
           <button type="button" data-panitia-tab="cetak" onclick="switchPanitiaTab('cetak')" class="panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Cetak Kartu</button>
           <button type="button" id="btn-panitia-tab-materi" data-panitia-tab="materi" onclick="switchPanitiaTab('materi')" class="hidden panitia-tab-btn px-4 py-2 rounded-xl text-xs font-bold border">Sidang Komisi</button>
         </div>
@@ -1270,6 +1271,116 @@
           </div>
         </div>
 
+        <!-- Tab Panitia: Rekap Kehadiran Peserta -->
+        <div id="panitia-tab-kehadiran" class="panitia-tab-panel hidden space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-pks-darkMaroon">Rekapitulasi Kehadiran Peserta (Scan QR VALID)</h3>
+                <p class="text-xs text-pks-muted">Ringkasan kehadiran berdasarkan <strong>Bidang</strong>, <strong>Asal DPD/Unit</strong>, <strong>Komisi</strong>, dan <strong>Sesi Acara</strong>.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="pan-hadir-unit-filter" onchange="renderPanitiaKehadiran()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-semibold text-pks-darkMaroon"></select>
+                <select id="pan-hadir-commission-filter" onchange="renderPanitiaKehadiran()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-semibold text-pks-darkMaroon"></select>
+                <select id="pan-hadir-bidang-filter" onchange="renderPanitiaKehadiran()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-semibold text-pks-darkMaroon"></select>
+                <select id="pan-hadir-session-filter" onchange="renderPanitiaKehadiran()" class="px-3 py-2 rounded-xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs font-semibold text-pks-darkMaroon">
+                  <option value="">Semua Sesi</option>
+                  <option value="Pembukaan">Pembukaan</option>
+                  <option value="Sidang Komisi">Sidang Komisi</option>
+                  <option value="Sidang Komisi Lanjutan">Sidang Komisi Lanjutan</option>
+                  <option value="Sidang Pleno dan Penutupan">Sidang Pleno dan Penutupan</option>
+                </select>
+                <button type="button" onclick="exportPanitiaKehadiranCsv()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition">
+                  Unduh CSV Kehadiran
+                </button>
+              </div>
+            </div>
+            <div id="pan-hadir-summary-cards" class="grid grid-cols-1 sm:grid-cols-4 gap-3.5"></div>
+          </div>
+
+          <!-- Rekap Per Sesi Acara -->
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-3">
+            <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Kehadiran Berdasarkan Sesi Acara</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                    <th class="py-2.5 px-3 font-extrabold">No</th>
+                    <th class="py-2.5 px-3 font-extrabold">Sesi Acara</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center text-emerald-800">Hadir (Scan VALID)</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center text-pks-muted">Belum Hadir</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">% Kehadiran</th>
+                  </tr>
+                </thead>
+                <tbody id="pan-hadir-sesi-tbody" class="divide-y divide-pks-warmBorder"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rekap Per Komisi & Sesi -->
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-3">
+            <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Kehadiran Berdasarkan Komisi &amp; Sesi</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                    <th class="py-2.5 px-3 font-extrabold">No</th>
+                    <th class="py-2.5 px-3 font-extrabold">Komisi</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Pembukaan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Sidang Komisi</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Komisi Lanjutan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Pleno &amp; Penutupan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Total Scan</th>
+                  </tr>
+                </thead>
+                <tbody id="pan-hadir-komisi-tbody" class="divide-y divide-pks-warmBorder"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rekap Per Asal DPD / Unit & Sesi -->
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-3">
+            <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Kehadiran Berdasarkan Asal DPD / Unit &amp; Sesi</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                    <th class="py-2.5 px-3 font-extrabold">No</th>
+                    <th class="py-2.5 px-3 font-extrabold">Asal DPD / Unit</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Pembukaan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Sidang Komisi</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Komisi Lanjutan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Pleno &amp; Penutupan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Total Scan</th>
+                  </tr>
+                </thead>
+                <tbody id="pan-hadir-unit-tbody" class="divide-y divide-pks-warmBorder"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rekap Per Bidang & Sesi -->
+          <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-3">
+            <h4 class="text-sm sm:text-base font-extrabold text-pks-darkMaroon">Rekap Kehadiran Berdasarkan Bidang &amp; Sesi</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                    <th class="py-2.5 px-3 font-extrabold">No</th>
+                    <th class="py-2.5 px-3 font-extrabold">Bidang</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Pembukaan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Sidang Komisi</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Komisi Lanjutan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Pleno &amp; Penutupan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Total Scan</th>
+                  </tr>
+                </thead>
+                <tbody id="pan-hadir-bidang-tbody" class="divide-y divide-pks-warmBorder"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <!-- Tab Panitia: Cetak Kartu (Tata Letak Tetap Diatur Admin) -->
         <div id="panitia-tab-cetak" class="panitia-tab-panel hidden space-y-5">
           <div class="bg-white rounded-3xl p-6 border border-pks-warmBorder shadow-sm space-y-4">
@@ -1433,6 +1544,26 @@
     </div>
   </footer>
 
+  <!-- Modal Daftar Peserta Scan QR (Drilldown Rekap Kehadiran) -->
+  <div id="attendance-drilldown-modal" class="fixed inset-0 z-[85] hidden bg-black/65 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-pks-warmBorder flex flex-col max-h-[88vh]">
+      <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">RINCIAN KEHADIRAN SCAN QR</p>
+          <h4 id="attendance-drilldown-title" class="text-base font-extrabold truncate">Daftar Peserta</h4>
+          <p id="attendance-drilldown-subtitle" class="text-[11px] text-white/80 truncate"></p>
+        </div>
+        <button type="button" onclick="closeAttendanceDrilldownModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div class="p-4 border-b border-pks-warmBorder bg-[#FFFDFB] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <input id="attendance-drilldown-search" type="text" oninput="filterAttendanceDrilldownList()" placeholder="Cari nama / No. Reg / DPD / Komisi..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-[#E5CEBC] bg-white" />
+        <button type="button" onclick="exportAttendanceDrilldownCsv()" class="px-3.5 py-2 rounded-xl font-bold bg-emerald-700 text-white hover:bg-emerald-800">Unduh CSV</button>
+      </div>
+      <div id="attendance-drilldown-body" class="p-4 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+
       <!-- Modal Komentar & Pertanyaan Materi Komisi -->
       <div id="materi-comment-modal" class="fixed inset-0 z-[75] hidden bg-black/65 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-pks-warmBorder flex flex-col max-h-[90vh]">
@@ -1463,7 +1594,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL PRATINJAU KARTU PESERTA (SAAT DITINJAU & TERVERIFIKASI)         -->
   <!-- ===================================================================== -->
-  <div id="card-preview-modal" class="fixed inset-0 z-50 hidden bg-black/65 flex items-center justify-center p-4 overflow-y-auto no-print">
+  <div id="card-preview-modal" class="fixed inset-0 z-[95] hidden bg-black/65 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl my-auto flex flex-col max-h-[92vh]">
       <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between shrink-0">
         <div>
@@ -1956,6 +2087,13 @@
                     <p class="text-[11px] text-pks-muted">Jika dicentang (View), foto peserta/panitia ditampilkan pada setiap komentar &amp; balasan Sidang Komisi. Jika tidak dicentang (Hidden), foto disembunyikan.</p>
                   </div>
                   <input id="chk-show-comment-photo" type="checkbox" onchange="toggleShowCommentPhoto(this.checked)" class="w-4 h-4 accent-pks-orange" />
+                </label>
+                <label class="md:col-span-2 p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
+                  <div>
+                    <p class="font-bold text-pks-darkMaroon">Tampilkan Komentar &amp; Pertanyaan di Sidang Komisi (View / Hidden)</p>
+                    <p class="text-[11px] text-pks-muted">Jika dicentang (View), tombol &amp; panel Komentar / Pertanyaan pada Sidang Komisi ditampilkan. Jika tidak dicentang (Hidden), komentar &amp; pertanyaan ditutup/disembunyikan.</p>
+                  </div>
+                  <input id="chk-show-materi-comments" type="checkbox" onchange="toggleShowMateriComments(this.checked)" class="w-4 h-4 accent-pks-orange" />
                 </label>
                 <div>
                   <label class="block font-bold mb-1">URL Video Pengantar YouTube</label>
@@ -2973,6 +3111,7 @@ const ANONYMOUS_ANIMALS = [
         showMateriInPeserta: false,
         showJenjangInCard: true,
         showCommentPhoto: true,
+        showMateriComments: true,
         materiVideoUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
         materiAllExcelUrl: '',
         b3CustomBgUrl: '',
@@ -3586,10 +3725,20 @@ const ANONYMOUS_ANIMALS = [
             ? data.attendanceLogs
             : (Array.isArray(data.latestLogs) ? data.latestLogs : null);
           if (remoteLogs) {
+            const belumHadirRegSet = new Set(
+              (Array.isArray(data.participants) ? data.participants : [])
+                .filter(p => String(p.statusPresensi || p.Status_Presensi || '').trim().toLowerCase() === 'belum hadir')
+                .map(p => String(p.regId || p.No_Registrasi || '').trim().toUpperCase())
+                .filter(Boolean)
+            );
             appState.attendanceLogs = remoteLogs
               .filter(l => {
                 const hasil = String(l.Hasil_Scan || l.hasilScan || l.result || '').trim().toUpperCase();
-                return !hasil || hasil === 'VALID';
+                if (hasil && hasil !== 'VALID') return false;
+                const regKey = String(l.No_Registrasi || l.noRegistrasi || l.regId || l.id || '').trim().toUpperCase();
+                const sesKey = normalizeSessionKeyForRekap(l.Sesi_Presensi || l.sesiPresensi || l.sesi || l.session || '');
+                if (regKey && belumHadirRegSet.has(regKey) && sesKey === 'PEMBUKAAN') return false;
+                return true;
               })
               .map(l => ({
                 regId: String(l.No_Registrasi || l.noRegistrasi || l.regId || l.id || '').trim(),
@@ -3807,6 +3956,7 @@ const ANONYMOUS_ANIMALS = [
       const btnPan = document.getElementById('btn-panitia-tab-materi');
       if (btnCol) btnCol.classList.toggle('hidden', !appState.settings.showMateriInKolektif);
       if (btnPan) btnPan.classList.toggle('hidden', !appState.settings.showMateriInPanitia);
+      if (typeof applyMateriCommentsVisibility === 'function') applyMateriCommentsVisibility();
       const showPesertaSidang = isPesertaSidangEnabled();
       document.querySelectorAll('[data-nav="sidang"]').forEach(el => {
         el.classList.toggle('hidden', !showPesertaSidang);
@@ -3986,7 +4136,9 @@ const ANONYMOUS_ANIMALS = [
         `;
       }
 
-      const userLogs = appState.attendanceLogs.filter(l => l.regId === p.regId);
+      const pRegNorm = String(p.regId || '').trim().toUpperCase();
+      const pPresensiStr = String(p.statusPresensi || '').trim().toLowerCase();
+      const userLogs = (appState.attendanceLogs || []).filter(l => String(l.regId || l.id || '').trim().toUpperCase() === pRegNorm);
       const roleSummaryFields = isJenjangVisibleOnCard() ? [p.jabatan, p.bidang, p.jenjang] : [p.jabatan, p.bidang];
       const roleSummary = roleSummaryFields.map(v => String(v || '').trim()).filter(v => v && v !== '-').join(' - ');
 
@@ -4030,11 +4182,17 @@ const ANONYMOUS_ANIMALS = [
               <p class="text-xs font-extrabold text-pks-darkMaroon">Status 4 Sesi Wajib Scan QR Kehadiran:</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${MANDATORY_SESSIONS.map((ses, i) => {
-                  const hit = userLogs.find(l => l.session === ses);
+                  const sesKey = normalizeSessionKeyForRekap(ses);
+                  const hit = userLogs.find(l => normalizeSessionKeyForRekap(l.session) === sesKey);
+                  const isMarkedBelumInSheet = (sesKey === 'PEMBUKAAN' && pPresensiStr === 'belum hadir') ||
+                    (pPresensiStr.startsWith('belum hadir') && pPresensiStr.includes(ses.toLowerCase()));
+                  const effectiveHit = isMarkedBelumInSheet ? null : hit;
                   return `
-                    <div class="px-3 py-2 rounded-xl border ${hit ? 'bg-emerald-50 border-emerald-200' : 'bg-[#FFFDFB] border-pks-warmBorder'} flex items-center justify-between gap-2 text-xs">
-                      <span class="font-bold text-pks-darkMaroon truncate">${i + 1}. ${escapeHtml(ses)}</span>
-                      <span class="text-[11px] font-semibold ${hit ? 'text-emerald-700' : 'text-pks-muted'} shrink-0">${hit ? 'Hadir' : 'Belum Scan'}</span>
+                    <div class="px-3 py-2 rounded-xl border ${effectiveHit ? 'bg-emerald-50 border-emerald-200' : 'bg-[#FFFDFB] border-pks-warmBorder'} flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-pks-darkMaroon truncate" title="${escapeHtml(ses)}">${i + 1}. ${escapeHtml(ses)}</span>
+                      ${effectiveHit
+                        ? `<span class="text-[11px] font-semibold text-emerald-700 shrink-0">Hadir</span>`
+                        : `<button type="button" onclick="recordManualScanFromCard('${escapeHtml(p.regId)}', '${encodeURIComponent(ses)}', '${escapeHtml(qrContainerId)}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-pks-orange text-white hover:bg-[#D95314] transition cursor-pointer no-print" title="Catat presensi manual untuk sesi ${escapeHtml(ses)}">Catat Scan</button>`}
                     </div>
                   `;
                 }).join('')}
@@ -5315,6 +5473,7 @@ const ANONYMOUS_ANIMALS = [
       if (tab === 'riwayat') renderPanitiaHistory();
       if (typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
       if (tab === 'rekap') renderPanitiaRekap();
+      if (tab === 'kehadiran') renderPanitiaKehadiran();
       if (tab === 'cetak') renderPanitiaCardPrintTab();
       if (tab === 'materi') renderPanitiaMateriList();
     }
@@ -5634,6 +5793,7 @@ const ANONYMOUS_ANIMALS = [
         rekapKomFilter.value = prevKom;
       }
       populatePanitiaRekapBidangDropdown();
+      populatePanitiaKehadiranFilters();
 
       populatePanitiaCetakUnitOptions();
       const cetakKomFilter = document.getElementById('pan-cetak-commission');
@@ -7369,9 +7529,9 @@ const ANONYMOUS_ANIMALS = [
               <a href="${escapeHtml(excelHref)}" ${k.excelUrl ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="event.preventDefault(); showToast(&quot;File Excel belum tersedia untuk komisi ini.&quot;, &quot;info&quot;)"'} class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] flex items-center justify-center gap-1.5 transition">
                 <span>↓</span><span>Unduh Excel</span>
               </a>
-              <button type="button" onclick="focusPanitiaCommissionQa('${escapeHtml(k.id)}')" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE] hover:bg-[#FDE9DA] flex items-center justify-center gap-1.5 transition">
+              ${isMateriCommentsEnabled() ? `<button type="button" onclick="focusPanitiaCommissionQa('${escapeHtml(k.id)}')" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE] hover:bg-[#FDE9DA] flex items-center justify-center gap-1.5 transition">
                 <span>💬</span><span>Lihat &amp; Balas Pertanyaan (${cCount})</span>
-              </button>
+              </button>` : ''}
             </div>
           </div>
         `;
@@ -8875,6 +9035,128 @@ const ANONYMOUS_ANIMALS = [
       if (appState.activePage === 'kartu') renderParticipantCardLookup();
       renderCollectorWorkspace();
       renderPanitiaInputHistory();
+    }
+
+    function isMateriCommentsEnabled() {
+      const val = appState && appState.settings ? appState.settings.showMateriComments : true;
+      return val !== false && String(val).toLowerCase() !== 'false';
+    }
+
+    function applyMateriCommentsVisibility() {
+      const enabled = isMateriCommentsEnabled();
+      const chk = document.getElementById('chk-show-materi-comments');
+      if (chk) chk.checked = enabled;
+      const qaPanel = document.getElementById('panitia-tanya-jawab-panel');
+      if (qaPanel) qaPanel.classList.toggle('hidden', !enabled);
+    }
+
+    function toggleShowMateriComments(checked) {
+      appState.settings.showMateriComments = Boolean(checked);
+      saveState();
+      applyMateriCommentsVisibility();
+      if (typeof renderPanitiaMateriList === 'function') renderPanitiaMateriList();
+      if (typeof renderPesertaSidangPage === 'function' && appState.activePage === 'sidang') renderPesertaSidangPage();
+      if (typeof postToGas === 'function') {
+        postToGas({ action: 'update_settings', settings: { showMateriComments: Boolean(checked) } }).catch(() => {});
+      }
+      showToast(checked ? 'Komentar & Pertanyaan Sidang Komisi ditampilkan.' : 'Komentar & Pertanyaan Sidang Komisi ditutup/disembunyikan.', 'info');
+    }
+
+    function recordManualScanFromCard(regId, encodedSession, qrContainerId) {
+      const session = decodeURIComponent(encodedSession || '').trim();
+      const targetReg = String(regId || '').trim();
+      if (!targetReg || !session) return;
+
+      const idx = (appState.participants || []).findIndex(item =>
+        item && item.status !== 'Dihapus' && String(item.regId || '').trim().toUpperCase() === targetReg.toUpperCase()
+      );
+      if (idx === -1) {
+        showToast('Peserta tidak ditemukan atau belum terverifikasi.', 'error');
+        return;
+      }
+      const p = appState.participants[idx];
+      const already = (appState.attendanceLogs || []).some(l =>
+        String(l.regId || l.id || '').trim().toUpperCase() === targetReg.toUpperCase() &&
+        String(l.session || '').trim().toLowerCase() === session.toLowerCase()
+      );
+      if (already) {
+        showToast(`${p.name} sudah tercatat hadir di ${session}.`, 'info');
+        return;
+      }
+
+      const nowStr = new Date().toLocaleString('id-ID');
+      appState.attendanceLogs.push({
+        regId: p.regId,
+        name: p.name,
+        origin: p.unit || '',
+        commission: p.commissionName || '',
+        session,
+        timestamp: nowStr
+      });
+      p.statusPresensi = `Hadir (${session})`;
+      saveState();
+
+      if (qrContainerId === 'modal-preview-qr-box') {
+        openParticipantCardPreviewModal(idx, false);
+      } else if (qrContainerId === 'participant-qr-box') {
+        renderParticipantCardLookup();
+      }
+      if (typeof renderPanitiaManualAttendanceList === 'function') renderPanitiaManualAttendanceList();
+      if (typeof renderPanitiaKehadiran === 'function') renderPanitiaKehadiran();
+      const ddModal = document.getElementById('attendance-drilldown-modal');
+      if (ddModal && !ddModal.classList.contains('hidden')) {
+        const meta = activeDrilldownMeta || {};
+        const regUpper = targetReg.toUpperCase();
+        if (String(meta.dimension || '').startsWith('session_')) {
+          const sesKey = normalizeSessionKeyForRekap(meta.session || session);
+          const isBelumMode = meta.dimension === 'session_belum';
+          const store = window.__kehadiranSesiDrilldown && Object.entries(window.__kehadiranSesiDrilldown).find(([k]) => normalizeSessionKeyForRekap(k) === sesKey);
+          const storeVal = store ? store[1] : null;
+          if (storeVal) {
+            if (sesKey === normalizeSessionKeyForRekap(session)) {
+              storeVal.belumEntries = (storeVal.belumEntries || []).filter(e => String(e.regId || '').trim().toUpperCase() !== regUpper);
+              if (!storeVal.hadirEntries.some(e => String(e.regId || '').trim().toUpperCase() === regUpper)) {
+                storeVal.hadirEntries.push({
+                  name: p.name || '-',
+                  regId: p.regId || '-',
+                  unit: p.unit || '-',
+                  commission: p.commissionName || '-',
+                  bidang: p.bidang || '-',
+                  session,
+                  timestamp: nowStr
+                });
+              }
+            }
+            activeDrilldownRows = (isBelumMode ? storeVal.belumEntries : storeVal.hadirEntries).slice();
+          } else if (isBelumMode) {
+            activeDrilldownRows = activeDrilldownRows.filter(e =>
+              !(String(e.regId || '').trim().toUpperCase() === regUpper && normalizeSessionKeyForRekap(e.session || session) === normalizeSessionKeyForRekap(session))
+            );
+          }
+          const titleEl = document.getElementById('attendance-drilldown-title');
+          if (titleEl) {
+            titleEl.textContent = `${isBelumMode ? 'Belum Hadir' : 'Hadir (Scan VALID)'} — ${meta.session || session} (${activeDrilldownRows.length} Peserta)`;
+          }
+        } else {
+          activeDrilldownRows = activeDrilldownRows.filter(e =>
+            !(String(e.regId || '').trim().toUpperCase() === regUpper && normalizeSessionKeyForRekap(e.session || session) === normalizeSessionKeyForRekap(session))
+          );
+        }
+        if (typeof filterAttendanceDrilldownList === 'function') filterAttendanceDrilldownList();
+      }
+
+      showToast(`Presensi manual ${p.name} dicatat untuk sesi ${session}.`, 'success');
+      if (typeof postToGas === 'function') {
+        postToGas({
+          action: 'scan_presensi',
+          qr: p.regId,
+          session,
+          commission: p.commissionName || '',
+          room: p.room || '',
+          device: 'Kartu-Peserta-Manual',
+          notes: 'Presensi manual dari kartu peserta'
+        }).catch(() => {});
+      }
     }
 
     function toggleShowCommentPhoto(checked) {
@@ -10720,6 +11002,419 @@ const ANONYMOUS_ANIMALS = [
         syncAllDataFromGoogleSheet(false);
       }, 20000);
     };
+
+    function normalizeSessionKeyForRekap(rawSes) {
+      const s = String(rawSes || '').trim().toLowerCase();
+      if (!s) return '';
+      if (s.includes('pembukaan')) return 'Pembukaan';
+      if (s.includes('lanjutan')) return 'Sidang Komisi Lanjutan';
+      if (s.includes('pleno') || s.includes('penutup')) return 'Sidang Pleno dan Penutupan';
+      if (s.includes('komisi')) return 'Sidang Komisi';
+      return String(rawSes || '').trim();
+    }
+
+    function populatePanitiaKehadiranFilters() {
+      const units = [...new Set((appState.collectors || []).map(c => c.unit).filter(Boolean))];
+      const unitSel = document.getElementById('pan-hadir-unit-filter');
+      if (unitSel) {
+        const prev = unitSel.value;
+        unitSel.innerHTML = `<option value="">Semua DPD / Unit</option>` + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+        unitSel.value = prev;
+      }
+      const komSel = document.getElementById('pan-hadir-commission-filter');
+      if (komSel) {
+        const prev = komSel.value;
+        komSel.innerHTML = `<option value="">Semua Komisi</option>` + (appState.commissions || []).map(k => `<option value="${escapeHtml(k.id)}">${escapeHtml(k.name)}</option>`).join('');
+        komSel.value = prev;
+      }
+      const bidangSel = document.getElementById('pan-hadir-bidang-filter');
+      if (bidangSel) {
+        const prev = bidangSel.value;
+        const bidangs = getAllKnownBidangNames();
+        bidangSel.innerHTML = `<option value="">Semua Bidang</option>` + bidangs.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        bidangSel.value = prev;
+      }
+    }
+
+    function renderPanitiaKehadiran() {
+      populatePanitiaKehadiranFilters();
+      const unitFilter = (document.getElementById('pan-hadir-unit-filter')?.value || '').trim();
+      const komFilter = (document.getElementById('pan-hadir-commission-filter')?.value || '').trim();
+      const bidangFilter = (document.getElementById('pan-hadir-bidang-filter')?.value || '').trim();
+      const sessionFilter = (document.getElementById('pan-hadir-session-filter')?.value || '').trim();
+
+      const participants = (appState.participants || []).filter(p => {
+        if (!p || p.status === 'Dihapus') return false;
+        if (unitFilter && p.unit !== unitFilter) return false;
+        if (komFilter && p.commissionId !== komFilter && p.commissionName !== (appState.commissions.find(k => k.id === komFilter)?.name || '')) return false;
+        if (bidangFilter && String(p.bidang || '').trim().toLowerCase() !== bidangFilter.toLowerCase()) return false;
+        return true;
+      });
+
+      const byReg = new Map();
+      participants.forEach(p => {
+        const reg = String(p.regId || '').trim().toUpperCase();
+        if (reg) byReg.set(reg, p);
+      });
+
+      const allActiveByReg = new Map();
+      (appState.participants || []).forEach(p => {
+        if (!p || p.status === 'Dihapus') return;
+        const reg = String(p.regId || '').trim().toUpperCase();
+        if (reg) allActiveByReg.set(reg, p);
+      });
+
+      const hasDimensionFilter = Boolean(unitFilter || komFilter || bidangFilter);
+      const seenLogKeys = new Set();
+      const logs = (appState.attendanceLogs || []).filter(l => {
+        const reg = String(l.regId || l.id || '').trim().toUpperCase();
+        const ses = normalizeSessionKeyForRekap(l.session);
+        if (!reg || !ses) return false;
+        const p = byReg.get(reg);
+        if (!p && hasDimensionFilter) return false;
+        if (sessionFilter && ses !== sessionFilter) return false;
+        const dedup = reg + '|' + ses;
+        if (seenLogKeys.has(dedup)) return false;
+        seenLogKeys.add(dedup);
+        return true;
+      });
+
+      const totalPeserta = participants.length;
+      const uniqueHadir = new Set(logs.map(l => String(l.regId || '').trim().toUpperCase())).size;
+      const totalScan = logs.length;
+      const pctUnique = totalPeserta > 0 ? ((uniqueHadir / totalPeserta) * 100).toFixed(1) : '0.0';
+
+      const sumCards = document.getElementById('pan-hadir-summary-cards');
+      if (sumCards) {
+        sumCards.innerHTML = `
+          <div class="p-4 rounded-2xl bg-[#FFFDFB] border border-pks-warmBorder"><p class="text-[11px] font-extrabold text-pks-muted uppercase">Peserta Terfilter</p><p class="text-2xl font-extrabold text-pks-darkMaroon mt-1">${totalPeserta}</p></div>
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><p class="text-[11px] font-extrabold text-emerald-800 uppercase">Pernah Hadir (Unik)</p><p class="text-2xl font-extrabold text-emerald-900 mt-1">${uniqueHadir}</p></div>
+          <div class="p-4 rounded-2xl bg-[#FFF3EB] border border-[#F5D6BE]"><p class="text-[11px] font-extrabold text-pks-orange uppercase">Total Scan Sesi</p><p class="text-2xl font-extrabold text-pks-darkMaroon mt-1">${totalScan}</p></div>
+          <div class="p-4 rounded-2xl bg-white border border-pks-warmBorder"><p class="text-[11px] font-extrabold text-pks-muted uppercase">% Kehadiran</p><p class="text-2xl font-extrabold text-pks-maroon mt-1">${pctUnique}%</p></div>
+        `;
+      }
+
+      const sessions = MANDATORY_SESSIONS.slice();
+      const sesiTbody = document.getElementById('pan-hadir-sesi-tbody');
+      window.__kehadiranSesiDrilldown = window.__kehadiranSesiDrilldown || {};
+      if (sesiTbody) {
+        sesiTbody.innerHTML = sessions.map((ses, idx) => {
+          const sesLogs = logs.filter(l => normalizeSessionKeyForRekap(l.session) === ses);
+          const hadirMap = new Map();
+          sesLogs.forEach(l => {
+            const regKey = String(l.regId || l.id || '').trim().toUpperCase();
+            if (!regKey || hadirMap.has(regKey)) return;
+            const p = byReg.get(regKey) || allActiveByReg.get(regKey) || {
+              name: l.name || '-',
+              unit: l.origin || '-',
+              commissionName: l.commission || '-',
+              bidang: '-'
+            };
+            hadirMap.set(regKey, {
+              name: p.name || l.name || '-',
+              regId: regKey,
+              unit: p.unit || l.origin || '-',
+              commission: p.commissionName || l.commission || '-',
+              bidang: p.bidang || '-',
+              session: ses,
+              timestamp: l.timestamp || '-'
+            });
+          });
+
+          const hadirEntries = Array.from(hadirMap.values());
+          const hadir = hadirEntries.length;
+
+          const belumEntries = participants
+            .filter(p => {
+              const regKey = String(p.regId || '').trim().toUpperCase();
+              return !regKey || !hadirMap.has(regKey);
+            })
+            .map(p => ({
+              name: p.name || '-',
+              regId: String(p.regId || '').trim().toUpperCase() || '-',
+              unit: p.unit || '-',
+              commission: p.commissionName || '-',
+              bidang: p.bidang || '-',
+              session: ses,
+              timestamp: 'Belum Scan QR'
+            }));
+
+          const belum = belumEntries.length;
+          window.__kehadiranSesiDrilldown[ses] = { hadirEntries, belumEntries };
+
+          const pct = totalPeserta > 0 ? ((hadir / totalPeserta) * 100).toFixed(1) : '0.0';
+          const hadirCell = hadir > 0
+            ? `<button type="button" onclick="openSessionAttendanceDrilldown('${encodeURIComponent(ses)}', 'hadir')" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg font-extrabold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer underline decoration-dotted" title="Klik untuk melihat daftar peserta hadir">${hadir}</button>`
+            : `<span class="font-bold text-stone-400">0</span>`;
+          const belumCell = belum > 0
+            ? `<button type="button" onclick="openSessionAttendanceDrilldown('${encodeURIComponent(ses)}', 'belum')" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer underline decoration-dotted" title="Klik untuk melihat daftar peserta belum hadir">${belum}</button>`
+            : `<span class="text-stone-400">0</span>`;
+
+          return `<tr class="hover:bg-[#FFFDFB]"><td class="py-2.5 px-3">${idx + 1}</td><td class="py-2.5 px-3 font-bold">${escapeHtml(ses)}</td><td class="py-2.5 px-3 text-center">${hadirCell}</td><td class="py-2.5 px-3 text-center">${belumCell}</td><td class="py-2.5 px-3 text-center font-bold">${pct}%</td></tr>`;
+        }).join('');
+      }
+
+      const renderCellBtn = (count, dimension, label, sessionKey, isTotal = false) => {
+        const n = Number(count || 0);
+        if (n <= 0) {
+          return `<span class="${isTotal ? 'font-extrabold text-pks-darkMaroon' : 'text-stone-400'}">0</span>`;
+        }
+        const cls = isTotal
+          ? 'inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg font-extrabold bg-[#FFF3EB] text-pks-maroon hover:bg-pks-orange hover:text-white transition cursor-pointer underline decoration-dotted'
+          : 'inline-flex items-center justify-center px-2 py-0.5 rounded-lg font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer underline decoration-dotted';
+        return `<button type="button" onclick="openAttendanceDrilldown('${dimension}', '${encodeURIComponent(label)}', '${encodeURIComponent(sessionKey || '')}')" class="${cls}" title="Klik untuk melihat daftar nama peserta">${n}</button>`;
+      };
+
+      const buildMatrixRows = (groupKeyFn, labels, dimension) => {
+        const map = new Map();
+        labels.forEach(lbl => map.set(lbl, {
+          label: lbl,
+          s0: 0, s1: 0, s2: 0, s3: 0, total: 0,
+          entriesAll: [],
+          entriesBySession: {
+            [sessions[0]]: [],
+            [sessions[1]]: [],
+            [sessions[2]]: [],
+            [sessions[3]]: []
+          }
+        }));
+        logs.forEach(l => {
+          const regKey = String(l.regId || l.id || '').trim().toUpperCase();
+          const p = byReg.get(regKey) || allActiveByReg.get(regKey) || {
+            name: l.name || '-',
+            unit: l.origin || '-',
+            commissionName: l.commission || '-',
+            bidang: '-'
+          };
+          const k = groupKeyFn(p);
+          if (!map.has(k)) {
+            map.set(k, {
+              label: k,
+              s0: 0, s1: 0, s2: 0, s3: 0, total: 0,
+              entriesAll: [],
+              entriesBySession: {
+                [sessions[0]]: [],
+                [sessions[1]]: [],
+                [sessions[2]]: [],
+                [sessions[3]]: []
+              }
+            });
+          }
+          const row = map.get(k);
+          const ses = normalizeSessionKeyForRekap(l.session);
+          const detailItem = {
+            name: p.name || l.name || '-',
+            regId: regKey,
+            unit: p.unit || l.origin || '-',
+            commission: p.commissionName || l.commission || '-',
+            bidang: p.bidang || '-',
+            session: ses,
+            timestamp: l.timestamp || '-'
+          };
+          if (ses === sessions[0]) { row.s0++; row.entriesBySession[sessions[0]].push(detailItem); }
+          else if (ses === sessions[1]) { row.s1++; row.entriesBySession[sessions[1]].push(detailItem); }
+          else if (ses === sessions[2]) { row.s2++; row.entriesBySession[sessions[2]].push(detailItem); }
+          else if (ses === sessions[3]) { row.s3++; row.entriesBySession[sessions[3]].push(detailItem); }
+          row.entriesAll.push(detailItem);
+          row.total++;
+        });
+        window.__kehadiranDrilldownStore = window.__kehadiranDrilldownStore || {};
+        window.__kehadiranDrilldownStore[dimension] = map;
+        return Array.from(map.values());
+      };
+
+      const renderMatrixTbody = (tbodyId, rows, dimension) => {
+        const tb = document.getElementById(tbodyId);
+        if (!tb) return;
+        tb.innerHTML = rows.length
+          ? rows.map((r, i) => `
+            <tr class="hover:bg-[#FFFDFB]">
+              <td class="py-2.5 px-3">${i + 1}</td>
+              <td class="py-2.5 px-3 font-bold">${escapeHtml(r.label)}</td>
+              <td class="py-2.5 px-3 text-center">${renderCellBtn(r.s0, dimension, r.label, sessions[0])}</td>
+              <td class="py-2.5 px-3 text-center">${renderCellBtn(r.s1, dimension, r.label, sessions[1])}</td>
+              <td class="py-2.5 px-3 text-center">${renderCellBtn(r.s2, dimension, r.label, sessions[2])}</td>
+              <td class="py-2.5 px-3 text-center">${renderCellBtn(r.s3, dimension, r.label, sessions[3])}</td>
+              <td class="py-2.5 px-3 text-center">${renderCellBtn(r.total, dimension, r.label, '', true)}</td>
+            </tr>`).join('')
+          : `<tr><td colspan="7" class="py-4 px-3 text-center text-pks-muted">Belum ada data kehadiran sesuai filter.</td></tr>`;
+      };
+
+      const komLabels = (appState.commissions || []).map(k => k.name);
+      renderMatrixTbody('pan-hadir-komisi-tbody', buildMatrixRows(p => p.commissionName || '-', komLabels, 'commission'), 'commission');
+
+      const unitLabels = [...new Set(participants.map(p => p.unit || '-'))];
+      renderMatrixTbody('pan-hadir-unit-tbody', buildMatrixRows(p => p.unit || '-', unitLabels, 'unit'), 'unit');
+
+      const bidangLabels = [...new Set(participants.map(p => p.bidang || '-'))];
+      renderMatrixTbody('pan-hadir-bidang-tbody', buildMatrixRows(p => p.bidang || '-', bidangLabels, 'bidang'), 'bidang');
+    }
+
+    function exportPanitiaKehadiranCsv() {
+      const rows = [['No', 'Nama_Peserta', 'No_Registrasi', 'Asal_DPD_Unit', 'Komisi', 'Bidang', 'Sesi_Acara', 'Waktu_Scan']];
+      const byReg = new Map();
+      (appState.participants || []).forEach(p => {
+        if (p && p.status !== 'Dihapus' && p.regId) byReg.set(String(p.regId).trim().toUpperCase(), p);
+      });
+      const seen = new Set();
+      let no = 1;
+      (appState.attendanceLogs || []).forEach(l => {
+        const reg = String(l.regId || '').trim().toUpperCase();
+        const ses = normalizeSessionKeyForRekap(l.session);
+        const p = byReg.get(reg);
+        if (!p || !ses || seen.has(reg + '|' + ses)) return;
+        seen.add(reg + '|' + ses);
+        rows.push([no++, p.name || '', reg, p.unit || '', p.commissionName || '', p.bidang || '', ses, l.timestamp || '']);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Rekap_Kehadiran_Rakerwil_2026.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    let activeDrilldownRows = [];
+    let activeDrilldownMeta = { dimension: '', label: '', session: '' };
+
+    function openSessionAttendanceDrilldown(encodedSession, mode) {
+      const session = decodeURIComponent(encodedSession || '');
+      const store = (window.__kehadiranSesiDrilldown && window.__kehadiranSesiDrilldown[session]) || { hadirEntries: [], belumEntries: [] };
+      const isBelum = mode === 'belum';
+      const list = isBelum ? (store.belumEntries || []) : (store.hadirEntries || []);
+
+      activeDrilldownRows = list.slice();
+      activeDrilldownMeta = { dimension: 'session_' + mode, label: `${session}_${isBelum ? 'Belum_Hadir' : 'Hadir'}`, session };
+
+      const titleEl = document.getElementById('attendance-drilldown-title');
+      const subEl = document.getElementById('attendance-drilldown-subtitle');
+      const searchEl = document.getElementById('attendance-drilldown-search');
+      if (titleEl) titleEl.textContent = `${isBelum ? 'Belum Hadir' : 'Hadir (Scan VALID)'} — ${session} (${list.length} Peserta)`;
+      if (subEl) subEl.textContent = isBelum ? 'Daftar peserta terfilter yang belum melakukan scan QR pada sesi ini' : 'Daftar nama peserta yang sudah melakukan scan QR VALID pada sesi ini';
+      if (searchEl) searchEl.value = '';
+
+      filterAttendanceDrilldownList();
+      document.getElementById('attendance-drilldown-modal')?.classList.remove('hidden');
+    }
+
+    function openAttendanceDrilldown(dimension, encodedLabel, encodedSession) {
+      const label = decodeURIComponent(encodedLabel || '');
+      const session = decodeURIComponent(encodedSession || '');
+      const store = window.__kehadiranDrilldownStore && window.__kehadiranDrilldownStore[dimension];
+      const rowObj = store && store.get(label);
+      const list = rowObj
+        ? (session ? (rowObj.entriesBySession[session] || []) : (rowObj.entriesAll || []))
+        : [];
+
+      activeDrilldownRows = list.slice();
+      activeDrilldownMeta = { dimension, label, session };
+
+      const titleEl = document.getElementById('attendance-drilldown-title');
+      const subEl = document.getElementById('attendance-drilldown-subtitle');
+      const searchEl = document.getElementById('attendance-drilldown-search');
+      if (titleEl) titleEl.textContent = `${label} (${list.length} Peserta Scan QR)`;
+      if (subEl) subEl.textContent = session ? `Sesi: ${session}` : 'Semua Sesi Terfilter';
+      if (searchEl) searchEl.value = '';
+
+      filterAttendanceDrilldownList();
+      document.getElementById('attendance-drilldown-modal')?.classList.remove('hidden');
+    }
+
+    function closeAttendanceDrilldownModal() {
+      document.getElementById('attendance-drilldown-modal')?.classList.add('hidden');
+    }
+
+    function openDrilldownParticipantCard(encodedRegId, encodedName, encodedUnit) {
+      const regId = decodeURIComponent(encodedRegId || '').trim().toUpperCase();
+      const name = decodeURIComponent(encodedName || '').trim().toLowerCase();
+      const unit = decodeURIComponent(encodedUnit || '').trim().toLowerCase();
+
+      const participants = appState.participants || [];
+      let idx = -1;
+      if (regId && regId !== '-') {
+        idx = participants.findIndex(p => p && p.status !== 'Dihapus' && String(p.regId || '').trim().toUpperCase() === regId);
+      }
+      if (idx === -1 && name) {
+        idx = participants.findIndex(p =>
+          p && p.status !== 'Dihapus' &&
+          String(p.name || '').trim().toLowerCase() === name &&
+          (!unit || String(p.unit || '').trim().toLowerCase() === unit)
+        );
+      }
+      if (idx === -1) {
+        showToast('Data lengkap peserta tidak ditemukan di daftar peserta aktif.', 'info');
+        return;
+      }
+      openParticipantCardPreviewModal(idx, false);
+    }
+
+    function filterAttendanceDrilldownList() {
+      const q = (document.getElementById('attendance-drilldown-search')?.value || '').trim().toLowerCase();
+      const body = document.getElementById('attendance-drilldown-body');
+      if (!body) return;
+
+      const filtered = activeDrilldownRows.filter(item => {
+        if (!q) return true;
+        return [item.name, item.regId, item.unit, item.commission, item.bidang, item.session]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      body.innerHTML = filtered.length
+        ? `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-pks-warmBorder bg-[#FFFDFB] text-pks-darkMaroon">
+                <th class="py-2 px-3 font-extrabold">No</th>
+                <th class="py-2 px-3 font-extrabold">Nama Peserta</th>
+                <th class="py-2 px-3 font-extrabold">No. Reg</th>
+                <th class="py-2 px-3 font-extrabold">Asal DPD / Unit</th>
+                <th class="py-2 px-3 font-extrabold">Komisi</th>
+                <th class="py-2 px-3 font-extrabold">Sesi</th>
+                <th class="py-2 px-3 font-extrabold">Waktu Scan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-pks-warmBorder">
+              ${filtered.map((r, i) => `
+                <tr class="hover:bg-[#FFFDFB]">
+                  <td class="py-2 px-3 text-pks-muted">${i + 1}</td>
+                  <td class="py-2 px-3 font-bold text-pks-darkMaroon">
+                    <button type="button" onclick="openDrilldownParticipantCard('${encodeURIComponent(r.regId || '')}', '${encodeURIComponent(r.name || '')}', '${encodeURIComponent(r.unit || '')}')" class="text-left hover:text-pks-orange underline decoration-dotted cursor-pointer transition" title="Klik untuk melihat data / kartu peserta">
+                      ${escapeHtml(r.name)}
+                    </button>
+                  </td>
+                  <td class="py-2 px-3 font-mono font-bold text-pks-orange">
+                    <button type="button" onclick="openDrilldownParticipantCard('${encodeURIComponent(r.regId || '')}', '${encodeURIComponent(r.name || '')}', '${encodeURIComponent(r.unit || '')}')" class="hover:text-pks-darkMaroon underline decoration-dotted cursor-pointer transition" title="Klik untuk melihat data / kartu peserta">
+                      ${escapeHtml(r.regId)}
+                    </button>
+                  </td>
+                  <td class="py-2 px-3">${escapeHtml(r.unit)}</td>
+                  <td class="py-2 px-3">${escapeHtml(r.commission)}</td>
+                  <td class="py-2 px-3">${escapeHtml(r.session)}</td>
+                  <td class="py-2 px-3 text-pks-muted">${escapeHtml(r.timestamp)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table></div>`
+        : `<p class="text-xs text-pks-muted text-center py-6">Tidak ada peserta yang cocok dengan pencarian.</p>`;
+    }
+
+    function exportAttendanceDrilldownCsv() {
+      const headers = ['No', 'Nama_Peserta', 'No_Registrasi', 'Asal_DPD_Unit', 'Komisi', 'Bidang', 'Sesi', 'Waktu_Scan'];
+      const rows = [headers].concat(activeDrilldownRows.map((r, i) => [
+        i + 1, r.name || '', r.regId || '', r.unit || '', r.commission || '', r.bidang || '', r.session || '', r.timestamp || ''
+      ]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeLabel = String(activeDrilldownMeta.label || 'Kehadiran').replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.download = `Daftar_Scan_QR_${safeLabel}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
   </script>
 </body>
 </html>
