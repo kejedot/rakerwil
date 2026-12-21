@@ -1459,8 +1459,8 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <div class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-[#59160C] via-[#7C230D] to-[#A3330E] text-white p-6 sm:p-8 flex flex-col justify-between space-y-5 shadow-md">
               <div class="space-y-2">
-                <h3 class="text-xl sm:text-2xl font-extrabold leading-snug">Presentasi Sidang Komisi Penguatan Basis</h3>
-                <p class="text-xs sm:text-sm text-white/90 leading-relaxed">Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.</p>
+                <h3 id="pan-materi-banner-title" class="text-xl sm:text-2xl font-extrabold leading-snug">Presentasi Sidang Komisi Penguatan Basis</h3>
+                <p id="pan-materi-banner-subtitle" class="text-xs sm:text-sm text-white/90 leading-relaxed">Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.</p>
               </div>
               <div>
                 <a id="pan-all-excel-btn" href="#materi-all-excel" onclick="handleDownloadAllExcel(event)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-pks-orange hover:bg-[#D95314] text-white shadow-sm transition">
@@ -2107,6 +2107,61 @@
                       Upload
                       <input type="file" accept=".xlsx,.xls,.csv" onchange="handleAllExcelUpload(event)" class="hidden" />
                     </label>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-pks-warmBorder space-y-3 text-xs">
+                <p class="font-extrabold text-pks-darkMaroon">Judul &amp; Keterangan Banner Sidang Komisi</p>
+                <div class="grid grid-cols-1 gap-3">
+                  <div>
+                    <label class="block font-bold mb-1">Judul Banner Sidang Komisi</label>
+                    <input id="set-materi-banner-title" type="text" oninput="appState.settings.materiBannerTitle=this.value; updateMateriBannerTexts();" placeholder="Presentasi Sidang Komisi Penguatan Basis" class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Keterangan / Kata-kata di Bawah Judul</label>
+                    <textarea id="set-materi-banner-subtitle" rows="2" oninput="appState.settings.materiBannerSubtitle=this.value; updateMateriBannerTexts();" placeholder="Mode Proyektor Panitia Rakerwil PKS Jateng 2026..." class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-pks-warmBorder space-y-3 text-xs">
+                <p class="font-extrabold text-pks-darkMaroon">Tampilan Tombol Materi per Komisi (View / Hidden)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
+                    <span class="font-bold text-pks-darkMaroon">Tombol Proyektor</span>
+                    <input id="chk-show-btn-projector" type="checkbox" onchange="appState.settings.showBtnProjector=this.checked; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-4 h-4 accent-pks-orange" />
+                  </label>
+                  <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
+                    <span class="font-bold text-pks-darkMaroon">Tombol PPTX / Presentasi</span>
+                    <input id="chk-show-btn-pptx" type="checkbox" onchange="appState.settings.showBtnPptx=this.checked; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-4 h-4 accent-pks-orange" />
+                  </label>
+                  <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
+                    <span class="font-bold text-pks-darkMaroon">Tombol Excel / RKRAT</span>
+                    <input id="chk-show-btn-excel" type="checkbox" onchange="appState.settings.showBtnExcel=this.checked; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-4 h-4 accent-pks-orange" />
+                  </label>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-pks-warmBorder space-y-3 text-xs">
+                <p class="font-extrabold text-pks-darkMaroon">Penamaan Custom Tombol Materi &amp; File Semua Komisi</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-bold mb-1">Label Tombol Proyektor</label>
+                    <input id="set-btn-label-projector" type="text" placeholder="Tampilkan Presentasi (Proyektor)" class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Label Tombol PPTX</label>
+                    <input id="set-btn-label-pptx" type="text" placeholder="Unduh PPTX" class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Label Tombol Excel</label>
+                    <input id="set-btn-label-excel" type="text" placeholder="Unduh Excel" class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="block font-bold mb-1">Label Tombol File Semua Komisi</label>
+                    <input id="set-btn-label-all-excel" type="text" oninput="appState.settings.btnLabelAllExcel=this.value; updateAllExcelButtonLabels();" placeholder="Unduh Excel Lengkap (8 Komisi)" class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Nama File Semua Komisi (Opsional)</label>
+                    <input id="set-materi-all-filename" type="text" oninput="appState.settings.materiAllFileName=this.value;" placeholder="Materi_Semua_Komisi.xlsx" class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
                   </div>
                 </div>
               </div>
@@ -3112,6 +3167,16 @@ const ANONYMOUS_ANIMALS = [
         showJenjangInCard: true,
         showCommentPhoto: true,
         showMateriComments: true,
+        btnLabelProjector: 'Tampilkan Presentasi (Proyektor)',
+        btnLabelPptx: 'Unduh PPTX',
+        btnLabelExcel: 'Unduh Excel',
+        materiBannerTitle: 'Presentasi Sidang Komisi Penguatan Basis',
+        materiBannerSubtitle: 'Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.',
+        showBtnProjector: true,
+        showBtnPptx: true,
+        showBtnExcel: true,
+        btnLabelAllExcel: 'Unduh Excel Lengkap (8 Komisi)',
+        materiAllFileName: '',
         materiVideoUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
         materiAllExcelUrl: '',
         b3CustomBgUrl: '',
@@ -3957,6 +4022,8 @@ const ANONYMOUS_ANIMALS = [
       if (btnCol) btnCol.classList.toggle('hidden', !appState.settings.showMateriInKolektif);
       if (btnPan) btnPan.classList.toggle('hidden', !appState.settings.showMateriInPanitia);
       if (typeof applyMateriCommentsVisibility === 'function') applyMateriCommentsVisibility();
+      if (typeof updateAllExcelButtonLabels === 'function') updateAllExcelButtonLabels();
+      if (typeof updateMateriBannerTexts === 'function') updateMateriBannerTexts();
       const showPesertaSidang = isPesertaSidangEnabled();
       document.querySelectorAll('[data-nav="sidang"]').forEach(el => {
         el.classList.toggle('hidden', !showPesertaSidang);
@@ -7100,12 +7167,24 @@ const ANONYMOUS_ANIMALS = [
 
     function handleDownloadAllExcel(e) {
       const url = String(appState.settings.materiAllExcelUrl || '').trim();
+      const label = String(appState.settings.btnLabelAllExcel || 'File Semua Komisi').trim();
       if (!url) {
-        e.preventDefault();
-        showToast('Tautan Excel Lengkap (8 Komisi) belum diatur di tab Admin 5.', 'info');
-      } else {
-        window.open(url, '_blank', 'noopener,noreferrer');
+        if (e) e.preventDefault();
+        showToast(`File ${label} belum diatur di tab Admin 5.`, 'info');
+        return;
       }
+      if (url.startsWith('data:')) {
+        if (e) e.preventDefault();
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = appState.settings.materiAllFileName || 'Materi_Semua_Komisi.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
+      }
+      if (e) e.preventDefault();
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     let activeCommentCommissionId = '';
@@ -7201,16 +7280,28 @@ const ANONYMOUS_ANIMALS = [
       document.getElementById('sidang-peserta-meta').textContent = `${active.unit || '-'} • ${active.commissionName || '-'}`;
 
       const allExcelBtn = document.getElementById('sidang-all-excel-btn');
+      const s = appState.settings || {};
+      const lblProj = s.btnLabelProjector || 'Tampilkan Presentasi (Proyektor)';
+      const lblPptx = s.btnLabelPptx || 'Unduh PPTX';
+      const lblExcel = s.btnLabelExcel || 'Unduh Excel';
+      const lblAllExcel = s.btnLabelAllExcel || 'Unduh Excel Lengkap (8 Komisi)';
       if (allExcelBtn) {
-        if (appState.settings.materiAllExcelUrl) {
-          allExcelBtn.href = appState.settings.materiAllExcelUrl;
-          allExcelBtn.target = '_blank';
-          allExcelBtn.rel = 'noopener noreferrer';
+        allExcelBtn.textContent = '↓ ' + lblAllExcel;
+        if (s.materiAllExcelUrl) {
+          allExcelBtn.href = s.materiAllExcelUrl;
+          if (!String(s.materiAllExcelUrl).startsWith('data:')) {
+            allExcelBtn.target = '_blank';
+            allExcelBtn.rel = 'noopener noreferrer';
+          } else {
+            allExcelBtn.download = s.materiAllFileName || 'Materi_Semua_Komisi.xlsx';
+            allExcelBtn.removeAttribute('target');
+          }
         } else {
           allExcelBtn.href = '#materi-all-excel';
           allExcelBtn.removeAttribute('target');
         }
       }
+
 
       const videoBox = document.getElementById('sidang-video-embed-box');
       if (videoBox) {
@@ -7230,11 +7321,11 @@ const ANONYMOUS_ANIMALS = [
         const roomLabel = k.room || 'Ruang Sidang';
         const cCount = comments.filter(c => c.commissionId === k.id).length;
         const pptxBtn = k.pptxUrl
-          ? `<a href="${escapeHtml(k.pptxUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl text-center text-xs font-bold border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] transition">↓ Unduh PPTX</a>`
-          : `<button type="button" onclick="showToast('File PPTX belum diunggah.', 'info')" class="w-full py-2 rounded-xl text-xs font-bold border border-[#E5CEBC] text-pks-muted bg-[#FFFDFB]">↓ Unduh PPTX</button>`;
+          ? `<a href="${escapeHtml(k.pptxUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl text-center text-xs font-bold border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] transition">↓ ${escapeHtml(lblPptx)}</a>`
+          : `<button type="button" onclick="showToast('File PPTX belum diunggah.', 'info')" class="w-full py-2 rounded-xl text-xs font-bold border border-[#E5CEBC] text-pks-muted bg-[#FFFDFB]">↓ ${escapeHtml(lblPptx)}</button>`;
         const excelBtn = k.excelUrl
-          ? `<a href="${escapeHtml(k.excelUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl text-center text-xs font-bold border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] transition">↓ Unduh Excel</a>`
-          : `<button type="button" onclick="showToast('File Excel belum diunggah.', 'info')" class="w-full py-2 rounded-xl text-xs font-bold border border-[#E5CEBC] text-pks-muted bg-[#FFFDFB]">↓ Unduh Excel</button>`;
+          ? `<a href="${escapeHtml(k.excelUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl text-center text-xs font-bold border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] transition">↓ ${escapeHtml(lblExcel)}</a>`
+          : `<button type="button" onclick="showToast('File Excel belum diunggah.', 'info')" class="w-full py-2 rounded-xl text-xs font-bold border border-[#E5CEBC] text-pks-muted bg-[#FFFDFB]">↓ ${escapeHtml(lblExcel)}</button>`;
         return `
           <div class="bg-white rounded-3xl p-5 border border-pks-warmBorder shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start gap-3.5">
@@ -7245,11 +7336,11 @@ const ANONYMOUS_ANIMALS = [
               </div>
             </div>
             <div class="space-y-2">
-              <button type="button" onclick="openPanitiaProjector(${idx})" class="w-full py-2.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
-                Tampilkan Presentasi (Proyektor)
-              </button>
-              ${pptxBtn}
-              ${excelBtn}
+              ${s.showBtnProjector !== false ? `<button type="button" onclick="openPanitiaProjector(${idx})" class="w-full py-2.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
+                ${escapeHtml(lblProj)}
+              </button>` : ''}
+              ${s.showBtnPptx !== false ? pptxBtn : ''}
+              ${s.showBtnExcel !== false ? excelBtn : ''}
               <button type="button" onclick="openMateriCommentModal('${escapeHtml(k.id)}')" class="w-full py-2 rounded-xl text-xs font-bold bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE] hover:bg-[#FDE9DA] transition">
                 💬 Komentar / Pertanyaan (${cCount})
               </button>
@@ -7468,24 +7559,56 @@ const ANONYMOUS_ANIMALS = [
       postToGas({ action: 'add_materi_comment', comment: entry }).catch(() => {});
     }
 
+        function updateMateriBannerTexts() {
+      const s = appState.settings || {};
+      const titleEl = document.getElementById('pan-materi-banner-title');
+      const subEl = document.getElementById('pan-materi-banner-subtitle');
+      if (titleEl) titleEl.textContent = String(s.materiBannerTitle || '').trim() || 'Presentasi Sidang Komisi Penguatan Basis';
+      if (subEl) subEl.textContent = String(s.materiBannerSubtitle || '').trim() || 'Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.';
+    }
+
+    function updateAllExcelButtonLabels() {
+      const s = appState.settings || {};
+      const lblAllExcel = String(s.btnLabelAllExcel || '').trim() || 'Unduh Excel Lengkap (8 Komisi)';
+      ['pan-all-excel-btn', 'sidang-all-excel-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '↓ ' + lblAllExcel;
+      });
+    }
+
     function renderPanitiaMateriList() {
       const box = document.getElementById('panitia-materi-list');
       const videoBox = document.getElementById('pan-video-embed-box');
       const allExcelBtn = document.getElementById('pan-all-excel-btn');
+      const sidangAllBtn = document.getElementById('sidang-all-excel-btn');
+      const s = appState.settings || {};
+      const lblProj = s.btnLabelProjector || 'Tampilkan Presentasi (Proyektor)';
+      const lblPptx = s.btnLabelPptx || 'Unduh PPTX';
+      const lblExcel = s.btnLabelExcel || 'Unduh Excel';
+      const lblAllExcel = s.btnLabelAllExcel || 'Unduh Excel Lengkap (8 Komisi)';
 
       if (allExcelBtn) {
-        if (appState.settings.materiAllExcelUrl) {
-          allExcelBtn.href = appState.settings.materiAllExcelUrl;
-          allExcelBtn.target = '_blank';
-          allExcelBtn.rel = 'noopener noreferrer';
+        allExcelBtn.textContent = '↓ ' + lblAllExcel;
+        if (s.materiAllExcelUrl) {
+          allExcelBtn.href = s.materiAllExcelUrl;
+          if (!String(s.materiAllExcelUrl).startsWith('data:')) {
+            allExcelBtn.target = '_blank';
+            allExcelBtn.rel = 'noopener noreferrer';
+          } else {
+            allExcelBtn.download = s.materiAllFileName || 'Materi_Semua_Komisi.xlsx';
+            allExcelBtn.removeAttribute('target');
+          }
         } else {
           allExcelBtn.href = '#materi-all-excel';
           allExcelBtn.removeAttribute('target');
         }
       }
+      if (sidangAllBtn) {
+        sidangAllBtn.textContent = '↓ ' + lblAllExcel;
+      }
 
       if (videoBox) {
-        const embed = getYoutubeEmbedUrl(appState.settings.materiVideoUrl);
+        const embed = getYoutubeEmbedUrl(s.materiVideoUrl);
         if (embed) {
           videoBox.innerHTML = `<iframe src="${embed}" class="w-full h-full min-h-[210px]" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         } else {
@@ -7520,15 +7643,15 @@ const ANONYMOUS_ANIMALS = [
             </div>
 
             <div class="space-y-2">
-              <button type="button" onclick="openPanitiaProjector(${idx})" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-pks-orange hover:bg-[#D95314] text-white flex items-center justify-center gap-1.5 transition">
-                <span>🖥</span><span>Tampilkan Presentasi (Proyektor)</span>
-              </button>
-              <a href="${escapeHtml(pptxHref)}" ${k.pptxUrl ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="event.preventDefault(); showToast(&quot;File PPTX belum tersedia untuk komisi ini.&quot;, &quot;info&quot;)"'} class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] flex items-center justify-center gap-1.5 transition">
-                <span>↓</span><span>Unduh PPTX</span>
-              </a>
-              <a href="${escapeHtml(excelHref)}" ${k.excelUrl ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="event.preventDefault(); showToast(&quot;File Excel belum tersedia untuk komisi ini.&quot;, &quot;info&quot;)"'} class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] flex items-center justify-center gap-1.5 transition">
-                <span>↓</span><span>Unduh Excel</span>
-              </a>
+              ${s.showBtnProjector !== false ? `<button type="button" onclick="openPanitiaProjector(${idx})" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-pks-orange hover:bg-[#D95314] text-white flex items-center justify-center gap-1.5 transition">
+                <span>🖥</span><span>${escapeHtml(lblProj)}</span>
+              </button>` : ''}
+              ${s.showBtnPptx !== false ? `<a href="${escapeHtml(pptxHref)}" ${k.pptxUrl ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="event.preventDefault(); showToast(&quot;File PPTX belum tersedia untuk komisi ini.&quot;, &quot;info&quot;)"'} class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] flex items-center justify-center gap-1.5 transition">
+                <span>↓</span><span>${escapeHtml(lblPptx)}</span>
+              </a>` : ''}
+              ${s.showBtnExcel !== false ? `<a href="${escapeHtml(excelHref)}" ${k.excelUrl ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="event.preventDefault(); showToast(&quot;File Excel belum tersedia untuk komisi ini.&quot;, &quot;info&quot;)"'} class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] flex items-center justify-center gap-1.5 transition">
+                <span>↓</span><span>${escapeHtml(lblExcel)}</span>
+              </a>` : ''}
               ${isMateriCommentsEnabled() ? `<button type="button" onclick="focusPanitiaCommissionQa('${escapeHtml(k.id)}')" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE] hover:bg-[#FDE9DA] flex items-center justify-center gap-1.5 transition">
                 <span>💬</span><span>Lihat &amp; Balas Pertanyaan (${cCount})</span>
               </button>` : ''}
@@ -7540,7 +7663,6 @@ const ANONYMOUS_ANIMALS = [
       populatePanitiaQaSelect();
       renderPanitiaInlineQa();
     }
-
     function populatePanitiaQaSelect() {
       const sel = document.getElementById('pan-qa-komisi-select');
       if (!sel) return;
@@ -7671,16 +7793,7 @@ const ANONYMOUS_ANIMALS = [
       const body = document.getElementById('projector-kom-body');
       if (k.presentationUrl) {
         const info = normalizeCanvaEmbedUrl(k.presentationUrl);
-        const canvaBanner = info.isCanva
-          ? `
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
-              <span>Jika Canva menolak koneksi di dalam iframe (<em>refused to connect</em>), buka langsung di tab baru atau gunakan link <strong>Embed</strong> dari menu Bagikan → Lainnya → Sematkan Canva.</span>
-              <a href="${escapeHtml(info.viewUrl)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl font-bold bg-pks-orange text-white hover:bg-[#D95314] shrink-0">
-                Buka di Tab Baru ↗
-              </a>
-            </div>
-          `
-          : '';
+        const canvaBanner = '';
         body.innerHTML = `
           ${canvaBanner}
           <iframe src="${escapeHtml(info.embedUrl)}" class="w-full h-[65vh] rounded-2xl border border-pks-warmBorder bg-stone-50" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -9772,28 +9885,58 @@ const ANONYMOUS_ANIMALS = [
       reader.readAsDataURL(file);
     }
 
-    function saveMateriVisibilitySettings() {
+        function saveMateriVisibilitySettings() {
       appState.settings.showMateriInKolektif = document.getElementById('chk-show-materi-kolektif').checked;
       appState.settings.showMateriInPanitia = document.getElementById('chk-show-materi-panitia').checked;
       const chkPesertaSave = document.getElementById('chk-show-materi-peserta');
       if (chkPesertaSave) appState.settings.showMateriInPeserta = chkPesertaSave.checked;
       const chkJenjang = document.getElementById('chk-show-jenjang-in-card');
       if (chkJenjang) appState.settings.showJenjangInCard = chkJenjang.checked;
+      const chkCommentPhoto = document.getElementById('chk-show-comment-photo');
+      if (chkCommentPhoto) appState.settings.showCommentPhoto = chkCommentPhoto.checked;
+      const setProj = document.getElementById('set-btn-label-projector'); if (setProj) setProj.value = appState.settings.btnLabelProjector || 'Tampilkan Presentasi (Proyektor)';
+      const setPptx = document.getElementById('set-btn-label-pptx'); if (setPptx) setPptx.value = appState.settings.btnLabelPptx || 'Unduh PPTX';
+      const setExc = document.getElementById('set-btn-label-excel'); if (setExc) setExc.value = appState.settings.btnLabelExcel || 'Unduh Excel';
+      const chkBP = document.getElementById('chk-show-btn-projector'); if (chkBP) chkBP.checked = appState.settings.showBtnProjector !== false;
+      const chkBX = document.getElementById('chk-show-btn-pptx'); if (chkBX) chkBX.checked = appState.settings.showBtnPptx !== false;
+      const chkBE = document.getElementById('chk-show-btn-excel'); if (chkBE) chkBE.checked = appState.settings.showBtnExcel !== false;
+      const setBannerTitle = document.getElementById('set-materi-banner-title'); if (setBannerTitle) setBannerTitle.value = appState.settings.materiBannerTitle || 'Presentasi Sidang Komisi Penguatan Basis';
+      const setBannerSub = document.getElementById('set-materi-banner-subtitle'); if (setBannerSub) setBannerSub.value = appState.settings.materiBannerSubtitle || 'Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.';
+      const setAllExc = document.getElementById('set-btn-label-all-excel'); if (setAllExc) setAllExc.value = appState.settings.btnLabelAllExcel || 'Unduh Excel Lengkap (8 Komisi)';
+      const setAllFn = document.getElementById('set-materi-all-filename'); if (setAllFn) setAllFn.value = appState.settings.materiAllFileName || '';
+      const chkComments = document.getElementById('chk-show-materi-comments');
+      if (chkComments) appState.settings.showMateriComments = chkComments.checked;
+
+      appState.settings.btnLabelProjector = (document.getElementById('set-btn-label-projector')?.value || '').trim() || 'Tampilkan Presentasi (Proyektor)';
+      appState.settings.btnLabelPptx = (document.getElementById('set-btn-label-pptx')?.value || '').trim() || 'Unduh PPTX';
+      appState.settings.btnLabelExcel = (document.getElementById('set-btn-label-excel')?.value || '').trim() || 'Unduh Excel';
+      appState.settings.materiBannerTitle = (document.getElementById('set-materi-banner-title')?.value || '').trim() || 'Presentasi Sidang Komisi Penguatan Basis';
+      appState.settings.materiBannerSubtitle = (document.getElementById('set-materi-banner-subtitle')?.value || '').trim() || 'Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.';
+      appState.settings.btnLabelAllExcel = (document.getElementById('set-btn-label-all-excel')?.value || '').trim() || 'Unduh Excel Lengkap (8 Komisi)';
+      appState.settings.materiAllFileName = (document.getElementById('set-materi-all-filename')?.value || '').trim();
+
       appState.settings.materiVideoUrl = document.getElementById('set-materi-video').value.trim();
       const rawExcel = document.getElementById('set-materi-all-excel').value.trim();
-      if (rawExcel && !rawExcel.startsWith('data:')) {
+      if (rawExcel) {
         appState.settings.materiAllExcelUrl = rawExcel;
       }
+            appState.settings.showBtnProjector = Boolean(document.getElementById('chk-show-btn-projector')?.checked);
+      appState.settings.showBtnPptx = Boolean(document.getElementById('chk-show-btn-pptx')?.checked);
+      appState.settings.showBtnExcel = Boolean(document.getElementById('chk-show-btn-excel')?.checked);
       saveState();
       applyBrandingAndMateriVisibility();
       renderPanitiaMateriList();
+      if (typeof renderPesertaSidangPage === 'function' && appState.activePage === 'sidang') renderPesertaSidangPage();
       if (appState.activePage === 'kartu') renderParticipantCardLookup();
-      showToast('Pengaturan tampilan & visibilitas kartu disimpan.', 'success');
-      postToGas({ action: 'update_settings', settings: { showJenjangInCard: appState.settings.showJenjangInCard } });
+      showToast('Pengaturan tampilan, label tombol & file semua komisi disimpan.', 'success');
+      if (typeof postToGas === 'function') {
+        const syncSettings = Object.assign({}, appState.settings);
+        if (String(syncSettings.materiAllExcelUrl || '').startsWith('data:')) {
+          delete syncSettings.materiAllExcelUrl;
+        }
+        postToGas({ action: 'update_settings', settings: syncSettings }).catch(() => {});
+      }
     }
-
-    const pendingCommissionEditsById = {};
-
     function getPersistentCommissionEditsMap() {
       if (!appState.committedCommissionEdits || typeof appState.committedCommissionEdits !== 'object') {
         appState.committedCommissionEdits = {};
