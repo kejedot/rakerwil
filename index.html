@@ -799,7 +799,7 @@
               <h3 class="text-xl sm:text-2xl font-extrabold leading-snug">Materi Sidang Komisi Rakerwil PKS Jateng 2026</h3>
               <p class="text-xs sm:text-sm text-white/90 leading-relaxed">Unduh materi atau buka presentasi tiap komisi di bawah ini. Anda dapat memberikan komentar atau pertanyaan langsung pada materi masing-masing komisi.</p>
             </div>
-            <div>
+            <div id="sidang-banner-files-wrap" class="flex flex-wrap items-center gap-2.5">
               <a id="sidang-all-excel-btn" href="#materi-all-excel" onclick="handleDownloadAllExcel(event)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-pks-orange hover:bg-[#D95314] text-white shadow-sm transition">
                 ↓ Unduh Excel Lengkap (8 Komisi)
               </a>
@@ -1462,7 +1462,7 @@
                 <h3 id="pan-materi-banner-title" class="text-xl sm:text-2xl font-extrabold leading-snug">Presentasi Sidang Komisi Penguatan Basis</h3>
                 <p id="pan-materi-banner-subtitle" class="text-xs sm:text-sm text-white/90 leading-relaxed">Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.</p>
               </div>
-              <div>
+              <div id="pan-banner-files-wrap" class="flex flex-wrap items-center gap-2.5">
                 <a id="pan-all-excel-btn" href="#materi-all-excel" onclick="handleDownloadAllExcel(event)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-pks-orange hover:bg-[#D95314] text-white shadow-sm transition">
                   ↓ Unduh Excel Lengkap (8 Komisi)
                 </a>
@@ -2124,6 +2124,16 @@
                 </div>
               </div>
               <div class="pt-3 border-t border-pks-warmBorder space-y-3 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-pks-darkMaroon">Daftar File / Tombol Tambahan di Banner Sidang Komisi</p>
+                    <p class="text-[11px] text-pks-muted">Admin dapat menambah, mengubah label, mengganti link/file, atau menghapus tombol file berbeda pada banner merah Sidang Komisi.</p>
+                  </div>
+                  <button type="button" onclick="addBannerExtraFile()" class="px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-pks-orange text-white hover:bg-[#D95314] shrink-0">+ Tambah File Banner</button>
+                </div>
+                <div id="admin-banner-extra-files-list" class="space-y-2.5"></div>
+              </div>
+              <div class="pt-3 border-t border-pks-warmBorder space-y-3 text-xs">
                 <p class="font-extrabold text-pks-darkMaroon">Tampilan Tombol Materi per Komisi (View / Hidden)</p>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
@@ -2768,6 +2778,7 @@
   <script>
     const STORAGE_KEY = 'rakerwil_pks_jateng_2026_state_v5';
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwq8_R88fNRKFrNQwssgS_IejJJon5DCClmCZ9rglOnw_cmT_rItibD7IQg90Yv5VE8ZA/exec';
+    const pendingCommissionEditsById = window.pendingCommissionEditsById || (window.pendingCommissionEditsById = {});
 
 const ANONYMOUS_ANIMALS = [
       { name: 'Rubah', bg: '#FFE8D6', accent: '#E85D04', svg: '<polygon points="28,34 44,58 24,62" fill="#E85D04"/><polygon points="92,34 76,58 96,62" fill="#E85D04"/><circle cx="60" cy="74" r="34" fill="#F48C06"/><polygon points="34,74 60,108 86,74" fill="#FFF3E0"/><circle cx="48" cy="68" r="4" fill="#2B1B17"/><circle cx="72" cy="68" r="4" fill="#2B1B17"/><polygon points="55,82 65,82 60,88" fill="#2B1B17"/>' },
@@ -3680,10 +3691,22 @@ const ANONYMOUS_ANIMALS = [
               'b3BadgeX', 'b3BadgeY', 'b3BadgeFontSize'
             ]);
             const cleanEvent = {};
+            const boolSettingKeys = new Set([
+              'regClosedManual', 'showMateriInKolektif', 'showMateriInPanitia',
+              'showMateriInPeserta', 'showJenjangInCard', 'showCommentPhoto',
+              'showMateriComments', 'showBtnProjector', 'showBtnPptx', 'showBtnExcel',
+              'b3PhotoBorderVisible', 'b3PhotoGlowEnabled', 'b3CommVisible',
+              'b3RoomVisible', 'b3QrBorderVisible', 'b3QrGlowEnabled', 'b3BadgeVisible'
+            ]);
             Object.keys(data.event).forEach(k => {
               const rawVal = data.event[k];
               if (rawVal === '' && !allowEmptyKeys.has(k)) return;
-              if (numericSettingKeys.has(k) && rawVal !== '' && !isNaN(Number(rawVal))) {
+              if (boolSettingKeys.has(k) && typeof rawVal === 'string') {
+                const lv = rawVal.trim().toLowerCase();
+                if (lv === 'true') cleanEvent[k] = true;
+                else if (lv === 'false') cleanEvent[k] = false;
+                else cleanEvent[k] = rawVal;
+              } else if (numericSettingKeys.has(k) && rawVal !== '' && !isNaN(Number(rawVal))) {
                 cleanEvent[k] = Number(rawVal);
               } else {
                 cleanEvent[k] = rawVal;
@@ -3796,7 +3819,7 @@ const ANONYMOUS_ANIMALS = [
                 .map(p => String(p.regId || p.No_Registrasi || '').trim().toUpperCase())
                 .filter(Boolean)
             );
-            appState.attendanceLogs = remoteLogs
+            const normalizedLogs = remoteLogs
               .filter(l => {
                 const hasil = String(l.Hasil_Scan || l.hasilScan || l.result || '').trim().toUpperCase();
                 if (hasil && hasil !== 'VALID') return false;
@@ -3805,13 +3828,26 @@ const ANONYMOUS_ANIMALS = [
                 if (regKey && belumHadirRegSet.has(regKey) && sesKey === 'PEMBUKAAN') return false;
                 return true;
               })
-              .map(l => ({
-                regId: String(l.No_Registrasi || l.noRegistrasi || l.regId || l.id || '').trim(),
-                name: String(l.Nama_Peserta || l.namaPeserta || l.name || '').trim(),
-                session: String(l.Sesi_Presensi || l.sesiPresensi || l.sesi || l.session || '').trim(),
-                timestamp: String(l.Waktu_Scan || l.waktuScan || l.timestamp || l.time || '').trim()
-              }))
+              .map(l => {
+                const rawReg = String(l.No_Registrasi || l.noRegistrasi || l.regId || l.id || '').trim();
+                const rawSes = String(l.Sesi_Presensi || l.sesiPresensi || l.sesi || l.session || '').trim();
+                const normSes = normalizeSessionKeyForRekap(rawSes) || rawSes;
+                return {
+                  regId: rawReg,
+                  name: String(l.Nama_Peserta || l.namaPeserta || l.name || '').trim(),
+                  session: normSes,
+                  timestamp: String(l.Waktu_Scan || l.waktuScan || l.timestamp || l.time || '').trim()
+                };
+              })
               .filter(l => l.regId && l.session);
+
+            const hasParticipantsLoaded = Array.isArray(data.participants) && data.participants.length > 0;
+            const existingLogs = Array.isArray(appState.attendanceLogs) ? appState.attendanceLogs : [];
+            if (normalizedLogs.length > 0 || !hasParticipantsLoaded) {
+              appState.attendanceLogs = normalizedLogs;
+            } else if (existingLogs.length === 0) {
+              appState.attendanceLogs = normalizedLogs;
+            }
           }
           if (Array.isArray(data.collectors) && data.collectors.length) {
             const prevCollectors = Array.isArray(appState.collectors) ? appState.collectors : [];
@@ -4024,6 +4060,8 @@ const ANONYMOUS_ANIMALS = [
       if (typeof applyMateriCommentsVisibility === 'function') applyMateriCommentsVisibility();
       if (typeof updateAllExcelButtonLabels === 'function') updateAllExcelButtonLabels();
       if (typeof updateMateriBannerTexts === 'function') updateMateriBannerTexts();
+      if (typeof renderBannerExtraFileButtons === 'function') renderBannerExtraFileButtons();
+      if (typeof renderAdminBannerExtraFilesEditor === 'function') renderAdminBannerExtraFilesEditor();
       const showPesertaSidang = isPesertaSidangEnabled();
       document.querySelectorAll('[data-nav="sidang"]').forEach(el => {
         el.classList.toggle('hidden', !showPesertaSidang);
@@ -6366,6 +6404,7 @@ const ANONYMOUS_ANIMALS = [
       p.statusPresensi = `Hadir (${session})`;
       saveState();
       renderPanitiaManualAttendanceList();
+      if (typeof renderPanitiaKehadiran === 'function') renderPanitiaKehadiran();
       showToast(`Presensi ${p.name} dicatat untuk ${session}.`, 'success');
       postToGas({ action: 'scan_presensi', qr: p.regId, session });
     }
@@ -6441,8 +6480,14 @@ const ANONYMOUS_ANIMALS = [
 
       return appState.participants.filter(p => {
         if (!p || p.status === 'Dihapus') return false;
-        if (unitFilter && p.unit !== unitFilter) return false;
-        if (komFilter && p.commissionId !== komFilter && p.commissionName !== (appState.commissions.find(k => k.id === komFilter)?.name || '')) return false;
+        if (unitFilter && String(p.unit || '').trim().toLowerCase() !== unitFilter.toLowerCase()) return false;
+        if (komFilter) {
+          const targetKom = appState.commissions.find(k => k.id === komFilter);
+          const targetKomName = String((targetKom && targetKom.name) || '').trim().toLowerCase();
+          const pKomId = String(p.commissionId || '').trim();
+          const pKomName = String(p.commissionName || '').trim().toLowerCase();
+          if (pKomId !== komFilter && (!targetKomName || pKomName !== targetKomName)) return false;
+        }
         if (statusFilter && p.status !== statusFilter) return false;
         return true;
       });
@@ -7316,7 +7361,10 @@ const ANONYMOUS_ANIMALS = [
       const box = document.getElementById('sidang-materi-list');
       if (!box) return;
       const comments = Array.isArray(appState.materiComments) ? appState.materiComments : [];
-      box.innerHTML = appState.commissions.map((k, idx) => {
+      box.innerHTML = (appState.commissions || []).map((k, idx) => { if (!k) return '';
+        const kLblProj = String(k.btnLabelProjector || '').trim() || lblProj;
+        const kLblPptx = String(k.btnLabelPptx || '').trim() || lblPptx;
+        const kLblExcel = String(k.btnLabelExcel || '').trim() || lblExcel;
         const slides = Number(k.slidesCount || 0);
         const roomLabel = k.room || 'Ruang Sidang';
         const cCount = comments.filter(c => c.commissionId === k.id).length;
@@ -7337,7 +7385,7 @@ const ANONYMOUS_ANIMALS = [
             </div>
             <div class="space-y-2">
               ${s.showBtnProjector !== false ? `<button type="button" onclick="openPanitiaProjector(${idx})" class="w-full py-2.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
-                ${escapeHtml(lblProj)}
+                ${escapeHtml(kLblProj)}
               </button>` : ''}
               ${s.showBtnPptx !== false ? pptxBtn : ''}
               ${s.showBtnExcel !== false ? excelBtn : ''}
@@ -7606,6 +7654,7 @@ const ANONYMOUS_ANIMALS = [
       if (sidangAllBtn) {
         sidangAllBtn.textContent = '↓ ' + lblAllExcel;
       }
+      if (typeof renderBannerExtraFileButtons === 'function') renderBannerExtraFileButtons();
 
       if (videoBox) {
         const embed = getYoutubeEmbedUrl(s.materiVideoUrl);
@@ -7625,11 +7674,14 @@ const ANONYMOUS_ANIMALS = [
       if (!box) return;
       const allComments = Array.isArray(appState.materiComments) ? appState.materiComments : [];
       box.innerHTML = appState.commissions.map((k, idx) => {
+        const kLblProj = String(k.btnLabelProjector || '').trim() || lblProj;
+        const kLblPptx = String(k.btnLabelPptx || '').trim() || lblPptx;
+        const kLblExcel = String(k.btnLabelExcel || '').trim() || lblExcel;
         const slides = Number(k.slidesCount || 0);
         const roomLabel = k.room || 'Ruang Sidang';
         const pptxHref = k.pptxUrl || '#';
         const excelHref = k.excelUrl || '#';
-        const cCount = allComments.filter(c => c.commissionId === k.id).length;
+        const cCount = Array.isArray(allComments) ? allComments.filter(c => c && c.commissionId === k.id).length : 0;
         return `
           <div class="bg-white rounded-3xl p-5 border border-pks-warmBorder shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start gap-3.5">
@@ -7644,13 +7696,13 @@ const ANONYMOUS_ANIMALS = [
 
             <div class="space-y-2">
               ${s.showBtnProjector !== false ? `<button type="button" onclick="openPanitiaProjector(${idx})" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-pks-orange hover:bg-[#D95314] text-white flex items-center justify-center gap-1.5 transition">
-                <span>🖥</span><span>${escapeHtml(lblProj)}</span>
+                <span>🖥</span><span>${escapeHtml(kLblProj)}</span>
               </button>` : ''}
               ${s.showBtnPptx !== false ? `<a href="${escapeHtml(pptxHref)}" ${k.pptxUrl ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="event.preventDefault(); showToast(&quot;File PPTX belum tersedia untuk komisi ini.&quot;, &quot;info&quot;)"'} class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] flex items-center justify-center gap-1.5 transition">
-                <span>↓</span><span>${escapeHtml(lblPptx)}</span>
+                <span>↓</span><span>${escapeHtml(kLblPptx)}</span>
               </a>` : ''}
               ${s.showBtnExcel !== false ? `<a href="${escapeHtml(excelHref)}" ${k.excelUrl ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="event.preventDefault(); showToast(&quot;File Excel belum tersedia untuk komisi ini.&quot;, &quot;info&quot;)"'} class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-[#E5CEBC] text-pks-darkMaroon hover:bg-[#FFF5EC] flex items-center justify-center gap-1.5 transition">
-                <span>↓</span><span>${escapeHtml(lblExcel)}</span>
+                <span>↓</span><span>${escapeHtml(kLblExcel)}</span>
               </a>` : ''}
               ${isMateriCommentsEnabled() ? `<button type="button" onclick="focusPanitiaCommissionQa('${escapeHtml(k.id)}')" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE] hover:bg-[#FDE9DA] flex items-center justify-center gap-1.5 transition">
                 <span>💬</span><span>Lihat &amp; Balas Pertanyaan (${cCount})</span>
@@ -9885,27 +9937,134 @@ const ANONYMOUS_ANIMALS = [
       reader.readAsDataURL(file);
     }
 
-        function saveMateriVisibilitySettings() {
-      appState.settings.showMateriInKolektif = document.getElementById('chk-show-materi-kolektif').checked;
-      appState.settings.showMateriInPanitia = document.getElementById('chk-show-materi-panitia').checked;
+        
+    function getBannerExtraFiles() {
+      const s = (appState && appState.settings) || {};
+      let list = s.bannerExtraFiles;
+      if (typeof list === 'string') {
+        try { list = JSON.parse(list); } catch (e) { list = []; }
+      }
+      return Array.isArray(list) ? list : [];
+    }
+
+    function setBannerExtraFiles(list) {
+      appState.settings.bannerExtraFiles = Array.isArray(list) ? list : [];
+    }
+
+    function renderAdminBannerExtraFilesEditor() {
+      const box = document.getElementById('admin-banner-extra-files-list');
+      if (!box) return;
+      const list = getBannerExtraFiles();
+      if (!list.length) {
+        box.innerHTML = `<p class="text-[11px] text-pks-muted italic">Belum ada file tambahan. Klik "+ Tambah File Banner" untuk menyematkan file/tautan baru di banner Sidang Komisi.</p>`;
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => `
+        <div class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+          <input type="text" value="${escapeHtml(item.label || '')}" oninput="updateBannerExtraFileField(${idx}, 'label', this.value)" placeholder="Label Tombol (mis. Unduh Panduan PDF)" class="md:col-span-4 px-3 py-1.5 rounded-lg border border-[#E5CEBC] bg-white text-xs" />
+          <input type="text" value="${escapeHtml(item.url || '')}" oninput="updateBannerExtraFileField(${idx}, 'url', this.value)" placeholder="Link Google Drive / URL file (https://...)" class="md:col-span-5 px-3 py-1.5 rounded-lg border border-[#E5CEBC] bg-white text-xs" />
+          <div class="md:col-span-3 flex items-center justify-end gap-1.5">
+            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg font-bold bg-pks-maroon text-white hover:bg-pks-darkMaroon text-[11px] shrink-0">
+              Upload
+              <input type="file" onchange="handleBannerExtraFileUpload(${idx}, event)" class="hidden" />
+            </label>
+            <button type="button" onclick="removeBannerExtraFile(${idx})" class="px-2.5 py-1.5 rounded-lg font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-[11px] shrink-0">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addBannerExtraFile() {
+      const list = getBannerExtraFiles().slice();
+      list.push({ id: 'bf-' + Date.now(), label: 'File Tambahan ' + (list.length + 1), url: '', fileName: '' });
+      setBannerExtraFiles(list);
+      saveState();
+      renderAdminBannerExtraFilesEditor();
+      renderBannerExtraFileButtons();
+    }
+
+    function updateBannerExtraFileField(idx, field, val) {
+      const list = getBannerExtraFiles().slice();
+      if (!list[idx]) return;
+      list[idx] = { ...list[idx], [field]: val };
+      setBannerExtraFiles(list);
+      saveState();
+      renderBannerExtraFileButtons();
+    }
+
+    function removeBannerExtraFile(idx) {
+      const list = getBannerExtraFiles().slice();
+      if (!list[idx]) return;
+      list.splice(idx, 1);
+      setBannerExtraFiles(list);
+      saveState();
+      renderAdminBannerExtraFilesEditor();
+      renderBannerExtraFileButtons();
+      showToast('File tambahan banner dihapus.', 'info');
+    }
+
+    function handleBannerExtraFileUpload(idx, e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const list = getBannerExtraFiles().slice();
+        if (!list[idx]) return;
+        list[idx] = {
+          ...list[idx],
+          url: reader.result,
+          fileName: file.name,
+          label: list[idx].label && !/^File Tambahan \d+$/.test(list[idx].label) ? list[idx].label : ('Unduh ' + file.name)
+        };
+        setBannerExtraFiles(list);
+        saveState();
+        renderAdminBannerExtraFilesEditor();
+        renderBannerExtraFileButtons();
+        showToast(`File "${file.name}" disematkan ke banner.`, 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderBannerExtraFileButtons() {
+      const list = getBannerExtraFiles().filter(f => f && (f.label || f.url));
+      ['pan-banner-files-wrap', 'sidang-banner-files-wrap'].forEach(wrapId => {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap) return;
+        wrap.querySelectorAll('.banner-extra-file-btn').forEach(el => el.remove());
+        list.forEach(item => {
+          const a = document.createElement('a');
+          a.className = 'banner-extra-file-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white shadow-sm transition';
+          const rawUrl = String(item.url || '').trim();
+          a.href = rawUrl || '#';
+          if (rawUrl && rawUrl.startsWith('data:')) {
+            a.download = item.fileName || (item.label || 'file_materi');
+          } else if (rawUrl) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          } else {
+            a.onclick = ev => { ev.preventDefault(); showToast('Tautan file "' + (item.label || 'File') + '" belum diatur.', 'info'); };
+          }
+          a.textContent = '↓ ' + (item.label || item.fileName || 'Unduh File');
+          wrap.appendChild(a);
+        });
+      });
+    }
+
+function saveMateriVisibilitySettings() {
+      appState.settings.showMateriInKolektif = Boolean(document.getElementById('chk-show-materi-kolektif')?.checked);
+      appState.settings.showMateriInPanitia = Boolean(document.getElementById('chk-show-materi-panitia')?.checked);
       const chkPesertaSave = document.getElementById('chk-show-materi-peserta');
-      if (chkPesertaSave) appState.settings.showMateriInPeserta = chkPesertaSave.checked;
+      if (chkPesertaSave) appState.settings.showMateriInPeserta = Boolean(chkPesertaSave.checked);
       const chkJenjang = document.getElementById('chk-show-jenjang-in-card');
-      if (chkJenjang) appState.settings.showJenjangInCard = chkJenjang.checked;
+      if (chkJenjang) appState.settings.showJenjangInCard = Boolean(chkJenjang.checked);
       const chkCommentPhoto = document.getElementById('chk-show-comment-photo');
-      if (chkCommentPhoto) appState.settings.showCommentPhoto = chkCommentPhoto.checked;
-      const setProj = document.getElementById('set-btn-label-projector'); if (setProj) setProj.value = appState.settings.btnLabelProjector || 'Tampilkan Presentasi (Proyektor)';
-      const setPptx = document.getElementById('set-btn-label-pptx'); if (setPptx) setPptx.value = appState.settings.btnLabelPptx || 'Unduh PPTX';
-      const setExc = document.getElementById('set-btn-label-excel'); if (setExc) setExc.value = appState.settings.btnLabelExcel || 'Unduh Excel';
-      const chkBP = document.getElementById('chk-show-btn-projector'); if (chkBP) chkBP.checked = appState.settings.showBtnProjector !== false;
-      const chkBX = document.getElementById('chk-show-btn-pptx'); if (chkBX) chkBX.checked = appState.settings.showBtnPptx !== false;
-      const chkBE = document.getElementById('chk-show-btn-excel'); if (chkBE) chkBE.checked = appState.settings.showBtnExcel !== false;
-      const setBannerTitle = document.getElementById('set-materi-banner-title'); if (setBannerTitle) setBannerTitle.value = appState.settings.materiBannerTitle || 'Presentasi Sidang Komisi Penguatan Basis';
-      const setBannerSub = document.getElementById('set-materi-banner-subtitle'); if (setBannerSub) setBannerSub.value = appState.settings.materiBannerSubtitle || 'Mode Proyektor Panitia Rakerwil PKS Jateng 2026. Pilih komisi di bawah ini untuk menampilkan slide presentasi pada layar proyektor ruang sidang.';
-      const setAllExc = document.getElementById('set-btn-label-all-excel'); if (setAllExc) setAllExc.value = appState.settings.btnLabelAllExcel || 'Unduh Excel Lengkap (8 Komisi)';
-      const setAllFn = document.getElementById('set-materi-all-filename'); if (setAllFn) setAllFn.value = appState.settings.materiAllFileName || '';
+      if (chkCommentPhoto) appState.settings.showCommentPhoto = Boolean(chkCommentPhoto.checked);
       const chkComments = document.getElementById('chk-show-materi-comments');
-      if (chkComments) appState.settings.showMateriComments = chkComments.checked;
+      if (chkComments) appState.settings.showMateriComments = Boolean(chkComments.checked);
+
+      appState.settings.showBtnProjector = Boolean(document.getElementById('chk-show-btn-projector')?.checked);
+      appState.settings.showBtnPptx = Boolean(document.getElementById('chk-show-btn-pptx')?.checked);
+      appState.settings.showBtnExcel = Boolean(document.getElementById('chk-show-btn-excel')?.checked);
 
       appState.settings.btnLabelProjector = (document.getElementById('set-btn-label-projector')?.value || '').trim() || 'Tampilkan Presentasi (Proyektor)';
       appState.settings.btnLabelPptx = (document.getElementById('set-btn-label-pptx')?.value || '').trim() || 'Unduh PPTX';
@@ -9915,17 +10074,16 @@ const ANONYMOUS_ANIMALS = [
       appState.settings.btnLabelAllExcel = (document.getElementById('set-btn-label-all-excel')?.value || '').trim() || 'Unduh Excel Lengkap (8 Komisi)';
       appState.settings.materiAllFileName = (document.getElementById('set-materi-all-filename')?.value || '').trim();
 
-      appState.settings.materiVideoUrl = document.getElementById('set-materi-video').value.trim();
-      const rawExcel = document.getElementById('set-materi-all-excel').value.trim();
+      const videoEl = document.getElementById('set-materi-video');
+      if (videoEl) appState.settings.materiVideoUrl = videoEl.value.trim();
+      const rawExcel = (document.getElementById('set-materi-all-excel')?.value || '').trim();
       if (rawExcel) {
         appState.settings.materiAllExcelUrl = rawExcel;
       }
-            appState.settings.showBtnProjector = Boolean(document.getElementById('chk-show-btn-projector')?.checked);
-      appState.settings.showBtnPptx = Boolean(document.getElementById('chk-show-btn-pptx')?.checked);
-      appState.settings.showBtnExcel = Boolean(document.getElementById('chk-show-btn-excel')?.checked);
+
       saveState();
       applyBrandingAndMateriVisibility();
-      renderPanitiaMateriList();
+      if (typeof renderPanitiaMateriList === 'function') renderPanitiaMateriList();
       if (typeof renderPesertaSidangPage === 'function' && appState.activePage === 'sidang') renderPesertaSidangPage();
       if (appState.activePage === 'kartu') renderParticipantCardLookup();
       showToast('Pengaturan tampilan, label tombol & file semua komisi disimpan.', 'success');
@@ -10097,6 +10255,22 @@ const ANONYMOUS_ANIMALS = [
               '<div class="md:col-span-4">' +
                 '<label class="block text-[11px] font-semibold mb-1">Ruangan Sidang Komisi</label>' +
                 '<input type="text" value="' + escapeHtml(k.room || '') + '" onchange="appState.commissions[' + idx + '].room=this.value; saveState();" placeholder="Contoh: Ballroom / Ruang Horison 6" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+              '</div>' +
+              '<div class="md:col-span-12 grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">' +
+                '<div>' +
+                  '<label class="block text-[11px] font-semibold mb-1">Label Tombol Proyektor (Opsional)</label>' +
+                  '<input type="text" value="' + escapeHtml(k.btnLabelProjector || '') + '" placeholder="Default: ' + escapeHtml(appState.settings.btnLabelProjector || 'Tampilkan Presentasi (Proyektor)') + '" onchange="appState.commissions[' + idx + '].btnLabelProjector=this.value; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[11px] font-semibold mb-1">Label Tombol PPTX (Opsional)</label>' +
+                  '<input type="text" value="' + escapeHtml(k.btnLabelPptx || '') + '" placeholder="Default: ' + escapeHtml(appState.settings.btnLabelPptx || 'Unduh PPTX') + '" onchange="appState.commissions[' + idx + '].btnLabelPptx=this.value; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[11px] font-semibold mb-1">Label Tombol Excel (Opsional)</label>' +
+                  '<input type="text" value="' + escapeHtml(k.btnLabelExcel || '') + '" placeholder="Default: ' + escapeHtml(appState.settings.btnLabelExcel || 'Unduh Excel') + '" onchange="appState.commissions[' + idx + '].btnLabelExcel=this.value; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-full px-3 py-1.5 rounded-xl border border-[#E5CEBC] bg-white" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="hidden">' +
               '</div>' +
               '<div class="md:col-span-2">' +
                 '<label class="block text-[11px] font-semibold mb-1">Kuota / Daerah</label>' +
@@ -11023,6 +11197,7 @@ const ANONYMOUS_ANIMALS = [
             if (appState.activePanitiaTab === 'presensi') renderPanitiaManualAttendanceList();
             if (appState.activePanitiaTab === 'riwayat') renderPanitiaHistory();
             if (appState.activePanitiaTab === 'rekap' && typeof renderPanitiaRekap === 'function') renderPanitiaRekap();
+            if (appState.activePanitiaTab === 'kehadiran' && typeof renderPanitiaKehadiran === 'function') renderPanitiaKehadiran();
             if (appState.activePanitiaTab === 'cetak' && typeof renderPanitiaCardSelectionList === 'function') renderPanitiaCardSelectionList();
             if (appState.activePanitiaTab === 'materi' && typeof renderPanitiaMateriList === 'function') renderPanitiaMateriList();
           }
