@@ -1565,29 +1565,7 @@
 
 
       <!-- Modal Komentar & Pertanyaan Materi Komisi -->
-      <div id="materi-comment-modal" class="fixed inset-0 z-[75] hidden bg-black/65 flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-pks-warmBorder flex flex-col max-h-[90vh]">
-          <div class="bg-pks-maroon text-white px-5 py-4 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">DISKUSI &amp; TANYA JAWAB MATERI</p>
-              <h4 id="materi-comment-modal-title" class="text-base font-extrabold truncate">Komentar &amp; Pertanyaan</h4>
-            </div>
-            <button type="button" onclick="closeMateriCommentModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
-          </div>
-          <div class="p-5 overflow-y-auto flex-1 space-y-4">
-            <form onsubmit="submitMateriComment(event)" class="space-y-3">
-              <textarea id="materi-comment-input" required rows="3" maxlength="1000" placeholder="Tuliskan komentar atau pertanyaan Anda terkait materi sidang komisi ini..." class="w-full px-4 py-3 rounded-2xl border border-[#E5CEBC] bg-[#FFFDFB] text-xs sm:text-sm focus:outline-none focus:border-pks-orange resize-y"></textarea>
-              <div class="flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-pks-orange text-white hover:bg-[#D95314] transition shadow-sm">
-                  Kirim Komentar / Pertanyaan
-                </button>
-              </div>
-            </form>
-            <div class="border-t border-pks-warmBorder pt-4 space-y-2.5">
-              <p class="text-xs font-extrabold text-pks-darkMaroon">Daftar Komentar &amp; Pertanyaan (<span id="materi-comment-count">0</span>)</p>
-              <div id="materi-comment-list" class="space-y-2.5"></div>
-            </div>
-          </div>
+      </div>
         </div>
       </div>
 
@@ -2088,13 +2066,6 @@
                   </div>
                   <input id="chk-show-comment-photo" type="checkbox" onchange="toggleShowCommentPhoto(this.checked)" class="w-4 h-4 accent-pks-orange" />
                 </label>
-                <label class="md:col-span-2 p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
-                  <div>
-                    <p class="font-bold text-pks-darkMaroon">Tampilkan Komentar &amp; Pertanyaan di Sidang Komisi (View / Hidden)</p>
-                    <p class="text-[11px] text-pks-muted">Jika dicentang (View), tombol &amp; panel Komentar / Pertanyaan pada Sidang Komisi ditampilkan. Jika tidak dicentang (Hidden), komentar &amp; pertanyaan ditutup/disembunyikan.</p>
-                  </div>
-                  <input id="chk-show-materi-comments" type="checkbox" onchange="toggleShowMateriComments(this.checked)" class="w-4 h-4 accent-pks-orange" />
-                </label>
                 <div>
                   <label class="block font-bold mb-1">URL Video Pengantar YouTube</label>
                   <input id="set-materi-video" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2 rounded-xl border border-[#E5CEBC]" />
@@ -2138,15 +2109,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
                     <span class="font-bold text-pks-darkMaroon">Tombol Proyektor</span>
-                    <input id="chk-show-btn-projector" type="checkbox" onchange="appState.settings.showBtnProjector=this.checked; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-4 h-4 accent-pks-orange" />
+                    <input id="chk-show-btn-projector" type="checkbox" onchange="toggleMateriBtnVisibility('showBtnProjector', this.checked)" class="w-4 h-4 accent-pks-orange" />
                   </label>
                   <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
                     <span class="font-bold text-pks-darkMaroon">Tombol PPTX / Presentasi</span>
-                    <input id="chk-show-btn-pptx" type="checkbox" onchange="appState.settings.showBtnPptx=this.checked; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-4 h-4 accent-pks-orange" />
+                    <input id="chk-show-btn-pptx" type="checkbox" onchange="toggleMateriBtnVisibility('showBtnPptx', this.checked)" class="w-4 h-4 accent-pks-orange" />
                   </label>
                   <label class="p-3 rounded-xl border border-pks-warmBorder bg-[#FFFDFB] flex items-center justify-between gap-2 cursor-pointer">
                     <span class="font-bold text-pks-darkMaroon">Tombol Excel / RKRAT</span>
-                    <input id="chk-show-btn-excel" type="checkbox" onchange="appState.settings.showBtnExcel=this.checked; saveState(); renderPanitiaMateriList(); renderPesertaSidangPage();" class="w-4 h-4 accent-pks-orange" />
+                    <input id="chk-show-btn-excel" type="checkbox" onchange="toggleMateriBtnVisibility('showBtnExcel', this.checked)" class="w-4 h-4 accent-pks-orange" />
                   </label>
                 </div>
               </div>
@@ -3733,6 +3704,15 @@ const ANONYMOUS_ANIMALS = [
                   cleanEvent[k] = parsedList;
                 }
               } else if (boolSettingKeys.has(k)) {
+                if (
+                  (k === 'showBtnProjector' || k === 'showBtnPptx' || k === 'showBtnExcel') &&
+                  pendingShowBtnGuard &&
+                  (Date.now() - pendingShowBtnGuard.updatedAt) < 25000 &&
+                  Object.prototype.hasOwnProperty.call(pendingShowBtnGuard, k)
+                ) {
+                  cleanEvent[k] = pendingShowBtnGuard[k];
+                  return;
+                }
                 if (typeof rawVal === 'boolean') {
                   cleanEvent[k] = rawVal;
                 } else if (typeof rawVal === 'string') {
@@ -7426,9 +7406,7 @@ const ANONYMOUS_ANIMALS = [
               </button>` : ''}
               ${s.showBtnPptx !== false ? pptxBtn : ''}
               ${s.showBtnExcel !== false ? excelBtn : ''}
-              <button type="button" onclick="openMateriCommentModal('${escapeHtml(k.id)}')" class="w-full py-2 rounded-xl text-xs font-bold bg-[#FFF7F0] text-pks-orange border border-[#F5D6BE] hover:bg-[#FDE9DA] transition">
-                💬 Komentar / Pertanyaan (${cCount})
-              </button>
+              
             </div>
           </div>
         `;
@@ -7437,34 +7415,8 @@ const ANONYMOUS_ANIMALS = [
 
     let activeCommentSenderRole = 'peserta';
 
-    function openMateriCommentModal(commissionId, role = 'peserta') {
-      if (!isMateriCommentsEnabled()) {
-        showToast('Fitur Komentar & Pertanyaan sedang dinonaktifkan oleh Admin.', 'info');
-        return;
-      }
-      const k = appState.commissions.find(item => item.id === commissionId);
-      if (!k) return;
-      activeCommentCommissionId = commissionId;
-      activeCommentSenderRole = role === 'panitia' ? 'panitia' : 'peserta';
-      const titleSuffix = activeCommentSenderRole === 'panitia' ? ' (Panitia)' : '';
-      document.getElementById('materi-comment-modal-title').textContent = `Komentar & Balasan: ${k.name}${titleSuffix}`;
-      document.getElementById('materi-comment-input').value = '';
-      document.getElementById('materi-comment-input').dataset.replyToId = '';
-      const inputEl = document.getElementById('materi-comment-input');
-      if (inputEl) {
-        inputEl.placeholder = activeCommentSenderRole === 'panitia'
-          ? 'Tulis balasan Panitia untuk komentar peserta...'
-          : 'Tulis komentar atau pertanyaan Anda pada materi ini...';
-      }
-      renderMateriCommentsList();
-      document.getElementById('materi-comment-modal').classList.remove('hidden');
-    }
-
-    function closeMateriCommentModal() {
-      document.getElementById('materi-comment-modal').classList.add('hidden');
-      activeCommentCommissionId = '';
-    }
-
+    
+    
     function isPanitiaCommentItem(c) {
       return String(c.authorRegId || '').toUpperCase() === 'PANITIA' || String(c.authorUnit || '').toLowerCase().includes('panitia');
     }
@@ -7610,44 +7562,7 @@ const ANONYMOUS_ANIMALS = [
       listEl.innerHTML = buildBloggerThreadHtml(items, activeCommentSenderRole === 'panitia' ? 'panitia' : 'modal');
     }
 
-    function submitMateriComment(e) {
-      e.preventDefault();
-      const isPanitiaMode = activeCommentSenderRole === 'panitia';
-      const active = appState.activePesertaSidang;
-      if (!isPanitiaMode && !active) {
-        showToast('Silakan login terlebih dahulu sebagai peserta atau panitia.', 'error');
-        return;
-      }
-      const inputEl = document.getElementById('materi-comment-input');
-      const text = (inputEl?.value || '').trim();
-      const parentId = isPanitiaMode ? (inputEl?.dataset?.replyToId || '').trim() : '';
-      if (!text || !activeCommentCommissionId) return;
-
-      if (!Array.isArray(appState.materiComments)) appState.materiComments = [];
-      const entry = {
-        id: 'CMT-' + Date.now(),
-        parentId: parentId || '',
-        commissionId: activeCommentCommissionId,
-        authorRegId: isPanitiaMode ? 'PANITIA' : active.regId,
-        authorName: isPanitiaMode ? 'Panitia Rakerwil' : active.name,
-        authorUnit: isPanitiaMode ? 'Panitia' : active.unit,
-        text,
-        createdAt: new Date().toLocaleString('id-ID')
-      };
-      appState.materiComments.unshift(entry);
-      saveState();
-      if (inputEl) {
-        inputEl.value = '';
-        inputEl.dataset.replyToId = '';
-        inputEl.placeholder = 'Tuliskan komentar atau pertanyaan Anda terkait materi sidang komisi ini...';
-      }
-      renderMateriCommentsList();
-      if (typeof renderPesertaSidangPage === 'function') renderPesertaSidangPage();
-      if (typeof renderPanitiaMateriList === 'function') renderPanitiaMateriList();
-      showToast(isPanitiaMode ? 'Balasan Panitia berhasil dikirim.' : 'Komentar berhasil dikirim.', 'success');
-      postToGas({ action: 'add_materi_comment', comment: entry }).catch(() => {});
-    }
-
+    
         function updateMateriBannerTexts() {
       const s = appState.settings || {};
       const titleEl = document.getElementById('pan-materi-banner-title');
@@ -9364,6 +9279,25 @@ const ANONYMOUS_ANIMALS = [
       if (modal && !enabled) modal.classList.add('hidden');
     }
 
+    let pendingShowBtnGuard = null;
+
+    function toggleMateriBtnVisibility(key, checked) {
+      if (!appState || !appState.settings) return;
+      const val = Boolean(checked);
+      appState.settings[key] = val;
+      pendingShowBtnGuard = {
+        ...(pendingShowBtnGuard || {}),
+        [key]: val,
+        updatedAt: Date.now()
+      };
+      saveState();
+      if (typeof renderPanitiaMateriList === 'function') renderPanitiaMateriList();
+      if (typeof renderPesertaSidangPage === 'function') renderPesertaSidangPage();
+      if (typeof postToGas === 'function') {
+        postToGas({ action: 'update_settings', settings: { [key]: val } }).catch(() => {});
+      }
+    }
+
     function toggleShowMateriComments(checked) {
       appState.settings.showMateriComments = Boolean(checked);
       saveState();
@@ -10259,6 +10193,12 @@ function saveMateriVisibilitySettings() {
       appState.settings.showBtnProjector = Boolean(document.getElementById('chk-show-btn-projector')?.checked);
       appState.settings.showBtnPptx = Boolean(document.getElementById('chk-show-btn-pptx')?.checked);
       appState.settings.showBtnExcel = Boolean(document.getElementById('chk-show-btn-excel')?.checked);
+      pendingShowBtnGuard = {
+        showBtnProjector: appState.settings.showBtnProjector,
+        showBtnPptx: appState.settings.showBtnPptx,
+        showBtnExcel: appState.settings.showBtnExcel,
+        updatedAt: Date.now()
+      };
 
       appState.settings.btnLabelProjector = (document.getElementById('set-btn-label-projector')?.value || '').trim() || 'Tampilkan Presentasi (Proyektor)';
       appState.settings.btnLabelPptx = (document.getElementById('set-btn-label-pptx')?.value || '').trim() || 'Unduh PPTX';
